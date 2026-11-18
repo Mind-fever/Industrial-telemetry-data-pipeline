@@ -1,0 +1,51 @@
+%% A6, 6.6. Despliegue en una sola estación de trabajo (A4, 4.3 y 4.7).
+%% Cada contenedor indica su límite de memoria y de CPU (en núcleos). Cilindros: datos en disco.
+%% Rectángulos con borde punteado: notas.
+flowchart TB
+  U["Usuario: navegador"]
+
+  subgraph est ["Estación de trabajo"]
+    NE["Docker Compose, red interna"]:::nota
+
+    subgraph sim ["Entorno simulado"]
+      NS["Sin límite, fuera del presupuesto"]:::nota
+      SM["Simulador Modbus TCP<br/>Go"]
+      SQ["Simulador MQTT<br/>Go"]
+      MO["Mosquitto"]
+    end
+
+    subgraph mw ["Middleware"]
+      NM["Total: 672 MiB y 2,0 núcleos"]:::nota
+      AM["Adaptador Modbus<br/>Go, 32 MiB, 0,25"]
+      AQ["Adaptador MQTT<br/>Go, 32 MiB, 0,25"]
+      N["Núcleo<br/>Go, 32 MiB, 0,25"]
+      J["NATS JetStream<br/>192 MiB, 0,5"]
+      P["Módulo de persistencia<br/>Go, 32 MiB, 0,25"]
+      I["InfluxDB 1.x OSS<br/>352 MiB, 0,5"]
+    end
+
+    G["Grafana OSS<br/>512 MiB, 1,0 (aparte)"]
+
+    MAP[("Archivos de mapeo")]
+    VJ[("Streams de telemetría y métricas")]
+    VI[("Datos de InfluxDB")]
+  end
+
+  SQ -->|"MQTT"| MO
+  SM -->|"Modbus TCP (polling)"| AM
+  MO -->|"MQTT (suscripción)"| AQ
+  AM -->|"HTTP"| N
+  AQ -->|"HTTP"| N
+  MAP -->|"se leen al arrancar"| N
+  N -->|"NATS"| J
+  AM -.->|"métricas"| J
+  AQ -.->|"métricas"| J
+  J -->|"NATS"| P
+  J -.->|"/varz y /jsz"| P
+  P -->|"escritura"| I
+  J --- VJ
+  I --- VI
+  G -->|"consultas"| I
+  U -->|"tableros"| G
+
+  classDef nota fill:none,stroke-dasharray:4 3

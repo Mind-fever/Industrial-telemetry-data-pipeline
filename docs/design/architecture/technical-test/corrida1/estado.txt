@@ -1,0 +1,4 @@
+nats oom=false restarts=0 running=true exit=0
+influxdb oom=false restarts=0 running=true exit=0
+grafana oom=false restarts=0 running=true exit=0
+modbus-sim oom=false restarts=0 running=true exit=0

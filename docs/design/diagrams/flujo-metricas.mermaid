@@ -1,0 +1,20 @@
+%% A6, 6.5. Flujo de las métricas del pipeline (A4, 4.8).
+%% Líneas punteadas: métricas. No pasan por el MDC.
+flowchart LR
+  AM("Adaptador Modbus")
+  AQ("Adaptador MQTT")
+  N("Núcleo")
+  P("Módulo de persistencia")
+  MON["Monitoreo de NATS: /varz y /jsz"]
+  SM[("Stream de métricas en disco")]
+  DB[("InfluxDB: mediciones de métricas")]
+  G["Grafana: tablero de salud del pipeline"]
+
+  AM -.->|"contadores y aviso de actividad"| SM
+  AQ -.->|"contadores y aviso de actividad"| SM
+  N -.->|"contadores y aviso de actividad"| SM
+  MON -.->|"estado de la mensajería (consulta)"| P
+  P -.->|"contadores, latencia, aviso de actividad y estado de NATS"| SM
+  SM -.->|"métricas"| P
+  P -.->|"puntos de métricas"| DB
+  DB -.->|"latencia, estado de los nodos y tasas de error"| G

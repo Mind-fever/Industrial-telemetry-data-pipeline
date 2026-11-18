@@ -1,0 +1,44 @@
+%% A6, 6.4. Escritura confirmada y corte de la base de datos (A4, 4.6).
+sequenceDiagram
+  participant A as Adaptador
+  participant N as Núcleo
+  participant J as NATS JetStream (stream de telemetría)
+  participant P as Módulo de persistencia
+  participant I as InfluxDB
+
+  Note over A,I: Operación normal
+  A->>N: lectura (HTTP)
+  N->>N: aplica el mapeo y arma el evento
+  N->>J: publica el evento
+  J-->>N: evento guardado en disco
+  N-->>A: lectura aceptada
+  P->>J: pide eventos (cuando está listo)
+  J-->>P: evento
+  P->>I: escribe el punto
+  I-->>P: escritura correcta
+  P->>J: confirma el evento
+  J->>J: borra el evento confirmado
+
+  Note over A,I: Corte de la base de datos
+  P->>J: pide eventos
+  J-->>P: evento
+  P-xI: escribe el punto
+  Note over P: sin respuesta o con error: no confirma
+  loop mientras dura el corte
+    A->>N: lecturas nuevas
+    N->>J: publica eventos
+    J->>J: los acumula en disco
+    Note over J: vence la espera de confirmación
+    P->>J: pide eventos
+    J-->>P: reentrega el evento
+    P-xI: escribe el punto
+  end
+
+  Note over A,I: Recuperación
+  P->>J: pide eventos
+  J-->>P: reentrega el evento
+  P->>I: escribe el punto
+  I-->>P: escritura correcta
+  P->>J: confirma el evento
+  J->>J: borra el evento confirmado
+  Note over P,I: sigue con lo acumulado. Una copia del evento cae sobre el mismo punto

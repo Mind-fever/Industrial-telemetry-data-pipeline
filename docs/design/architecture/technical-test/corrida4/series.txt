@@ -1,0 +1,4 @@
+name: telemetria
+count
+-----
+1000

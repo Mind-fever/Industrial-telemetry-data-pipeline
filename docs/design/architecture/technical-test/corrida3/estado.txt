@@ -1,0 +1,2 @@
+nats oom=false restarts=0
+influxdb oom=false restarts=0

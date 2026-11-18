@@ -1,0 +1,43 @@
+%% A6, 6.4. Rechazos y contrapresión hasta el adaptador (A4, 4.4 y 4.6; A5, 5.2 y 5.4).
+sequenceDiagram
+  participant F as Fuente simulada
+  participant A as Adaptador
+  participant N as Núcleo
+  participant J as NATS JetStream (stream de telemetría)
+
+  Note over F,J: Dato que el adaptador no puede decodificar
+  F->>A: dato
+  A->>A: no lo envía y lo cuenta como rechazado
+
+  Note over F,J: Lectura que el núcleo no puede transformar (rechazo definitivo)
+  A->>N: lectura con un origen sin entrada en el mapeo
+  N->>N: la descarta y la cuenta como error de procesamiento
+  N-->>A: rechazo definitivo
+  Note over A: no la reenvía
+
+  Note over F,J: Buffer de la mensajería lleno (fallo recuperable)
+  A->>N: lectura
+  N->>J: publica el evento
+  J-->>N: rechazado: buffer lleno
+  N->>N: cuenta el rechazo
+  N-->>A: fallo recuperable
+  alt el buffer del adaptador tiene lugar
+    A->>A: guarda la lectura en su buffer en memoria
+  else el buffer del adaptador está lleno
+    A->>A: descarta la lectura y cuenta el descarte
+  end
+  Note over A,N: una lectura sin respuesta del núcleo sigue el mismo camino
+
+  loop mientras haya lecturas en el buffer
+    A->>N: reenvía una lectura del buffer
+    N->>J: publica el evento
+    alt la mensajería tiene lugar
+      J-->>N: evento guardado en disco
+      N-->>A: lectura aceptada
+      A->>A: la saca del buffer
+    else la mensajería sigue llena
+      J-->>N: rechazado: buffer lleno
+      N->>N: cuenta el rechazo
+      N-->>A: fallo recuperable
+    end
+  end

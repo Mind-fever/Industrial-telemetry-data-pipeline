@@ -1,0 +1,38 @@
+%% A6, 6.3. Flujo de datos de la telemetría.
+%% Rectángulos: entidades externas. Rectángulos redondeados: procesos. Cilindros: almacenes.
+%% Cada flecha lleva la forma que tiene el dato en ese tramo.
+flowchart TB
+  subgraph sim ["Entorno simulado"]
+    SM["Simulador Modbus TCP"]
+    SQ["Simulador MQTT"] -->|"payload JSON"| MO["Mosquitto"]
+  end
+
+  subgraph dep ["Depende del protocolo"]
+    AM("Adaptador Modbus: consulta por polling y decodifica")
+    AQ("Adaptador MQTT: decodifica y separa por campo")
+    BM[("Buffer en memoria del adaptador Modbus")]
+    BQ[("Buffer en memoria del adaptador MQTT")]
+  end
+
+  MAP[("Archivos de mapeo por fuente")]
+  N("Núcleo: aplica el mapeo de la fuente")
+
+  subgraph ind ["No depende del protocolo"]
+    ST[("Stream de telemetría en disco")]
+    P("Módulo de persistencia: escribe el evento")
+    DB[("InfluxDB: medición telemetria")]
+  end
+
+  G["Grafana: tablero de variables de proceso"]
+
+  SM -->|"registros de 16 bits"| AM
+  MO -->|"payload JSON del topic"| AQ
+  AM <-->|"lecturas sin respuesta o con fallo recuperable"| BM
+  AQ <-->|"lecturas sin respuesta o con fallo recuperable"| BQ
+  AM -->|"lectura"| N
+  AQ -->|"lectura"| N
+  MAP -->|"activo, variable, unidad y escala"| N
+  N -->|"evento canónico (MDC)"| ST
+  ST -->|"evento canónico"| P
+  P -->|"punto en line protocol"| DB
+  DB -->|"series por activo y variable"| G

@@ -1,0 +1,10 @@
+services:
+  nats:
+    environment: { GOMEMLIMIT: "172MiB" }
+    deploy: { resources: { limits: { memory: 192M, cpus: "0.5" } } }
+  influxdb:
+    environment: { GOMEMLIMIT: "316MiB" }
+    deploy: { resources: { limits: { memory: 352M, cpus: "0.5" } } }
+  grafana:
+    environment: { GOMEMLIMIT: "460MiB" }
+    deploy: { resources: { limits: { memory: 512M, cpus: "1.0" } } }

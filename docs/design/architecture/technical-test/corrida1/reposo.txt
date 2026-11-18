@@ -1,0 +1,20 @@
+== versiones
+  "version": "2.12.15",
+  "git_commit": "8460a42",
+  "go": "go1.25.12",
+InfluxDB 1.13.2 (git: unknown 64ccba8d279e45a625d6b94873209de7335ba6e5)
+Version 12.1.1 (commit: df5de8219b41d1e639e003bf5f3a85913761d167, branch: release-12.1.1)
+nats:2.12-alpine nats@sha256:b270f5e2428354c0335612694d7dd2fb588148e567a5757fdff325ef9c9332e6
+influxdb:1.13-alpine influxdb@sha256:4c5a9e4c2178365839e41c9d11dccd9690615873ee289127a07297a09884e91a
+grafana/grafana-oss:12.1.1 grafana/grafana-oss@sha256:a1701c2180249361737a99a01bc770db39381640e4d631825d38ff4535efa47d
+== limites efectivos
+nats mem=134217728 nanocpus=500000000
+influxdb mem=201326592 nanocpus=750000000
+grafana mem=536870912 nanocpus=1000000000
+modbus-sim mem=33554432 nanocpus=125000000
+== reposo
+a4prueba-nats-1 4.48MiB / 128MiB 0.04%
+a4prueba-grafana-1 101.2MiB / 512MiB 0.95%
+a4prueba-modbus-sim-1 2.742MiB / 32MiB 0.03%
+a4prueba-influxdb-1 25.43MiB / 192MiB 0.12%
+pp-ucse-martinez-db-1 43.15MiB / 7.607GiB 0.02%

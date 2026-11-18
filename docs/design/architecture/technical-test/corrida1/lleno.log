@@ -1,0 +1,6 @@
+ Container a4prueba-grafana-1  Running
+ Container a4prueba-nats-1  Running
+ Container a4prueba-modbus-sim-1  Running
+ Container a4prueba-influxdb-1  Running
+RESULTADO lleno: rechazo en el mensaje 4424: nats: nats: API error: code=503 err_code=10077 description=maximum bytes exceeded
+RESULTADO lleno: estado del stream msgs=4424 bytes=1048488
