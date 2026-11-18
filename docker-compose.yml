@@ -83,6 +83,18 @@ services:
       timeout: 3s
       retries: 5
 
+  simulador-modbus:
+    build:
+      context: .
+      args:
+        COMPONENTE: simulador-modbus
+    networks: [interna]
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "5020"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
 networks:
   interna: {}
 

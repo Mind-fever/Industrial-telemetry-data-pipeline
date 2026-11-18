@@ -1,0 +1,5 @@
+# Solo go.mod, go.sum y cmd/ entran a la imagen: el resto no hace falta.
+*
+!go.mod
+!go.sum
+!cmd/
