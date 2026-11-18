@@ -1,0 +1,25 @@
+# Adaptador MQTT de la fuente mqtt-01 (A8). Configuración de adquisición:
+# a qué topics suscribirse y cómo leer el payload. Nombres canónicos, unidades
+# y escalas no van acá sino en el mapeo del núcleo (A4, 4.4).
+#
+# La fuente es una línea con diez compresores simulados. Cada uno publica en su
+# topic un JSON con el timestamp en RFC 3339 y tres mediciones.
+fuente: mqtt-01
+servidor: mqtt://mosquitto:1883
+cliente_id: adaptador-mqtt-01
+# Lista explícita, sin comodines: el healthcheck de Mosquitto publica en 'salud'.
+topics:
+  - planta/linea1/compresor-1
+  - planta/linea1/compresor-2
+  - planta/linea1/compresor-3
+  - planta/linea1/compresor-4
+  - planta/linea1/compresor-5
+  - planta/linea1/compresor-6
+  - planta/linea1/compresor-7
+  - planta/linea1/compresor-8
+  - planta/linea1/compresor-9
+  - planta/linea1/compresor-10
+timestamp:
+  campo: ts
+  formato: rfc3339
+campos: [presion_bar, temperatura_c, en_marcha]

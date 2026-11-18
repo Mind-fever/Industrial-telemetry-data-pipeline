@@ -6,6 +6,14 @@ go 1.27.4
 // propias dependencias: no es parte de este módulo.
 ignore ./docs
 
-require github.com/simonvetter/modbus v1.6.3
+require (
+	github.com/eclipse/paho.golang v0.23.0
+	github.com/simonvetter/modbus v1.6.3
+	go.yaml.in/yaml/v3 v3.0.6
+)
 
-require github.com/goburrow/serial v0.1.0 // indirect
+require (
+	github.com/goburrow/serial v0.1.0 // indirect
+	github.com/gorilla/websocket v1.5.3 // indirect
+	golang.org/x/net v0.43.0 // indirect
+)

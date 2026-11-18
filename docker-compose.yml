@@ -95,6 +95,60 @@ services:
       timeout: 3s
       retries: 5
 
+  simulador-mqtt:
+    build:
+      context: .
+      args:
+        COMPONENTE: simulador-mqtt
+    environment:
+      MQTT_SERVIDOR: mqtt://mosquitto:1883
+    networks: [interna]
+    depends_on:
+      mosquitto:
+        condition: service_healthy
+
+  # Middleware, componentes propios: 32 MiB y 0,25 núcleos cada uno (A4, 4.7)
+  adaptador-modbus:
+    build:
+      context: .
+      args:
+        COMPONENTE: adaptador-modbus
+    volumes:
+      - ./config/adaptadores:/etc/adaptador:ro
+    environment:
+      GOMEMLIMIT: "28MiB"
+      CONFIG: /etc/adaptador/modbus-01.yaml
+      NUCLEO_URL: http://nucleo:8080
+      # Se puede achicar al levantar para ver el descarte: CAPACIDAD_BUFFER=50
+      CAPACIDAD_BUFFER: "${CAPACIDAD_BUFFER:-10000}"
+    mem_limit: 32m
+    memswap_limit: 32m
+    cpus: 0.25
+    networks: [interna]
+    depends_on:
+      simulador-modbus:
+        condition: service_healthy
+
+  adaptador-mqtt:
+    build:
+      context: .
+      args:
+        COMPONENTE: adaptador-mqtt
+    volumes:
+      - ./config/adaptadores:/etc/adaptador:ro
+    environment:
+      GOMEMLIMIT: "28MiB"
+      CONFIG: /etc/adaptador/mqtt-01.yaml
+      NUCLEO_URL: http://nucleo:8080
+      CAPACIDAD_BUFFER: "${CAPACIDAD_BUFFER:-10000}"
+    mem_limit: 32m
+    memswap_limit: 32m
+    cpus: 0.25
+    networks: [interna]
+    depends_on:
+      mosquitto:
+        condition: service_healthy
+
 networks:
   interna: {}
 

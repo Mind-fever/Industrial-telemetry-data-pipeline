@@ -35,7 +35,9 @@ docs/
 │   ├── resilience-tests/                   # A12
 │   └── metrics-analysis/                   # A13
 │
-└── report/                                 # A14: informe final
+├── report/                                 # A14: informe final
+│
+└── desafios.md                             # Registro de desafíos y decisiones del trabajo
 ```
 
 Las carpetas de la Fase IV y del informe final todavía no existen: cada una se crea

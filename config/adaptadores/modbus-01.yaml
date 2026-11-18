@@ -1,0 +1,51 @@
+# Adaptador Modbus de la fuente modbus-01 (A8). Configuración de adquisición:
+# qué registros leer y cómo interpretarlos. Nombres, unidades y escalas no van
+# acá sino en el mapeo del núcleo (A4, 4.4).
+#
+# El equipo concentra diez dispositivos simulados con tres variables cada uno,
+# en bloques de cuatro registros de retención: temperatura (int16), velocidad
+# (uint16) y energía acumulada (uint32, dos registros, palabra alta primero).
+fuente: modbus-01
+servidor: tcp://simulador-modbus:5020
+periodo: 1s
+registros:
+  # dispositivo 0
+  - {direccion: 0, tipo: int16}
+  - {direccion: 1, tipo: uint16}
+  - {direccion: 2, tipo: uint32}
+  # dispositivo 1
+  - {direccion: 4, tipo: int16}
+  - {direccion: 5, tipo: uint16}
+  - {direccion: 6, tipo: uint32}
+  # dispositivo 2
+  - {direccion: 8, tipo: int16}
+  - {direccion: 9, tipo: uint16}
+  - {direccion: 10, tipo: uint32}
+  # dispositivo 3
+  - {direccion: 12, tipo: int16}
+  - {direccion: 13, tipo: uint16}
+  - {direccion: 14, tipo: uint32}
+  # dispositivo 4
+  - {direccion: 16, tipo: int16}
+  - {direccion: 17, tipo: uint16}
+  - {direccion: 18, tipo: uint32}
+  # dispositivo 5
+  - {direccion: 20, tipo: int16}
+  - {direccion: 21, tipo: uint16}
+  - {direccion: 22, tipo: uint32}
+  # dispositivo 6
+  - {direccion: 24, tipo: int16}
+  - {direccion: 25, tipo: uint16}
+  - {direccion: 26, tipo: uint32}
+  # dispositivo 7
+  - {direccion: 28, tipo: int16}
+  - {direccion: 29, tipo: uint16}
+  - {direccion: 30, tipo: uint32}
+  # dispositivo 8
+  - {direccion: 32, tipo: int16}
+  - {direccion: 33, tipo: uint16}
+  - {direccion: 34, tipo: uint32}
+  # dispositivo 9
+  - {direccion: 36, tipo: int16}
+  - {direccion: 37, tipo: uint16}
+  - {direccion: 38, tipo: uint32}

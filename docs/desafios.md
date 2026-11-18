@@ -1,0 +1,52 @@
+# Desafíos y decisiones
+
+Registro de los problemas reales que encontré durante el trabajo y de cómo los resolví. Cada entrada remite a la evidencia en el repositorio. Las entradas van en orden de actividad.
+
+### El tramo adaptador-núcleo va por HTTP, no por NATS (A4)
+
+- **Problema:** tenía NATS en el stack y lo más cómodo era usarlo también entre los adaptadores y el núcleo.
+- **Opciones:** publicar las lecturas crudas en NATS, o mandarlas al núcleo por HTTP y dejar NATS después del núcleo.
+- **Decisión:** elegí HTTP, porque el anteproyecto (VIII.A) ubica la mensajería después del procesador central. Así, por el bus solo viajan eventos canónicos y nunca lecturas crudas. El precio es que el adaptador necesita su propio buffer en memoria para cuando el núcleo no responde.
+- **Verificación:** `docs/design/architecture/architecture.md`, 4.4 y 4.6.
+
+### Confirmar después de escribir no alcanza si confío en el timeout (A4)
+
+- **Problema:** el módulo de persistencia confirma cada mensaje recién cuando InfluxDB responde bien. Mi idea era que, si el timeout del cliente HTTP era menor que la espera de confirmación de NATS, una reentrega nunca se iba a superponer con una escritura en curso.
+- **Opciones:** confiar en esa regla de tiempos, o hacer que una escritura repetida no cambie el resultado.
+- **Decisión:** el timeout quedó como medida práctica y la garantía pasó a ser la idempotencia. Una revisión del código de InfluxDB 1.13.2 mostró que la escritura no recibe el contexto de la petición, así que cortar el cliente no cancela una escritura que la base ya recibió. Como InfluxDB sobrescribe el punto que repite medición, etiquetas y timestamp, una reentrega cae sobre el mismo punto.
+- **Verificación:** `services/httpd/handler.go` de InfluxDB 1.13.2, la FAQ de duplicados de InfluxDB ([42] en A4, 4.6) y la revisión de Codex del 16/11/2026.
+
+### La identidad del evento sostiene la deduplicación (A5)
+
+- **Problema:** con entrega "al menos una vez", el mismo evento puede llegar dos veces, a NATS y a la base. Tenía que poder reconocer una copia como el mismo dato.
+- **Opciones:** generar un identificador nuevo en cada paso, o derivarlo de los datos del propio evento.
+- **Decisión:** la identidad es la fuente, el activo, la variable y el timestamp, y ninguno de los cuatro cambia después del núcleo. Con eso armo el identificador de deduplicación de JetStream y coincide con lo que identifica un punto en InfluxDB. La prueba técnica unía los campos con un guion, pero los nombres admiten guion y eso volvía ambiguo el identificador: para la Fase III anoté un separador que no pertenezca al alfabeto de los nombres.
+- **Verificación:** `docs/design/canonical-data-model/canonical-data-model.md`, 5.3 y 5.5; `technical-test/loadgen/main.go`, línea 198.
+
+### El timestamp es un entero y nunca pasa por float64 (A5)
+
+- **Problema:** el timestamp se guarda en nanosegundos Unix, un número de 19 cifras. Un float64 representa enteros exactos solo hasta 2^53, unas 16 cifras.
+- **Opciones:** decodificar el JSON con los tipos por defecto de Go (los números pasan por float64) o leer el timestamp como entero desde la entrada.
+- **Decisión:** lo leo como entero (`json.Number` en Go). En el ejemplo MQTT de A5 (16/11/2026 12:00:00,25 UTC), pasarlo por float64 lo corre 128 ns. Y un timestamp corrido deja de coincidir con su copia, con lo que rompe la deduplicación de la entrada anterior.
+- **Verificación:** el valor `1794830400250000000`, convertido a float64 y de vuelta a entero, da 128 ns de diferencia. Está anotado en CLAUDE.md, "Notas para la Fase III".
+
+### La prueba de A4 no fijó el límite de swap (A4 y A7)
+
+- **Problema:** al preparar el Compose de A7 encontré que Docker, si se fija la memoria y no el swap, deja usar tanto swap como memoria cuando el host tiene swap. La prueba de A4 no fijó ni registró ese límite.
+- **Opciones:** dar la prueba por buena tal como está o dejar el swap explícito de acá en adelante.
+- **Decisión:** en A7 igualé el límite de swap al de memoria, así un contenedor que se pasa se corta en lugar de seguir sobre el disco. No afirmo que la prueba de A4 haya usado swap, solo que no permite asegurar lo contrario: lo anoté para el informe, y A13 mide con el swap deshabilitado.
+- **Verificación:** documentación de Docker sobre límites de recursos, `technical-test/corrida5/limites.txt` y la verificación 2 de `deployments/README.md`.
+
+### La red "interna cerrada" no se pudo cerrar del todo (A7)
+
+- **Problema:** el anteproyecto (VIII.A) pide "una red lógica interna cerrada", y la red de Docker por defecto deja salir a los contenedores.
+- **Opciones:** marcar la red con `internal: true`, armar dos redes, o dejar una sola red y publicar los puertos solo en 127.0.0.1.
+- **Decisión:** probé `internal: true`. La red quedó con Internal=true, pero desde la estación dejaron de responder Grafana, el monitoreo de NATS e InfluxDB. Volví a una sola red con los puertos solo en 127.0.0.1, e interpreté "cerrada" como sin acceso entrante desde fuera de la estación. Es una decisión de alcance: no armé dos redes para no sumar complejidad.
+- **Verificación:** prueba del 17/11/2026 con `docker network inspect` y curl a los tres puertos (registrada en CLAUDE.md, Decisiones de A7); `docker-compose.yml`.
+
+### Un 404 no puede vaciar el buffer del adaptador (A8)
+
+- **Problema:** el adaptador tiene que saber qué respuestas del núcleo significan "esta lectura no sirve" y cuáles "probá de nuevo". Si clasifica mal, un error de configuración (una ruta equivocada) haría que descarte datos buenos.
+- **Opciones:** tratar todo 4xx como rechazo definitivo, o reservar el rechazo definitivo para un solo código y reintentar todo lo demás. Primero se propuso la primera opción, y la revisión mostró que un 404 por una ruta equivocada descartaría lecturas válidas. Se corrigió antes de implementarlo.
+- **Decisión:** solo el 422 es rechazo definitivo y solo el 204 es aceptación. Cualquier otra respuesta se conserva y se reintenta, incluidos un 404 y una redirección, que el cliente no sigue. Un 404 no dice nada de la lectura, sino de la configuración: si vaciara el buffer, un error de despliegue descartaría datos válidos hasta que alguien corrigiera el despliegue, contándolos como rechazados aunque el problema fuera la configuración y no la lectura. El 404 queda registrado en el log una vez, como error de configuración.
+- **Verificación:** `internal/envio/envio.go` y sus pruebas (`TestRuta404NoEsRechazo`, `TestRedireccionNoSeSigue` y los casos 204, 422 y 503); la redirección salió de la revisión de Codex del 18/11/2026.
