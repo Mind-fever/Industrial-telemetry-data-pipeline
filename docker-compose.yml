@@ -1,0 +1,91 @@
+# Entorno contenerizado del prototipo (A7). Una sola estación de trabajo (A6, 6.6).
+# Límites de memoria y CPU: A4, 4.7. Swap igual a la memoria: el contenedor no usa swap.
+# GOMEMLIMIT al 90 % del límite de memoria en los contenedores escritos en Go.
+# Los componentes propios se suman en A8 a A10.
+name: middleware
+
+services:
+  # Middleware
+  nats:
+    image: nats:2.12.15-alpine@sha256:b270f5e2428354c0335612694d7dd2fb588148e567a5757fdff325ef9c9332e6
+    command: ["-c", "/etc/nats/nats.conf"]
+    volumes:
+      - ./deployments/nats/nats.conf:/etc/nats/nats.conf:ro
+      - nats-datos:/data
+    environment:
+      GOMEMLIMIT: "172MiB"
+    mem_limit: 192m
+    memswap_limit: 192m
+    cpus: 0.5
+    ports:
+      - "127.0.0.1:8222:8222"
+    networks: [interna]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8222/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  influxdb:
+    image: influxdb:1.13.2-alpine@sha256:4c5a9e4c2178365839e41c9d11dccd9690615873ee289127a07297a09884e91a
+    volumes:
+      - influxdb-datos:/var/lib/influxdb
+    environment:
+      GOMEMLIMIT: "316MiB"
+      INFLUXDB_DB: middleware
+      INFLUXDB_DATA_CACHE_MAX_MEMORY_SIZE: "64m"
+      INFLUXDB_HTTP_LOG_ENABLED: "false"
+      INFLUXDB_REPORTING_DISABLED: "true"
+    mem_limit: 352m
+    memswap_limit: 352m
+    cpus: 0.5
+    ports:
+      - "127.0.0.1:8086:8086"
+    networks: [interna]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8086/ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  # Fuera del camino del dato, con límite propio (A4, 4.7)
+  grafana:
+    image: grafana/grafana-oss:12.1.1@sha256:a1701c2180249361737a99a01bc770db39381640e4d631825d38ff4535efa47d
+    volumes:
+      - ./deployments/grafana/provisioning:/etc/grafana/provisioning:ro
+    environment:
+      GOMEMLIMIT: "460MiB"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+    mem_limit: 512m
+    memswap_limit: 512m
+    cpus: 1.0
+    ports:
+      - "127.0.0.1:3000:3000"
+    networks: [interna]
+    depends_on:
+      influxdb:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:3000/api/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  # Entorno simulado: sin límite, fuera del presupuesto (A6, 6.6)
+  mosquitto:
+    image: eclipse-mosquitto:2.1.4-alpine@sha256:fa12172a051310efe5bcb7a6a11b77bd5faacb82cbacd7742aa758bf024fd8e4
+    volumes:
+      - ./deployments/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+    networks: [interna]
+    healthcheck:
+      test: ["CMD", "mosquitto_pub", "-h", "localhost", "-V", "5", "-t", "salud", "-m", "ok"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+networks:
+  interna: {}
+
+volumes:
+  nats-datos: {}
+  influxdb-datos: {}

@@ -1,0 +1,10 @@
+# Origen de datos de Grafana (A7). Lee de InfluxDB, fuera del camino del dato (A4, 4.3).
+apiVersion: 1
+datasources:
+  - name: InfluxDB
+    uid: influxdb
+    type: influxdb
+    access: proxy
+    url: http://influxdb:8086
+    database: middleware
+    isDefault: true
