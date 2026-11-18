@@ -7,9 +7,9 @@ import (
 	"fmt"
 	"io"
 	"math"
+	"regexp"
 	"sort"
 	"strconv"
-	"strings"
 	"time"
 
 	"github.com/Mind-fever/Industrial-telemetry-data-pipeline/internal/lectura"
@@ -176,11 +176,18 @@ func leerTimestamp(v any, formato string) (int64, error) {
 	return n * factor, nil
 }
 
-// leerRFC3339 exige la diferencia con UTC (Z o ±hh:mm), como manda la gramática
-// de RFC 3339, y como máximo nueve decimales, la precisión de un nanosegundo.
+// formaRFC3339 es la forma que admite el adaptador: decimales con punto, como
+// máximo nueve (un nanosegundo), y zona Z o ±hh:mm con hora de 00 a 23 y
+// minutos de 00 a 59. Hace falta porque time.Parse de Go acepta formas que
+// RFC 3339 no admite (coma decimal, más de nueve decimales, que trunca, o
+// zonas como +24:00) en lugar de rechazarlas.
+var formaRFC3339 = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,9})?(Z|[+-]([01]\d|2[0-3]):[0-5]\d)$`)
+
+// leerRFC3339 exige la forma de arriba y deja a time.Parse validar el
+// calendario (mes, día, hora). La fecha tiene que entrar en nanosegundos int64.
 func leerRFC3339(texto string) (int64, error) {
-	if decimales(texto) > 9 {
-		return 0, fmt.Errorf("%q tiene más de nueve decimales", texto)
+	if !formaRFC3339.MatchString(texto) {
+		return 0, fmt.Errorf("%q no es RFC 3339 con zona horaria y como máximo nueve decimales", texto)
 	}
 	t, err := time.Parse(time.RFC3339Nano, texto)
 	if err != nil {
@@ -190,22 +197,6 @@ func leerRFC3339(texto string) (int64, error) {
 		return 0, fmt.Errorf("%q no entra en nanosegundos de 64 bits", texto)
 	}
 	return t.UnixNano(), nil
-}
-
-// decimales cuenta los dígitos después del punto de los segundos.
-func decimales(texto string) int {
-	i := strings.IndexByte(texto, '.')
-	if i < 0 {
-		return 0
-	}
-	n := 0
-	for _, r := range texto[i+1:] {
-		if r < '0' || r > '9' {
-			break
-		}
-		n++
-	}
-	return n
 }
 
 func rechazarTodos(nombres []string, motivo string) []rechazo {

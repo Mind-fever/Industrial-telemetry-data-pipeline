@@ -9,7 +9,7 @@
 // La sesión MQTT es limpia y vence al cortarse la conexión: lo que se publica
 // mientras el adaptador está desconectado no le llega y no se puede contar
 // (límite declarado). En cada conexión, también en las reconexiones, se vuelve
-// a suscribir y verifica que el broker aceptó cada topic.
+// a suscribir y se lee la respuesta del broker para cada topic (suscripcion.go).
 //
 // Si el núcleo no responde, las lecturas esperan en un buffer acotado en
 // memoria; lleno, se descartan y se cuentan (paquete envio). Hasta A10 los
@@ -29,6 +29,7 @@ import (
 	"os"
 	"os/signal"
 	"strconv"
+	"sync"
 	"sync/atomic"
 	"syscall"
 	"time"
@@ -40,14 +41,12 @@ import (
 )
 
 const (
-	timeoutNucleo       = 2 * time.Second // tiempo máximo de una petición al núcleo
-	reintentoNucleo     = 1 * time.Second // espera entre intentos fallidos al núcleo
-	esperaReconexion    = 2 * time.Second // espera entre intentos de conexión al broker
-	timeoutSuscripcion  = 5 * time.Second
-	periodoContadores   = 10 * time.Second
-	keepAliveSegundos   = 20
-	qosSuscripcion      = 1 // "al menos una vez", como publica el simulador
-	maximoQoSConcedible = 0x02
+	timeoutNucleo     = 2 * time.Second // tiempo máximo de una petición al núcleo
+	reintentoNucleo   = 1 * time.Second // espera entre intentos fallidos al núcleo
+	esperaReconexion  = 2 * time.Second // espera entre intentos de conexión al broker
+	periodoContadores = 10 * time.Second
+	keepAliveSegundos = 20
+	qosSuscripcion    = 1 // "al menos una vez", como publica el simulador
 )
 
 func main() {
@@ -83,6 +82,10 @@ func main() {
 	}()
 
 	var sinConexion atomic.Bool // para registrar solo el primer intento fallido de una racha
+	// Cada conexión tiene su propio contexto: al caer, se cancela y termina
+	// la suscripción que estuviera en curso.
+	var mu sync.Mutex
+	cancelarConexion := func() {}
 	cm, err := autopaho.NewConnection(ctx, autopaho.ClientConfig{
 		ServerUrls: []*url.URL{servidor},
 		KeepAlive:  keepAliveSegundos,
@@ -94,10 +97,18 @@ func main() {
 		OnConnectionUp: func(cm *autopaho.ConnectionManager, _ *paho.Connack) {
 			sinConexion.Store(false)
 			log.Printf("conectado a %s", cfg.Servidor)
+			mu.Lock()
+			cancelarConexion() // por si quedó una anterior
+			var conexionCtx context.Context
+			conexionCtx, cancelarConexion = context.WithCancel(ctx)
+			mu.Unlock()
 			// OnConnectionUp no puede bloquear: la suscripción va en otra gorrutina.
-			go suscribir(ctx, cm, cfg.Topics)
+			go suscribirConReintento(conexionCtx, cm.Subscribe, cfg.Topics, esperaEntreIntentos, timeoutPorSuscripcion)
 		},
 		OnConnectionDown: func() bool {
+			mu.Lock()
+			cancelarConexion()
+			mu.Unlock()
 			log.Print("conexión con el broker perdida, se reintenta")
 			return true // seguir intentando
 		},
@@ -136,32 +147,6 @@ func main() {
 			return
 		}
 	}
-}
-
-// suscribir pide los topics al broker y verifica la respuesta de cada uno. Un
-// código de razón mayor que 2 es un rechazo (MQTT 5.0, SUBACK). Si falla, queda
-// en el log: el adaptador no recibe nada de ese topic hasta la próxima conexión.
-func suscribir(ctx context.Context, cm *autopaho.ConnectionManager, topics []string) {
-	pedido := &paho.Subscribe{}
-	for _, t := range topics {
-		pedido.Subscriptions = append(pedido.Subscriptions, paho.SubscribeOptions{Topic: t, QoS: qosSuscripcion})
-	}
-	subCtx, cancelar := context.WithTimeout(ctx, timeoutSuscripcion)
-	defer cancelar()
-	suback, err := cm.Subscribe(subCtx, pedido)
-	if err != nil {
-		log.Printf("suscripción fallida: %v", err)
-		return
-	}
-	aceptados := 0
-	for i, codigo := range suback.Reasons {
-		if codigo > maximoQoSConcedible {
-			log.Printf("el broker rechazó la suscripción a %s (código %#02x)", topics[i], codigo)
-			continue
-		}
-		aceptados++
-	}
-	log.Printf("suscripción aceptada por el broker: %d de %d topics", aceptados, len(topics))
 }
 
 // informar escribe los contadores acumulados en el log.

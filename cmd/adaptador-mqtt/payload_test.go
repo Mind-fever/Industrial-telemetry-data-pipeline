@@ -134,6 +134,10 @@ func TestRFC3339FueraDeLoAdmitido(t *testing.T) {
 		"fuera de int64 (año 2300)": "2300-01-01T00:00:00Z",
 		"antes de 1677":             "1600-01-01T00:00:00Z",
 		"número en lugar de texto":  "",
+		// Formas que time.Parse de Go acepta y RFC 3339 no admite.
+		"coma con diez decimales": "2026-11-16T09:00:00,1234567891-03:00",
+		"zona +24:00":             "2026-11-16T09:00:00+24:00",
+		"zona +03:60":             "2026-11-16T09:00:00+03:60",
 	}
 	for nombre, ts := range casos {
 		payload := `{"ts":"` + ts + `","presion_bar":1.25,"en_marcha":true}`

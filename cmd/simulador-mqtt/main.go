@@ -73,7 +73,7 @@ func main() {
 			err := publicarTodos(ctx, cm, t, inicio)
 			// Solo los cambios de estado van al log.
 			if err != nil && !fallando {
-				log.Printf("publicación fallida, se reintenta en el próximo período: %v", err)
+				log.Printf("falló el intento de publicación; el simulador continúa en el próximo período: %v", err)
 				fallando = true
 			} else if err == nil && fallando {
 				log.Print("publicaciones restablecidas")

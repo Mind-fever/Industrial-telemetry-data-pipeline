@@ -59,8 +59,19 @@ func TestConfiguracionDeMqtt01(t *testing.T) {
 			t.Errorf("topic %d: %q, quiero %q", i, topic, quiero)
 		}
 	}
-	if cfg.Timestamp.Campo != "ts" || cfg.Timestamp.Formato != formatoRFC3339 || len(cfg.Campos) != 3 {
-		t.Errorf("timestamp %+v, campos %v; quiero ts en rfc3339 y tres campos", cfg.Timestamp, cfg.Campos)
+	if cfg.Timestamp.Campo != "ts" || cfg.Timestamp.Formato != formatoRFC3339 {
+		t.Errorf("timestamp %+v; quiero ts en rfc3339", cfg.Timestamp)
+	}
+	// Los tres campos de medición del payload del simulador
+	// (cmd/simulador-mqtt/payload.go, tipo mensaje), sin exigir orden.
+	quiero := map[string]bool{"presion_bar": true, "temperatura_c": true, "en_marcha": true}
+	if len(cfg.Campos) != len(quiero) {
+		t.Fatalf("campos %v; quiero %v", cfg.Campos, quiero)
+	}
+	for _, c := range cfg.Campos {
+		if !quiero[c] {
+			t.Errorf("campo %q no está en el payload del simulador", c)
+		}
 	}
 }
 
