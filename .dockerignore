@@ -1,5 +1,6 @@
-# Solo go.mod, go.sum y cmd/ entran a la imagen: el resto no hace falta.
+# Solo el código entra a la imagen. La configuración se monta como volumen.
 *
 !go.mod
 !go.sum
 !cmd/
+!internal/
