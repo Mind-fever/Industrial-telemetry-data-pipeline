@@ -4,7 +4,7 @@ El núcleo recibe por HTTP las lecturas de los adaptadores, les aplica el mapeo 
 
 ## Qué se decidió
 
-**Dueño del stream:** el núcleo crea o actualiza al arrancar el stream `TELEMETRIA`, porque sus propiedades son parte del contrato 204/503 con los adaptadores: cola de trabajo en disco, que rechaza lo nuevo al llenarse y deduplica por identidad durante 2 minutos (A4, 4.6). La persistencia (A10) solo crea su consumidor y nunca lo reconfigura. El tamaño máximo (`TELEMETRIA_MAX_BYTES`, 256 MiB por defecto) es provisorio: el definitivo lo fija A10 con la duración de corte de A12. Mientras no exista el consumidor, el stream solo crece.
+**Dueño del stream:** el núcleo crea o actualiza al arrancar el stream `TELEMETRIA`, porque sus propiedades son parte del contrato 204/503 con los adaptadores: cola de trabajo en disco, que rechaza lo nuevo al llenarse y deduplica por identidad durante 2 minutos (A4, 4.6). La persistencia (A10) solo crea su consumidor y nunca lo reconfigura. El tamaño máximo (`TELEMETRIA_MAX_BYTES`) es de 64 MiB por defecto: A10 lo fijó midiendo el crecimiento del stream durante un corte de InfluxDB y proyectándolo a 1 h, el corte máximo de diseño (`scripts/README.md`, verificación 22). En A9 era de 256 MiB, provisorio. Mientras no exista el consumidor, el stream solo crece.
 
 **Identidad del mensaje:** cada publicación lleva el encabezado `Nats-Msg-Id` con la identidad de A5, 5.3, unida con dos puntos: `mqtt-01:compresor-2:presion:1794830400250000000`. Los nombres no admiten dos puntos (la validación de los mapeos lo exige), así que el separador no puede aparecer dentro de un campo. Con guion, `a-b` más `c` y `a` más `b-c` darían el mismo texto.
 

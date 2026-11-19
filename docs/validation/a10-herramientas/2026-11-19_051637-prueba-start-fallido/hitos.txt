@@ -1,0 +1,5 @@
+﻿2026-11-19T05:16:40.025-03:00  Secuencia objetivo sin observación (/jsz) no existe el consumidor persistencia
+2026-11-19T05:16:40.139-03:00  docker compose start falló (código de salida) código 1
+El restablecimiento falló (código 1): este intento de recuperación no sirve.
+error simulado de docker compose start 
+Que se persistió todo el conjunto no lo afirma este script: lo comprueba A12 por identidades.

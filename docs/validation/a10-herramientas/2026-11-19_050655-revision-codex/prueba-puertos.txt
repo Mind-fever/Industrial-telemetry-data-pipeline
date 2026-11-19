@@ -1,0 +1,3 @@
+﻿-- observar-streams sobre ensayo-a10-p4b mientras corre ensayo-a10-p4:
+Detenido: El puerto 8222 lo publica otro contenedor (f5428b193f84), no nats de ensayo-a10-p4b
+archivos de streams en la carpeta: 0

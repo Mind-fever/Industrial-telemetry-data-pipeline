@@ -133,7 +133,7 @@
         "type": "influxdb",
         "uid": "influxdb"
       },
-      "title": "Escritura de telemetria: último minuto",
+      "title": "Escritura de telemetría: último minuto",
       "description": "Fallos observados entre las muestras del último minuto de la persistencia, para el stream telemetria (el otro stream va en su propio panel, nunca sumados): fallos comunes (escrituras_fallidas: red, timeout, 5xx), rechazos parciales (rechazos_influx), rechazos genéricos (rechazos_genericos) y escrituras 204, por diferencia entre muestras consecutivas dentro del último minuto. Siempre se refiere al presente, no al rango elegido. Con menos de dos muestras en el minuto muestra \"sin dato suficiente\" (también si la consulta falla: entonces aparece además el triángulo rojo). Un fallo y un 204 dentro del mismo minuto no dicen cuál fue primero: que la escritura se reanudó se ve en el historial, con escrituras 204 que aumentan después del fallo.",
       "targets": [
         {
@@ -237,7 +237,7 @@
         "type": "influxdb",
         "uid": "influxdb"
       },
-      "title": "Escritura de metricas: último minuto",
+      "title": "Escritura de métricas: último minuto",
       "description": "Fallos observados entre las muestras del último minuto de la persistencia, para el stream metricas (el otro stream va en su propio panel, nunca sumados): fallos comunes (escrituras_fallidas: red, timeout, 5xx), rechazos parciales (rechazos_influx), rechazos genéricos (rechazos_genericos) y escrituras 204, por diferencia entre muestras consecutivas dentro del último minuto. Siempre se refiere al presente, no al rango elegido. Con menos de dos muestras en el minuto muestra \"sin dato suficiente\" (también si la consulta falla: entonces aparece además el triángulo rojo). Un fallo y un 204 dentro del mismo minuto no dicen cuál fue primero: que la escritura se reanudó se ve en el historial, con escrituras 204 que aumentan después del fallo.",
       "targets": [
         {
@@ -337,7 +337,7 @@
         "x": 0,
         "y": 5,
         "w": 4,
-        "h": 4
+        "h": 7
       },
       "datasource": {
         "type": "influxdb",
@@ -380,7 +380,7 @@
         "x": 14,
         "y": 1,
         "w": 10,
-        "h": 8
+        "h": 11
       },
       "datasource": {
         "type": "influxdb",
@@ -492,6 +492,10 @@
                 "value": {
                   "type": "color-background"
                 }
+              },
+              {
+                "id": "custom.width",
+                "value": 100
               }
             ]
           },
@@ -520,6 +524,22 @@
               {
                 "id": "unit",
                 "value": "dateTimeFromNow"
+              },
+              {
+                "id": "custom.width",
+                "value": 170
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "componente"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 190
               }
             ]
           }
@@ -528,14 +548,14 @@
     },
     {
       "type": "timeseries",
-      "title": "Escritura por stream: fallos, rechazos y 204 entre muestras",
-      "description": "Historial del rango elegido, por stream (telemetria y metricas por separado, nunca sumados): fallos comunes, rechazos parciales y rechazos genéricos entre una muestra de la persistencia y la siguiente (barras, eje izquierdo), y escrituras 204 en el mismo tramo (línea, eje derecho). Que la escritura de telemetría se reanudó después de un fallo se afirma cuando sus escrituras 204 aumentan en un tramo posterior al del fallo. Las muestras tomadas durante un corte aparecen en su instante original.",
+      "title": "Historial de escritura por stream",
+      "description": "Historial del rango elegido (no del presente, a diferencia de los indicadores de arriba), por stream (telemetria y metricas por separado, nunca sumados): fallos comunes, rechazos parciales y rechazos genéricos entre una muestra de la persistencia y la siguiente (barras, eje izquierdo), y escrituras 204 en el mismo tramo (línea, eje derecho). Que la escritura de telemetría se reanudó después de un fallo se afirma cuando sus escrituras 204 aumentan en un tramo posterior al del fallo. Las muestras tomadas durante un corte aparecen en su instante original. Las barras de telemetría van a la izquierda del instante de la muestra, en colores plenos; las de métricas, a la derecha, en tonos claros.",
       "id": 6,
       "gridPos": {
         "x": 4,
         "y": 5,
         "w": 10,
-        "h": 4
+        "h": 7
       },
       "datasource": {
         "type": "influxdb",
@@ -561,8 +581,11 @@
         "defaults": {
           "custom": {
             "drawStyle": "bars",
-            "fillOpacity": 80,
-            "lineWidth": 1
+            "fillOpacity": 90,
+            "lineWidth": 1,
+            "axisLabel": "fallos y rechazos",
+            "axisSoftMax": 2,
+            "barWidthFactor": 0.45
           },
           "min": 0,
           "decimals": 0
@@ -571,7 +594,121 @@
           {
             "matcher": {
               "id": "byRegexp",
-              "options": ".* 204$"
+              "options": "/^Telemetría · (fallos|rechazos)/"
+            },
+            "properties": [
+              {
+                "id": "custom.barAlignment",
+                "value": -1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Métricas · (fallos|rechazos)/"
+            },
+            "properties": [
+              {
+                "id": "custom.barAlignment",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Telemetría · fallos comunes$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#E02F44"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Telemetría · rechazos parciales$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#E0B400"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Telemetría · rechazos genéricos$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#A352CC"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Métricas · fallos comunes$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FFA6B0"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Métricas · rechazos parciales$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FFF899"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Métricas · rechazos genéricos$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#DEB6F2"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/ 204$/"
             },
             "properties": [
               {
@@ -592,11 +729,59 @@
               },
               {
                 "id": "custom.axisLabel",
-                "value": "204"
+                "value": "escrituras 204"
               },
               {
                 "id": "custom.insertNulls",
                 "value": 15000
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Telemetría · 204$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#2BB6A5"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Métricas · 204$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FADE2A"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Métricas · 204$/"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
               }
             ]
           }
@@ -611,7 +796,23 @@
         "tooltip": {
           "mode": "multi"
         }
-      }
+      },
+      "transformations": [
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^telemetria /",
+            "renamePattern": "Telemetría · "
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^metricas /",
+            "renamePattern": "Métricas · "
+          }
+        }
+      ]
     },
     {
       "type": "row",
@@ -619,7 +820,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 9,
+        "y": 12,
         "w": 24,
         "h": 1
       },
@@ -633,7 +834,7 @@
       "id": 8,
       "gridPos": {
         "x": 0,
-        "y": 10,
+        "y": 13,
         "w": 12,
         "h": 8
       },
@@ -655,7 +856,7 @@
         "mergeValues": false,
         "rowHeight": 0.8,
         "legend": {
-          "showLegend": true,
+          "showLegend": false,
           "displayMode": "list",
           "placement": "bottom"
         }
@@ -697,7 +898,10 @@
                 }
               }
             }
-          ]
+          ],
+          "custom": {
+            "axisWidth": 170
+          }
         },
         "overrides": []
       }
@@ -705,11 +909,11 @@
     {
       "type": "timeseries",
       "title": "Separación entre muestras",
-      "description": "Tiempo entre cada muestra de un componente y la anterior. Lo normal son 10 s. Una separación mayor que 30 s (línea roja) es un período inactivo. El valor aparece en la muestra que cierra la ausencia: una ausencia que sigue en curso se ve en la tabla de componentes.",
+      "description": "Distancia, en milisegundos, entre cada aviso recibido de un componente y el aviso anterior del mismo componente. Lo normal son 10.000 ms. La línea roja punteada marca 30.000 ms, el umbral de inactividad: un punto por encima es una ausencia de más de 30 s. El panel mide entre dos avisos recibidos, así que una pausa todavía abierta no aparece acá: mientras dura, la inactividad se ve en \"Estado ahora\", y la separación completa aparece recién cuando llega el aviso siguiente.",
       "id": 9,
       "gridPos": {
         "x": 12,
-        "y": 10,
+        "y": 13,
         "w": 12,
         "h": 8
       },
@@ -734,8 +938,10 @@
             "drawStyle": "points",
             "pointSize": 5,
             "thresholdsStyle": {
-              "mode": "line"
-            }
+              "mode": "dashed"
+            },
+            "axisLabel": "tiempo entre dos avisos",
+            "axisSoftMax": 35000
           },
           "color": {
             "mode": "palette-classic"
@@ -754,7 +960,68 @@
             ]
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^adaptador-modbus-01/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#3274D9"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^adaptador-mqtt-01/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF9830"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^nucleo/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#A352CC"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^persistencia$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#2BB6A5"
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "legend": {
@@ -774,7 +1041,7 @@
       "id": 10,
       "gridPos": {
         "x": 0,
-        "y": 18,
+        "y": 21,
         "w": 24,
         "h": 7
       },
@@ -813,7 +1080,83 @@
             "insertNulls": 25000
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^adaptador-modbus-01/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#3274D9"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^adaptador-mqtt-01/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF9830"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^nucleo/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#A352CC"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/telemetría\\)$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#2BB6A5"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/métricas\\)$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FADE2A"
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "legend": {
@@ -824,7 +1167,37 @@
         "tooltip": {
           "mode": "multi"
         }
-      }
+      },
+      "transformations": [
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^(adaptador-\\S+) leidas$/",
+            "renamePattern": "$1 · lecturas"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^nucleo publicadas$/",
+            "renamePattern": "nucleo · publicadas"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^persistencia escritos telemetria$/",
+            "renamePattern": "persistencia · escritos (telemetría)"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^persistencia escritos metricas$/",
+            "renamePattern": "persistencia · escritos (métricas)"
+          }
+        }
+      ]
     },
     {
       "type": "row",
@@ -832,7 +1205,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 25,
+        "y": 28,
         "w": 24,
         "h": 1
       },
@@ -846,7 +1219,7 @@
       "id": 12,
       "gridPos": {
         "x": 0,
-        "y": 26,
+        "y": 29,
         "w": 24,
         "h": 9
       },
@@ -876,7 +1249,74 @@
             "pointSize": 3
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^modbus-01/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#3274D9"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^mqtt-01/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF9830"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/· p95$/"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/· máx$/"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dot",
+                  "dash": [
+                    0,
+                    10
+                  ]
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "legend": {
@@ -891,7 +1331,23 @@
         "tooltip": {
           "mode": "multi"
         }
-      }
+      },
+      "transformations": [
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^(\\S+) max$/",
+            "renamePattern": "$1 · máx"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^(\\S+) (p50|p95)$/",
+            "renamePattern": "$1 · $2"
+          }
+        }
+      ]
     },
     {
       "type": "row",
@@ -899,7 +1355,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 35,
+        "y": 38,
         "w": 24,
         "h": 1
       },
@@ -913,9 +1369,9 @@
       "id": 14,
       "gridPos": {
         "x": 0,
-        "y": 36,
+        "y": 39,
         "w": 8,
-        "h": 8
+        "h": 12
       },
       "datasource": {
         "type": "influxdb",
@@ -935,10 +1391,57 @@
           "unit": "suffix: /s",
           "min": 0,
           "custom": {
-            "insertNulls": 25000
+            "insertNulls": 25000,
+            "axisSoftMax": 0.5
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^rechazos 422/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#F2495C"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^stream lleno/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#E0B400"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^otros fallos/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#B877D9"
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "legend": {
@@ -949,7 +1452,30 @@
         "tooltip": {
           "mode": "multi"
         }
-      }
+      },
+      "transformations": [
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^rechazadas$/",
+            "renamePattern": "rechazos 422 (no transformables)"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^rechazos_stream$/",
+            "renamePattern": "stream lleno (503)"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^fallos_publicacion$/",
+            "renamePattern": "otros fallos de publicación (503)"
+          }
+        }
+      ]
     },
     {
       "type": "timeseries",
@@ -958,9 +1484,9 @@
       "id": 15,
       "gridPos": {
         "x": 8,
-        "y": 36,
+        "y": 39,
         "w": 8,
-        "h": 8
+        "h": 12
       },
       "datasource": {
         "type": "influxdb",
@@ -980,10 +1506,78 @@
           "unit": "suffix: /s",
           "min": 0,
           "custom": {
-            "insertNulls": 25000
+            "insertNulls": 25000,
+            "axisSoftMax": 0.5
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^adaptador-modbus-01/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#3274D9"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^adaptador-mqtt-01/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF9830"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/rechazadas$/"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/consultas fallidas$/"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dot",
+                  "dash": [
+                    0,
+                    10
+                  ]
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "legend": {
@@ -994,7 +1588,23 @@
         "tooltip": {
           "mode": "multi"
         }
-      }
+      },
+      "transformations": [
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^(adaptador-\\S+) (\\S+)$/",
+            "renamePattern": "$1 · $2"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/consultas_fallidas$/",
+            "renamePattern": "consultas fallidas"
+          }
+        }
+      ]
     },
     {
       "type": "timeseries",
@@ -1003,9 +1613,9 @@
       "id": 16,
       "gridPos": {
         "x": 16,
-        "y": 36,
+        "y": 39,
         "w": 8,
-        "h": 8
+        "h": 12
       },
       "datasource": {
         "type": "influxdb",
@@ -1025,10 +1635,105 @@
           "unit": "suffix: /s",
           "min": 0,
           "custom": {
-            "insertNulls": 25000
+            "insertNulls": 25000,
+            "axisSoftMax": 0.5
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/fallos de escritura$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#F2495C"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/rechazos parciales$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#E0B400"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/rechazos genéricos$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#B877D9"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/terminados$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF7383"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/errores de confirmación$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#A16D4A"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Métricas/"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "legend": {
@@ -1039,7 +1744,51 @@
         "tooltip": {
           "mode": "multi"
         }
-      }
+      },
+      "transformations": [
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^telemetria /",
+            "renamePattern": "Telemetría · "
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^metricas /",
+            "renamePattern": "Métricas · "
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/escrituras_fallidas$/",
+            "renamePattern": "fallos de escritura"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/rechazos_influx$/",
+            "renamePattern": "rechazos parciales"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/rechazos_genericos$/",
+            "renamePattern": "rechazos genéricos"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/errores_confirmacion$/",
+            "renamePattern": "errores de confirmación"
+          }
+        }
+      ]
     },
     {
       "type": "row",
@@ -1047,7 +1796,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 44,
+        "y": 51,
         "w": 24,
         "h": 1
       },
@@ -1061,7 +1810,7 @@
       "id": 18,
       "gridPos": {
         "x": 0,
-        "y": 45,
+        "y": 52,
         "w": 6,
         "h": 8
       },
@@ -1083,10 +1832,73 @@
           "min": 0,
           "decimals": 0,
           "custom": {
-            "insertNulls": 25000
+            "insertNulls": 25000,
+            "axisLabel": "lecturas en el buffer",
+            "axisSoftMax": 10
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^adaptador-modbus-01/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#3274D9"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^adaptador-mqtt-01/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF9830"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^nucleo/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#A352CC"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^persistencia$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#2BB6A5"
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "legend": {
@@ -1106,7 +1918,7 @@
       "id": 19,
       "gridPos": {
         "x": 6,
-        "y": 45,
+        "y": 52,
         "w": 6,
         "h": 8
       },
@@ -1135,7 +1947,56 @@
             }
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Telemetría/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#2BB6A5"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Métricas/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FADE2A"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/capacidad$/"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "legend": {
@@ -1146,7 +2007,37 @@
         "tooltip": {
           "mode": "multi"
         }
-      }
+      },
+      "transformations": [
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^telemetria /",
+            "renamePattern": "Telemetría · "
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^metricas /",
+            "renamePattern": "Métricas · "
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/max_bytes$/",
+            "renamePattern": "capacidad"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/· bytes$/",
+            "renamePattern": "· guardado"
+          }
+        }
+      ]
     },
     {
       "type": "timeseries",
@@ -1155,7 +2046,7 @@
       "id": 20,
       "gridPos": {
         "x": 12,
-        "y": 45,
+        "y": 52,
         "w": 6,
         "h": 8
       },
@@ -1180,7 +2071,38 @@
             "insertNulls": 25000
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Telemetría/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#2BB6A5"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Métricas/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FADE2A"
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "legend": {
@@ -1191,7 +2113,23 @@
         "tooltip": {
           "mode": "multi"
         }
-      }
+      },
+      "transformations": [
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^telemetria$/",
+            "renamePattern": "Telemetría"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^metricas$/",
+            "renamePattern": "Métricas"
+          }
+        }
+      ]
     },
     {
       "type": "timeseries",
@@ -1200,7 +2138,7 @@
       "id": 21,
       "gridPos": {
         "x": 18,
-        "y": 45,
+        "y": 52,
         "w": 6,
         "h": 8
       },
@@ -1225,7 +2163,74 @@
             "insertNulls": 25000
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Telemetría/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#2BB6A5"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Métricas/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FADE2A"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/sin confirmar$/"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/reentregados$/"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dot",
+                  "dash": [
+                    0,
+                    10
+                  ]
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "legend": {
@@ -1236,7 +2241,30 @@
         "tooltip": {
           "mode": "multi"
         }
-      }
+      },
+      "transformations": [
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^persistencia-metricas /",
+            "renamePattern": "Métricas · "
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^persistencia /",
+            "renamePattern": "Telemetría · "
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/sin_confirmar$/",
+            "renamePattern": "sin confirmar"
+          }
+        }
+      ]
     },
     {
       "type": "timeseries",
@@ -1245,7 +2273,7 @@
       "id": 22,
       "gridPos": {
         "x": 0,
-        "y": 53,
+        "y": 60,
         "w": 24,
         "h": 7
       },
@@ -1280,7 +2308,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "memoria"
+              "options": "Memoria"
             },
             "properties": [
               {
@@ -1290,6 +2318,51 @@
               {
                 "id": "custom.axisPlacement",
                 "value": "right"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Memoria$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#56A64B"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Conexiones$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#B877D9"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Consumidores lentos$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#F2495C"
+                }
               }
             ]
           }
@@ -1304,7 +2377,30 @@
         "tooltip": {
           "mode": "multi"
         }
-      }
+      },
+      "transformations": [
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^memoria$/",
+            "renamePattern": "Memoria"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^conexiones$/",
+            "renamePattern": "Conexiones"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^consumidores_lentos$/",
+            "renamePattern": "Consumidores lentos"
+          }
+        }
+      ]
     }
   ]
 }

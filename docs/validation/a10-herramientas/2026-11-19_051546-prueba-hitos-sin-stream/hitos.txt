@@ -1,0 +1,7 @@
+﻿2026-11-19T05:15:48.775-03:00  Secuencia objetivo sin observación (/jsz) no existe el stream TELEMETRIA
+2026-11-19T05:15:49.870-03:00  Volvió docker compose start (reloj de la estación) 
+2026-11-19T05:15:49.952-03:00  La base volvió a responder (primer 204 de /ping) 82 ms después del retorno de start
+Telemetría volvió a escribirse: sin observación (docker logs falló, código -1).
+Primer avance del piso y alcance de la secuencia objetivo: sin observación (no existe el stream TELEMETRIA antes del restablecimiento).
+Lecturas del sondeo sin observación: 1 de 1 (ver sondeo.csv).
+Que se persistió todo el conjunto no lo afirma este script: lo comprueba A12 por identidades.

@@ -1,0 +1,18 @@
+﻿DIFERENCIA	stream TELEMETRIA	esperado existe	observado no existe
+DIFERENCIA	stream METRICAS	esperado existe	observado no existe
+OK	nats memoria (bytes)	esperado 201326592	observado 201326592
+OK	nats memoria más swap (bytes)	esperado 201326592	observado 201326592
+OK	nats CPU (núcleos)	esperado 0.5	observado 0.5
+OK	nats GOMEMLIMIT	esperado 172MiB	observado 172MiB
+OK	influxdb memoria (bytes)	esperado 369098752	observado 369098752
+OK	influxdb memoria más swap (bytes)	esperado 369098752	observado 369098752
+OK	influxdb CPU (núcleos)	esperado 0.5	observado 0.5
+OK	influxdb GOMEMLIMIT	esperado 316MiB	observado 316MiB
+DIFERENCIA: falta grafana
+DIFERENCIA: falta mosquitto
+DIFERENCIA: falta simulador-modbus
+DIFERENCIA: falta simulador-mqtt
+DIFERENCIA: falta nucleo
+DIFERENCIA: falta persistencia
+DIFERENCIA: falta adaptador-modbus
+DIFERENCIA: falta adaptador-mqtt

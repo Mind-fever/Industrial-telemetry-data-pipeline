@@ -1,0 +1,14 @@
+﻿-- Calcular-Capacidad, ocupación inicial 1 MiB, 15.445,5 B/s, 1 h, margen 1,10, capacidad 64 MiB
+crecimiento 55603800 (esperado 55603800)
+necesario 62212756 (esperado 1048576 + 1,10 x 55603800 = 62212756)
+cumple True (esperado True)
+libre 15.5814 % (esperado 100 x (67108864 - 1048576 - 55603800) / 67108864 = 15,5814)
+sobre la demanda 18.4573 % (esperado 100 x (67108864 / 56652376 - 1) = 18,4573)
+aritmética: coincide
+-- Evaluar-Rechazos (ventana de 10:00:05 a 10:10:05, arranque del núcleo 09:00:00)
+sin lecturas: estado inconcluso; rechazos sin observación; no hay lectura del contador anterior o igual al inicio de la ventana
+solo una anterior: estado inconcluso; rechazos sin observación; no hay lectura del contador posterior o igual al final de la ventana
+solo una posterior: estado inconcluso; rechazos sin observación; no hay lectura del contador anterior o igual al inicio de la ventana
+las dos, sin rechazos: estado observado; rechazos 0; 
+las dos, con 3 rechazos: estado observado; rechazos 3; hubo 3 rechazos entre 2026-11-19T10:00:01.0000000+00:00 y 2026-11-19T10:10:09.0000000+00:00, un intervalo más amplio que la ventana: no se sabe en qué tramo ocurrieron
+con reinicio del núcleo: estado inconcluso; el núcleo se reinició durante la ventana

@@ -31,6 +31,7 @@ docs/
 │       └── diagrams.md (+ archivos .mermaid)
 │
 ├── validation/                             # Fase IV: Validación Experimental y Documentación
+│   ├── a10-herramientas/                   # A10, paso 4: verificación de los scripts y de las capacidades (no son ensayos formales)
 │   ├── functional-tests/                   # A11
 │   ├── resilience-tests/                   # A12
 │   └── metrics-analysis/                   # A13
@@ -40,7 +41,7 @@ docs/
 └── desafios.md                             # Registro de desafíos y decisiones del trabajo
 ```
 
-Las carpetas de la Fase IV y del informe final todavía no existen: cada una se crea
+Cada corrida guarda su evidencia en una carpeta propia, `AAAA-MM-DD_HHMMSS-escenario`, creada con `scripts/nueva-corrida.ps1` (ver `scripts/README.md`). Las carpetas de la Fase IV y del informe final todavía no existen: cada una se crea
 al empezar su actividad (git no versiona carpetas vacías). Las rutas de arriba son las acordadas.
 
 ## Correspondencia actividad, fase y ubicación

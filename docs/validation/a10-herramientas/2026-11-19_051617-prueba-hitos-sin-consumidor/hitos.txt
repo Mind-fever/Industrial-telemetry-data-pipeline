@@ -1,0 +1,7 @@
+﻿2026-11-19T05:16:19.683-03:00  Secuencia objetivo sin observación (/jsz) no existe el consumidor persistencia
+2026-11-19T05:16:20.450-03:00  Volvió docker compose start (reloj de la estación) 
+2026-11-19T05:16:20.469-03:00  La base volvió a responder (primer 204 de /ping) 18 ms después del retorno de start
+Telemetría volvió a escribirse: sin observación (El proyecto ensayo-a10-p4b no tiene el servicio persistencia).
+Primer avance del piso y alcance de la secuencia objetivo: sin observación (no existe el consumidor persistencia antes del restablecimiento).
+Lecturas del sondeo sin observación: 1 de 1 (ver sondeo.csv).
+Que se persistió todo el conjunto no lo afirma este script: lo comprueba A12 por identidades.

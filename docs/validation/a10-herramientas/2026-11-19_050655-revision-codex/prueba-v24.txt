@@ -1,0 +1,5 @@
+﻿-- par nuevo:
+par 1: 1795075902377123457 23.5 coincide
+par 2: 1795075902377123458 23.6 coincide
+-- par de la corrida anterior (1795074055355123457):
+FALLA: Hay 2 puntos previos en esos instantes: elegir otro par

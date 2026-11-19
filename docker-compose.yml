@@ -121,9 +121,10 @@ services:
       GOMEMLIMIT: "28MiB"
       MAPEOS: /etc/nucleo/mapeos
       NATS_URL: nats://nats:4222
-      # Provisorio hasta A10. Se puede achicar en un entorno de ensayo para ver
-      # el stream lleno: TELEMETRIA_MAX_BYTES=1048576
-      TELEMETRIA_MAX_BYTES: "${TELEMETRIA_MAX_BYTES:-268435456}"
+      # 64 MiB cubren un corte de InfluxDB de 1 h con la carga del prototipo
+      # (A10, paso 4: scripts/README.md, verificación 22). Se puede achicar en
+      # un entorno de ensayo para ver el stream lleno: TELEMETRIA_MAX_BYTES=1048576
+      TELEMETRIA_MAX_BYTES: "${TELEMETRIA_MAX_BYTES:-67108864}"
     mem_limit: 32m
     memswap_limit: 32m
     cpus: 0.25
@@ -158,8 +159,8 @@ services:
       # Monitoreo de NATS (/varz y /jsz), que la persistencia publica como
       # métricas (A4, 4.8).
       NATS_MONITOREO: http://nats:8222
-      # La persistencia crea el stream de métricas. 16 MiB es la capacidad
-      # inicial; se verifica en el paso 4 de A10.
+      # La persistencia crea el stream de métricas. 16 MiB cubren de sobra un
+      # corte de 1 h (A10, paso 4: scripts/README.md, verificación 22).
       METRICAS_MAX_BYTES: "${METRICAS_MAX_BYTES:-16777216}"
     mem_limit: 32m
     memswap_limit: 32m

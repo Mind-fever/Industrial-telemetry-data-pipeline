@@ -1,0 +1,8 @@
+﻿Corte de InfluxDB desde 2026-11-19T04:20:38.5354605-03:00; observaciones usadas: 2026-11-19T04:20:36.2470147-03:00 y 2026-11-19T04:30:41.7350272-03:00 (605.5 s, con la base detenida).
+Regla: ocupación inicial + 1.1 x bytes proyectados para 1 h <= capacidad.
+Carga observada: modbus-01 29.976 eventos/s; mqtt-01 29.949 eventos/s.
+Rechazos por stream lleno en el núcleo durante la medición: 0.
+La corrida sirve para decidir.
+TELEMETRIA: 15445.5 B/s, 53.03 MiB en 1 h; capacidad 256 MiB; necesario 58.33 MiB; cumple: si. Capacidad libre al final del corte: 79.3 % de la capacidad; la capacidad supera a la demanda en un 382.8 %.
+METRICAS: 303.8 B/s, 1.04 MiB en 1 h; capacidad 16 MiB; necesario 1.15 MiB; cumple: si. Capacidad libre al final del corte: 93.5 % de la capacidad; la capacidad supera a la demanda en un 1434 %.
+InfluxDB sigue detenida: restablecerla con hitos-corte.ps1 sobre la misma carpeta.

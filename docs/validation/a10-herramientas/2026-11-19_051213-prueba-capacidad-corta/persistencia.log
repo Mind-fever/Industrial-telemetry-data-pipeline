@@ -1,0 +1,2 @@
+﻿2026-11-19T08:14:45.797490697Z 2026/11/19 08:14:45 metricas: InfluxDB respondió 204 (primera escritura desde el arranque o desde el último fallo): se confirman 76 mensajes
+2026-11-19T08:14:45.801753240Z 2026/11/19 08:14:45 telemetria: InfluxDB respondió 204 (primera escritura desde el arranque o desde el último fallo): se confirman 22 mensajes

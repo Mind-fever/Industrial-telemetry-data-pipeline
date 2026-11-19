@@ -20,7 +20,7 @@
 //	MAPEOS                directorio con los mapeos YAML (por defecto /etc/nucleo/mapeos)
 //	NATS_URL              servidor NATS (por defecto nats://nats:4222)
 //	ESCUCHA               dirección HTTP (por defecto :8080)
-//	TELEMETRIA_MAX_BYTES  tamaño máximo del stream en bytes (por defecto 268435456, 256 MiB; provisorio hasta A10)
+//	TELEMETRIA_MAX_BYTES  tamaño máximo del stream en bytes (por defecto 67108864, 64 MiB: un corte de 1 h con la carga del prototipo, medido en A10)
 package main
 
 import (
@@ -58,7 +58,7 @@ func main() {
 	for fuente, entradas := range m {
 		log.Printf("mapeo de %s: %d entradas", fuente, len(entradas))
 	}
-	maxBytes, err := strconv.ParseInt(variable("TELEMETRIA_MAX_BYTES", "268435456"), 10, 64)
+	maxBytes, err := strconv.ParseInt(variable("TELEMETRIA_MAX_BYTES", "67108864"), 10, 64)
 	if err != nil || maxBytes <= 0 {
 		log.Fatalf("TELEMETRIA_MAX_BYTES tiene que ser un entero positivo")
 	}

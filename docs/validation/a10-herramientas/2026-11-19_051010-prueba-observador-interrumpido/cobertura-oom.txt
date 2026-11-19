@@ -1,0 +1,1 @@
+﻿cobertura OOM incompleta: el observador de eventos (docker events) terminó antes que la corrida; se lo notó a las 2026-11-19T05:10:31.059-03:00 (corrida desde 2026-11-19T05:10:13.368-03:00). Eventos registrados mientras corrió: 0.

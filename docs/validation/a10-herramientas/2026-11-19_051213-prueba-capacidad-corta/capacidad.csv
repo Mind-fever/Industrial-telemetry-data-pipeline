@@ -1,0 +1,3 @@
+﻿"stream","hora_primera","bytes_primera","mensajes_primera","hora_ultima","bytes_ultima","mensajes_ultima","segundos","bytes_por_segundo","bytes_por_mensaje","crecimiento_proyectado_bytes","necesario_bytes","capacidad_desplegada_bytes","cumple_desplegada","libre_desplegada_pct","capacidad_candidata_bytes","cumple_candidata","libre_candidata_pct","sobre_la_demanda_candidata_pct"
+"TELEMETRIA","2026-11-19T05:12:20.086-03:00","15508","60","2026-11-19T05:14:25.096-03:00","1950077","7560","125.01","15475.3","257.9","55711073","61297688","67108864","si","17","67108864","si","17","20.4"
+"METRICAS","2026-11-19T05:12:20.086-03:00","0","0","2026-11-19T05:14:25.096-03:00","39734","132","125.01","317.8","301","1144246","1258671","16777216","si","93.2","16777216","si","93.2","1366.2"

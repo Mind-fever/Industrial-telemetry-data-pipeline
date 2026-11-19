@@ -1,0 +1,7 @@
+﻿2026-11-19T05:14:42.980-03:00  Se leyó la secuencia objetivo (/jsz, última secuencia de TELEMETRIA) objetivo 179558; piso de confirmación 170948
+2026-11-19T05:14:44.152-03:00  Volvió docker compose start (reloj de la estación) 
+2026-11-19T05:14:44.607-03:00  La base volvió a responder (primer 204 de /ping) 455 ms después del retorno de start
+2026-11-19T05:14:45.801-03:00  Telemetría volvió a escribirse (log de la persistencia (instante de Docker)) primer 204 de telemetría desde el último fallo
+2026-11-19T05:14:46.364-03:00  Primer avance del piso de confirmación (/jsz, consumidor persistencia) de 170948 a 170970; la lectura anterior fue a las 2026-11-19T05:14:45.790-03:00
+2026-11-19T05:14:48.541-03:00  El consumidor alcanzó la secuencia objetivo (/jsz, piso de confirmación) piso 179888 >= objetivo 179558; el cruce cae entre 2026-11-19T05:14:47.960-03:00 y esta lectura
+Que se persistió todo el conjunto no lo afirma este script: lo comprueba A12 por identidades.
