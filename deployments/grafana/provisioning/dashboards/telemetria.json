@@ -1,0 +1,194 @@
+{
+  "uid": "telemetria",
+  "title": "Telemetría",
+  "description": "Variables de proceso normalizadas (VIII.A), con sus nombres canónicos y unidades del MDC (A5). Las listas de fuente, activo y variable salen de las etiquetas de InfluxDB: una fuente nueva aparece sin cambiar este archivo (A4, 4.4).",
+  "tags": [
+    "a10",
+    "telemetria"
+  ],
+  "editable": false,
+  "schemaVersion": 41,
+  "timezone": "browser",
+  "refresh": "10s",
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "fuente",
+        "label": "Fuente",
+        "type": "query",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "influxdb"
+        },
+        "query": "SHOW TAG VALUES FROM \"telemetria\" WITH KEY = \"fuente\"",
+        "definition": "SHOW TAG VALUES FROM \"telemetria\" WITH KEY = \"fuente\"",
+        "refresh": 2,
+        "multi": true,
+        "includeAll": true,
+        "sort": 1,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        }
+      },
+      {
+        "name": "activo",
+        "label": "Activo",
+        "type": "query",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "influxdb"
+        },
+        "query": "SHOW TAG VALUES FROM \"telemetria\" WITH KEY = \"activo\" WHERE \"fuente\" =~ /^$fuente$/",
+        "definition": "SHOW TAG VALUES FROM \"telemetria\" WITH KEY = \"activo\" WHERE \"fuente\" =~ /^$fuente$/",
+        "refresh": 2,
+        "multi": true,
+        "includeAll": true,
+        "sort": 7,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        }
+      },
+      {
+        "name": "variable",
+        "label": "Variable",
+        "type": "query",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "influxdb"
+        },
+        "query": "SHOW TAG VALUES FROM \"telemetria\" WITH KEY = \"variable\" WHERE \"fuente\" =~ /^$fuente$/ AND \"activo\" =~ /^$activo$/",
+        "definition": "SHOW TAG VALUES FROM \"telemetria\" WITH KEY = \"variable\" WHERE \"fuente\" =~ /^$fuente$/ AND \"activo\" =~ /^$activo$/",
+        "refresh": 2,
+        "multi": true,
+        "includeAll": true,
+        "sort": 1,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "timeseries",
+      "title": "$variable",
+      "description": "Un panel por variable canónica, con una serie por fuente y activo; la unidad va en la leyenda. Cada punto es el último valor de su intervalo de dibujo (no un promedio, para no inventar valores en estados discretos), y la línea se mantiene en escalón hasta el punto siguiente: en_marcha pasa de 0 a 1 sin valores intermedios. El intervalo crece con el rango (2 s como mínimo, porque las fuentes publican una vez por segundo). Un intervalo sin datos queda vacío (fill(null)) y corta la línea: un intervalo de dibujo sin muestras se ve como hueco. El tablero sirve para ver; las mediciones de la Fase IV salen de consultas propias.",
+      "id": 1,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 9
+      },
+      "repeat": "variable",
+      "repeatDirection": "h",
+      "maxPerRow": 2,
+      "interval": "2s",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influxdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "alias": "$tag_fuente / $tag_activo ($tag_unidad)",
+          "query": "SELECT last(\"valor\") FROM \"telemetria\" WHERE \"fuente\" =~ /^$fuente$/ AND \"activo\" =~ /^$activo$/ AND \"variable\" =~ /^$variable$/ AND $timeFilter GROUP BY time($__interval), \"fuente\", \"activo\", \"unidad\" fill(null)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineInterpolation": "stepAfter",
+            "spanNulls": false,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "right"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "type": "table",
+      "title": "Últimos valores",
+      "description": "Último valor de cada serie en el rango elegido, con su fuente, activo, variable y unidad canónicos.",
+      "id": 2,
+      "gridPos": {
+        "x": 0,
+        "y": 9,
+        "w": 24,
+        "h": 10
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influxdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "rawQuery": true,
+          "resultFormat": "table",
+          "query": "SELECT last(\"valor\") AS \"valor\" FROM \"telemetria\" WHERE \"fuente\" =~ /^$fuente$/ AND \"activo\" =~ /^$activo$/ AND \"variable\" =~ /^$variable$/ AND $timeFilter GROUP BY \"fuente\", \"activo\", \"variable\", \"unidad\""
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "variable",
+            "desc": false
+          }
+        ]
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Time"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "instante"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+# Tableros de Grafana (A10, paso 3): se cargan desde los JSON de esta carpeta al
+# arrancar, sin pasos a mano. Grafana no tiene volumen propio: los tableros son
+# estos archivos y no se editan desde la interfaz (A4, 4.8; A6, 6.5).
+apiVersion: 1
+providers:
+  - name: tableros
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    updateIntervalSeconds: 10
+    options:
+      path: /etc/grafana/provisioning/dashboards

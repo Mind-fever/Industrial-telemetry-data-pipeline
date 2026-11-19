@@ -23,7 +23,7 @@ Esta actividad deja levantados los contenedores de terceros del prototipo: NATS 
 
 **InfluxDB:** la base se llama `middleware`, para no confundirla con la medición `telemetria` de A5, 5.5. La caché de escritura baja a 64 MB por shard (por defecto es 1 GB), como en la prueba de A4. El tope del contenedor sigue siendo 352 MiB. El índice queda en memoria, que es el valor por defecto de esta versión. El reporte de uso al fabricante y el log de cada petición HTTP están apagados.
 
-**Grafana:** el origen de datos InfluxDB se configura por archivo (`grafana/provisioning/`), sin pasos a mano. No tiene volumen propio porque los tableros también serán archivos (A10). El envío de estadísticas de uso está apagado.
+**Grafana:** el origen de datos InfluxDB se configura por archivo (`grafana/provisioning/`), sin pasos a mano. No tiene volumen propio porque los tableros también son archivos (A10, paso 3; `grafana/README.md`). El envío de estadísticas de uso está apagado.
 
 **Mosquitto:** un listener MQTT con acceso anónimo. Sin un listener declarado, Mosquitto solo acepta conexiones de la propia máquina, y con un listener declarado el acceso anónimo viene apagado, así que hay que habilitarlo. La autenticación robusta queda excluida por la Sección VIII.B.
 
@@ -39,6 +39,7 @@ Esta actividad deja levantados los contenedores de terceros del prototipo: NATS 
 | `nats/nats.conf` | JetStream en disco, topes de almacenamiento, monitoreo HTTP |
 | `mosquitto/mosquitto.conf` | Listener MQTT y acceso anónimo |
 | `grafana/provisioning/datasources/influxdb.yaml` | Origen de datos InfluxDB, base `middleware` |
+| `grafana/provisioning/dashboards/` | Tableros de salud y de telemetría (A10, paso 3) |
 
 La configuración de InfluxDB va como variables de entorno en `docker-compose.yml`, porque son cuatro valores y no hace falta un archivo propio.
 

@@ -56,6 +56,8 @@ services:
     environment:
       GOMEMLIMIT: "460MiB"
       GF_ANALYTICS_REPORTING_ENABLED: "false"
+      # Los tableros son archivos (A10, paso 3); el de salud es la página de inicio.
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/provisioning/dashboards/salud.json
     mem_limit: 512m
     memswap_limit: 512m
     cpus: 1.0
