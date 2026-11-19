@@ -1,22 +1,30 @@
-// Módulo de persistencia (A4, 4.3 y 4.6; A5, 5.5; A6, 6.4).
+// Módulo de persistencia (A4, 4.3, 4.6 y 4.8; A5, 5.5; A6, 6.4 y 6.5).
 //
-// Pide eventos al stream de telemetría con un consumidor pull durable, los
-// escribe en InfluxDB como puntos de la medición telemetria y confirma cada
-// evento recién después de que InfluxDB respondió 204. Si la escritura falla,
-// no reintenta: devuelve los eventos con Nak con demora y JetStream los vuelve
-// a entregar. Un evento que no cumple el MDC recibe Term y se cuenta.
+// Consume dos streams con consumidores pull durables y escribe en InfluxDB:
 //
-// El stream es del núcleo (A9): la persistencia solo crea o actualiza su
-// consumidor y nunca reconfigura el stream. Hasta el paso 2 de A10, los
-// contadores y el resumen de latencia se escriben en el log; después se
-// publican en el stream de métricas (A4, 4.8).
+//   - TELEMETRIA (del núcleo, A9): cada evento es un punto de la medición
+//     telemetria. La persistencia solo crea su consumidor y nunca reconfigura
+//     el stream.
+//   - METRICAS (de la persistencia, que es su consumidora): cada muestra es un
+//     punto de su medición, con el timestamp de la muestra.
+//
+// Cada mensaje se confirma recién después de que InfluxDB respondió 204. Si la
+// escritura falla, no reintenta: devuelve los mensajes con Nak con demora y
+// JetStream los vuelve a entregar. Lo que no cumple su formato recibe Term.
+//
+// Corren rutinas separadas: el consumo de telemetría, el de métricas, la toma
+// de muestras cada 10 s (contadores, latencia, /varz y /jsz) y su
+// publicación. Si la escritura de telemetría queda bloqueada, las muestras se
+// siguen tomando.
 //
 // Configuración por variable de entorno:
 //
-//	NATS_URL    servidor NATS (por defecto nats://nats:4222)
-//	INFLUX_URL  InfluxDB (por defecto http://influxdb:8086)
-//	INFLUX_DB   base de datos (por defecto middleware)
-//	ESCUCHA     dirección HTTP de /salud (por defecto :8080)
+//	NATS_URL            servidor NATS (por defecto nats://nats:4222)
+//	NATS_MONITOREO      monitoreo HTTP de NATS (por defecto http://nats:8222)
+//	INFLUX_URL          InfluxDB (por defecto http://influxdb:8086)
+//	INFLUX_DB           base de datos (por defecto middleware)
+//	METRICAS_MAX_BYTES  tamaño máximo del stream de métricas (por defecto 16777216, 16 MiB)
+//	ESCUCHA             dirección HTTP de /salud (por defecto :8080)
 package main
 
 import (
@@ -27,35 +35,39 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
-	"sort"
+	"strconv"
+	"sync"
 	"sync/atomic"
 	"syscall"
 	"time"
 
 	"github.com/nats-io/nats.go"
 	"github.com/nats-io/nats.go/jetstream"
+
+	"github.com/Mind-fever/Industrial-telemetry-data-pipeline/internal/metricas"
 )
 
 const (
-	streamTelemetria = "TELEMETRIA" // lo crea el núcleo
-	consumidor       = "persistencia"
+	streamTelemetria     = "TELEMETRIA" // lo crea el núcleo
+	consumidorTelemetria = "persistencia"
+	consumidorMetricas   = "persistencia-metricas"
 
-	// tamanoLote es el máximo de eventos por escritura. Con la carga nominal
+	// tamanoLote es el máximo de mensajes por escritura. Con la carga nominal
 	// se escribe lo que llegó en esperaLote; durante una recuperación, lotes
-	// llenos, para no hacer una petición HTTP por evento.
+	// llenos, para no hacer una petición HTTP por mensaje.
 	tamanoLote = 500
 	esperaLote = 100 * time.Millisecond
 
-	// esperaAck es la espera de confirmación del consumidor (la de JetStream
-	// por defecto). timeoutEscritura tiene que ser menor (Notas para la Fase
-	// III).
+	// esperaAck es la espera de confirmación de los consumidores (la de
+	// JetStream por defecto). timeoutEscritura tiene que ser menor (Notas
+	// para la Fase III).
 	esperaAck        = 30 * time.Second
 	timeoutEscritura = 10 * time.Second
 	// demoraReentrega es la que se pide con Nak antes de volver a entregar un
-	// evento no confirmado.
+	// mensaje no confirmado.
 	demoraReentrega = 2 * time.Second
 
-	periodoInforme = 10 * time.Second
+	periodoMetricas = 10 * time.Second
 )
 
 func main() {
@@ -80,35 +92,62 @@ func main() {
 		log.Fatalf("conexión a NATS: %v", err)
 	}
 	defer nc.Close()
+	// Sin RetryOnFailedConnect, Connect vuelve solo con la conexión hecha.
 	conectado.Store(true)
 	js, err := jetstream.New(nc)
 	if err != nil {
 		log.Fatalf("JetStream: %v", err)
 	}
+	maxMetricas, err := strconv.ParseInt(variable("METRICAS_MAX_BYTES", "16777216"), 10, 64)
+	if err != nil || maxMetricas <= 0 {
+		log.Fatalf("METRICAS_MAX_BYTES tiene que ser un entero positivo")
+	}
 
 	senial, detener := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer detener()
 
-	cons, err := crearConsumidor(senial, js)
+	ctx, cancelar := context.WithTimeout(senial, 10*time.Second)
+	cfgMetricas, err := crearStreamMetricas(ctx, js, maxMetricas)
+	cancelar()
 	if err != nil {
-		log.Fatalf("consumidor %s: %v", consumidor, err)
+		log.Fatalf("stream %s: %v", streamMetricas, err)
 	}
 	// Configuración efectiva, la que devuelve el servidor (Fase IV la guarda
 	// junto a cada corrida).
-	cfg := cons.CachedInfo().Config
-	log.Printf("consumidor %s sobre %s: ack=%s espera_ack=%s max_entregas=%d max_sin_confirmar=%d",
-		cfg.Durable, streamTelemetria, cfg.AckPolicy, cfg.AckWait, cfg.MaxDeliver, cfg.MaxAckPending)
+	log.Printf("stream %s: subjects=%v retencion=%s almacenamiento=%s descarte=%s max_bytes=%d",
+		cfgMetricas.Name, cfgMetricas.Subjects, cfgMetricas.Retention, cfgMetricas.Storage, cfgMetricas.Discard, cfgMetricas.MaxBytes)
 
-	c := &contadores{}
-	lat := nuevasLatencias()
-	p := &procesador{
-		w:         nuevoEscritor(variable("INFLUX_URL", "http://influxdb:8086"), variable("INFLUX_DB", "middleware"), timeoutEscritura),
-		c:         c,
-		lat:       lat,
-		esperaAck: esperaAck,
-		timeout:   timeoutEscritura,
-		demora:    demoraReentrega,
+	consTel, err := crearConsumidor(senial, js, streamTelemetria, consumidorTelemetria)
+	if err != nil {
+		log.Fatalf("consumidor %s: %v", consumidorTelemetria, err)
 	}
+	consMet, err := crearConsumidor(senial, js, streamMetricas, consumidorMetricas)
+	if err != nil {
+		log.Fatalf("consumidor %s: %v", consumidorMetricas, err)
+	}
+
+	w := nuevoEscritor(variable("INFLUX_URL", "http://influxdb:8086"), variable("INFLUX_DB", "middleware"), timeoutEscritura)
+	lat := nuevasLatencias()
+	pTel := &procesador{nombre: "telemetria", convertir: pendienteDeEvento, w: w, c: &contadores{}, lat: lat,
+		esperaAck: esperaAck, timeout: timeoutEscritura, demora: demoraReentrega}
+	pMet := &procesador{nombre: "metricas", convertir: pendienteDeMuestra, w: w, c: &contadores{},
+		esperaAck: esperaAck, timeout: timeoutEscritura, demora: demoraReentrega}
+
+	t := &tomador{
+		arranque:  time.Now().UnixNano(),
+		tel:       pTel.c,
+		met:       pMet.c,
+		lat:       lat,
+		monitoreo: nuevoMonitoreo(variable("NATS_MONITOREO", "http://nats:8222")),
+	}
+	pub := metricas.Nuevo(metricas.Config{
+		Componente: "persistencia",
+		Periodo:    periodoMetricas,
+		Conectado:  conectado.Load,
+		Publicar:   metricas.PublicarEnJetStream(js),
+		Tomar:      t.tomar,
+	})
+	t.noPublicadas = pub.NoPublicadas
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /salud", func(w http.ResponseWriter, _ *http.Request) {
@@ -127,36 +166,31 @@ func main() {
 		}
 	}()
 
+	pub.Arrancar(senial)
+	log.Printf("persistencia consumiendo %s y %s en lotes de hasta %d mensajes", streamTelemetria, streamMetricas, tamanoLote)
+	var wg sync.WaitGroup
+	wg.Add(1)
 	go func() {
-		informe := time.NewTicker(periodoInforme)
-		defer informe.Stop()
-		for {
-			select {
-			case <-informe.C:
-				informar(c, lat)
-			case <-senial.Done():
-				return
-			}
-		}
+		defer wg.Done()
+		consumir(senial, consMet, pMet)
 	}()
+	consumir(senial, consTel, pTel)
+	wg.Wait()
 
-	log.Printf("persistencia consumiendo %s en lotes de hasta %d eventos", streamTelemetria, tamanoLote)
-	consumir(senial, cons, p)
-
-	// El lote en curso ya terminó: consumir solo vuelve entre lotes.
-	informar(c, lat)
-	ctx, cancelar := context.WithTimeout(context.Background(), 5*time.Second)
+	// Los lotes en curso ya terminaron: consumir solo vuelve entre lotes.
+	pub.Final()
+	ctx, cancelar = context.WithTimeout(context.Background(), 5*time.Second)
 	srv.Shutdown(ctx)
 	cancelar()
 	log.Print("persistencia detenida")
 }
 
-// crearConsumidor crea o actualiza el consumidor durable sobre el stream del
-// núcleo, sin tocar el stream. Si el stream todavía no existe (el núcleo no
-// arrancó), espera y vuelve a intentar.
-func crearConsumidor(ctx context.Context, js jetstream.JetStream) (jetstream.Consumer, error) {
+// crearConsumidor crea o actualiza un consumidor durable sobre un stream, sin
+// tocar el stream. Si el stream todavía no existe (el de telemetría lo crea el
+// núcleo), espera y vuelve a intentar.
+func crearConsumidor(ctx context.Context, js jetstream.JetStream, stream, durable string) (jetstream.Consumer, error) {
 	config := jetstream.ConsumerConfig{
-		Durable:       consumidor,
+		Durable:       durable,
 		DeliverPolicy: jetstream.DeliverAllPolicy,
 		AckPolicy:     jetstream.AckExplicitPolicy,
 		AckWait:       esperaAck,
@@ -164,20 +198,24 @@ func crearConsumidor(ctx context.Context, js jetstream.JetStream) (jetstream.Con
 		// el stream y habría que borrarlo a mano (Notas para la Fase III).
 		MaxDeliver: -1,
 		// Igual al lote: mientras un lote devuelto con Nak espera su demora,
-		// sus eventos siguen contando como entregados sin confirmar.
+		// sus mensajes siguen contando como entregados sin confirmar.
 		MaxAckPending: tamanoLote,
 	}
 	for {
 		intento, cancelar := context.WithTimeout(ctx, 10*time.Second)
-		cons, err := js.CreateOrUpdateConsumer(intento, streamTelemetria, config)
+		cons, err := js.CreateOrUpdateConsumer(intento, stream, config)
 		cancelar()
 		if err == nil {
+			// Configuración efectiva, la que devuelve el servidor.
+			c := cons.CachedInfo().Config
+			log.Printf("consumidor %s sobre %s: ack=%s espera_ack=%s max_entregas=%d max_sin_confirmar=%d",
+				c.Durable, stream, c.AckPolicy, c.AckWait, c.MaxDeliver, c.MaxAckPending)
 			return cons, nil
 		}
 		if !errors.Is(err, jetstream.ErrStreamNotFound) {
 			return nil, err
 		}
-		log.Printf("el stream %s todavía no existe (lo crea el núcleo); se reintenta en 2 s", streamTelemetria)
+		log.Printf("el stream %s todavía no existe; se reintenta en 2 s", stream)
 		select {
 		case <-time.After(2 * time.Second):
 		case <-ctx.Done():
@@ -187,7 +225,7 @@ func crearConsumidor(ctx context.Context, js jetstream.JetStream) (jetstream.Con
 }
 
 // consumir pide lotes hasta que llega la señal de terminar. Un lote se procesa
-// entero antes de mirar la señal, así ningún evento escrito queda sin su ack
+// entero antes de mirar la señal, así ningún mensaje escrito queda sin su ack
 // por el apagado.
 func consumir(ctx context.Context, cons jetstream.Consumer, p *procesador) {
 	var errAnterior string // para registrar solo los cambios de error
@@ -206,37 +244,16 @@ func consumir(ctx context.Context, cons jetstream.Consumer, p *procesador) {
 		}
 		if err != nil {
 			if err.Error() != errAnterior {
-				log.Printf("pedido de lote: %v; se reintenta cada 1 s", err)
+				log.Printf("%s: pedido de lote: %v; se reintenta cada 1 s", p.nombre, err)
 				errAnterior = err.Error()
 			}
 			time.Sleep(time.Second)
 			continue
 		}
 		if errAnterior != "" {
-			log.Print("pedido de lote: funciona otra vez")
+			log.Printf("%s: pedido de lote: funciona otra vez", p.nombre)
 			errAnterior = ""
 		}
-	}
-}
-
-// informar escribe los contadores acumulados y el resumen de latencia del
-// período en el log.
-func informar(c *contadores, lat *latencias) {
-	log.Printf("recibidos=%d reentregas=%d escritos=%d escrituras_204=%d escrituras_fallidas=%d rechazos_influx=%d rechazos_genericos=%d terminados=%d errores_confirmacion=%d",
-		c.recibidos.Load(), c.reentregas.Load(), c.escritos.Load(), c.escrituras204.Load(),
-		c.escriturasFallidas.Load(), c.rechazosInflux.Load(), c.rechazosGenericos.Load(),
-		c.terminados.Load(), c.erroresConfirmacion.Load())
-	resumen := lat.resumir()
-	fuentes := make([]string, 0, len(resumen))
-	for f := range resumen {
-		fuentes = append(fuentes, f)
-	}
-	sort.Strings(fuentes)
-	for _, f := range fuentes {
-		r := resumen[f]
-		log.Printf("latencia %s: eventos=%d excluidas=%d media=%s p50=%s p95=%s max=%s",
-			f, r.Eventos, r.Excluidas, r.Media.Round(time.Millisecond), r.P50.Round(time.Millisecond),
-			r.P95.Round(time.Millisecond), r.Maximo.Round(time.Millisecond))
 	}
 }
 

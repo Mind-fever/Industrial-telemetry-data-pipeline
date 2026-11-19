@@ -9,8 +9,8 @@
 //
 // No reintenta (lo hace el adaptador), no cambia el timestamp y no tiene buffer
 // propio: el buffer es el stream. Consumir el stream y escribir en InfluxDB es
-// del módulo de persistencia (A10). Hasta A10, los contadores se escriben en
-// el log; después se publican en NATS (A4, 4.8).
+// del módulo de persistencia (A10). Los contadores van al log y al stream de
+// métricas cada 10 s (A4, 4.8; internal/metricas).
 //
 // Orden de arranque: mapeos, conexión a NATS, stream y recién después HTTP, así
 // el núcleo no acepta lecturas que todavía no podría transformar o publicar.
@@ -39,13 +39,14 @@ import (
 	"github.com/nats-io/nats.go/jetstream"
 
 	"github.com/Mind-fever/Industrial-telemetry-data-pipeline/internal/lectura"
+	"github.com/Mind-fever/Industrial-telemetry-data-pipeline/internal/metricas"
 )
 
 const (
 	// esperaPubAck es menor que el timeout de 2 s del adaptador, para que el
 	// adaptador reciba un 503 en lugar de quedarse sin respuesta.
-	esperaPubAck      = 1 * time.Second
-	periodoContadores = 10 * time.Second
+	esperaPubAck    = 1 * time.Second
+	periodoMetricas = 10 * time.Second
 )
 
 func main() {
@@ -102,6 +103,18 @@ func main() {
 		cfg.Name, cfg.Subjects, cfg.Retention, cfg.Storage, cfg.Discard, cfg.MaxBytes, cfg.Duplicates)
 
 	c := &contadores{}
+	arranque := time.Now().UnixNano()
+	var pub *metricas.Publicador
+	pub = metricas.Nuevo(metricas.Config{
+		Componente: "nucleo",
+		Periodo:    periodoMetricas,
+		// El mismo estado de conexión que usa la publicación de eventos.
+		Conectado: conectado.Load,
+		Publicar:  metricas.PublicarEnJetStream(js),
+		Tomar: func(ts int64) []metricas.Muestra {
+			return []metricas.Muestra{muestraDeContadores(c, arranque, pub.NoPublicadas(), ts)}
+		},
+	})
 	s := &servidor{m: m, pub: &publicadorJetStream{js: js, espera: esperaPubAck, conectado: &conectado}, c: c}
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST "+lectura.Ruta, s.recibir)
@@ -127,12 +140,9 @@ func main() {
 
 	senial, detener := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer detener()
-	informe := time.NewTicker(periodoContadores)
-	defer informe.Stop()
+	pub.Arrancar(senial)
 	for {
 		select {
-		case <-informe.C:
-			informar(c)
 		case err := <-errServidor:
 			log.Fatalf("servidor HTTP: %v", err)
 		case <-senial.Done():
@@ -143,18 +153,35 @@ func main() {
 				log.Printf("cierre HTTP: %v", err)
 			}
 			cancelar()
-			informar(c)
+			pub.Final()
 			log.Print("núcleo detenido")
 			return
 		}
 	}
 }
 
-// informar escribe los contadores acumulados en el log.
-func informar(c *contadores) {
-	log.Printf("recibidas=%d publicadas=%d duplicadas=%d rechazadas=%d rechazos_stream=%d fallos_publicacion=%d",
-		c.recibidas.Load(), c.publicadas.Load(), c.duplicadas.Load(), c.rechazadas.Load(),
-		c.rechazosStream.Load(), c.fallosPublicacion.Load())
+// muestraDeContadores escribe los contadores acumulados en el log y arma la
+// muestra con los mismos valores. Todos los campos son enteros.
+func muestraDeContadores(c *contadores, arranque int64, noPublicadas uint64, ts int64) metricas.Muestra {
+	m := metricas.Muestra{
+		Medicion:  "contadores",
+		Etiquetas: map[string]string{"componente": "nucleo"},
+		Enteros: map[string]int64{
+			"recibidas":              metricas.Entero(c.recibidas.Load()),
+			"publicadas":             metricas.Entero(c.publicadas.Load()),
+			"duplicadas":             metricas.Entero(c.duplicadas.Load()),
+			"rechazadas":             metricas.Entero(c.rechazadas.Load()),
+			"rechazos_stream":        metricas.Entero(c.rechazosStream.Load()),
+			"fallos_publicacion":     metricas.Entero(c.fallosPublicacion.Load()),
+			"metricas_no_publicadas": metricas.Entero(noPublicadas),
+			"arranque":               arranque,
+		},
+		Timestamp: ts,
+	}
+	e := m.Enteros
+	log.Printf("recibidas=%d publicadas=%d duplicadas=%d rechazadas=%d rechazos_stream=%d fallos_publicacion=%d metricas_no_publicadas=%d",
+		e["recibidas"], e["publicadas"], e["duplicadas"], e["rechazadas"], e["rechazos_stream"], e["fallos_publicacion"], e["metricas_no_publicadas"])
+	return m
 }
 
 func variable(nombre, porDefecto string) string {

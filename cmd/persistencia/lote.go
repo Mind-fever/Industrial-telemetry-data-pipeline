@@ -7,11 +7,11 @@ import (
 
 	"github.com/nats-io/nats.go/jetstream"
 
-	"github.com/Mind-fever/Industrial-telemetry-data-pipeline/internal/evento"
+	"github.com/Mind-fever/Industrial-telemetry-data-pipeline/internal/metricas"
 )
 
-// contadores son acumulativos desde el arranque (A4, 4.8). Hasta el paso 2 de
-// A10 van al log; después se publican en el stream de métricas.
+// contadores son acumulativos desde el arranque (A4, 4.8). Hay un juego por
+// stream consumido; van al log y al stream de métricas en cada toma.
 type contadores struct {
 	recibidos          atomic.Uint64 // entregas de JetStream, reentregas incluidas
 	reentregas         atomic.Uint64 // entregas con número de entrega mayor que 1
@@ -27,11 +27,31 @@ type contadores struct {
 	erroresConfirmacion atomic.Uint64 // errores al enviar Ack, Nak o Term
 }
 
-// pendiente es un evento válido que todavía no se confirmó.
+// enteros devuelve los contadores con los nombres del log, para la muestra.
+func (c *contadores) enteros() map[string]int64 {
+	return map[string]int64{
+		"recibidos":            metricas.Entero(c.recibidos.Load()),
+		"reentregas":           metricas.Entero(c.reentregas.Load()),
+		"escritos":             metricas.Entero(c.escritos.Load()),
+		"escrituras_204":       metricas.Entero(c.escrituras204.Load()),
+		"escrituras_fallidas":  metricas.Entero(c.escriturasFallidas.Load()),
+		"rechazos_influx":      metricas.Entero(c.rechazosInflux.Load()),
+		"rechazos_genericos":   metricas.Entero(c.rechazosGenericos.Load()),
+		"terminados":           metricas.Entero(c.terminados.Load()),
+		"errores_confirmacion": metricas.Entero(c.erroresConfirmacion.Load()),
+	}
+}
+
+// pendiente es un mensaje válido que todavía no se confirmó: un evento de
+// telemetría o una muestra de métricas, ya convertido en su punto.
 type pendiente struct {
-	msg    jetstream.Msg
-	evento evento.Evento
-	linea  string
+	msg   jetstream.Msg
+	linea string // el punto en el formato de escritura de InfluxDB
+	id    string // identidad para el log
+	// fuente y timestamp alimentan la latencia de ingesta; solo los usa el
+	// procesador de telemetría.
+	fuente    string
+	timestamp int64
 }
 
 // estadoEscritura es lo último que se sabe de InfluxDB, para registrar en el
@@ -45,13 +65,17 @@ const (
 )
 
 // procesador decide qué hacer con cada mensaje de un lote (A4, 4.6): ack solo
-// después del 204 de InfluxDB, Term para lo que no cumple el MDC y Nak con
+// después del 204 de InfluxDB, Term para lo que no cumple su formato y Nak con
 // demora para todo lo demás. No reintenta por su cuenta: la que vuelve a
-// entregar es JetStream.
+// entregar es JetStream. Hay uno por stream consumido (telemetría y
+// métricas); cambian solo la conversión y la latencia.
 type procesador struct {
-	w   *escritor
-	c   *contadores
-	lat *latencias
+	nombre string // stream que consume, para el log
+	// convertir lee un mensaje y arma su punto; un error es definitivo.
+	convertir func(datos []byte) (pendiente, error)
+	w         *escritor
+	c         *contadores
+	lat       *latencias // nil en el procesador de métricas
 
 	// esperaAck es la espera de confirmación del consumidor y timeout el de
 	// cada escritura. Con los dos se calcula si queda tiempo para aislar un
@@ -81,12 +105,13 @@ func (p *procesador) procesar(msgs []jetstream.Msg, entrega time.Time) {
 		if md, err := m.Metadata(); err == nil && md.NumDelivered > 1 {
 			p.c.reentregas.Add(1)
 		}
-		e, err := decodificar(m.Data())
+		v, err := p.convertir(m.Data())
 		if err != nil {
 			p.terminar(m, err)
 			continue
 		}
-		validos = append(validos, pendiente{msg: m, evento: e, linea: linea(e)})
+		v.msg = m
+		validos = append(validos, v)
 	}
 	if len(validos) == 0 {
 		return
@@ -106,13 +131,13 @@ func (p *procesador) procesar(msgs []jetstream.Msg, entrega time.Time) {
 			p.rechazado(validos[0], err)
 			return
 		}
-		log.Printf("lote de %d eventos: %v; se aíslan uno por uno", len(validos), err)
+		log.Printf("%s: lote de %d mensajes: %v; se aíslan uno por uno", p.nombre, len(validos), err)
 		p.aislar(validos, entrega)
 	case rechazoGenerico:
 		// Causa desconocida o común a la petición: aislar repetiría la falla
 		// una vez por evento. Todo el lote queda para reentrega.
 		p.c.rechazosGenericos.Add(1)
-		log.Printf("lote de %d eventos: %v; queda entero para reentrega", len(validos), err)
+		log.Printf("%s: lote de %d mensajes: %v; queda entero para reentrega", p.nombre, len(validos), err)
 		p.devolver(validos)
 	default:
 		p.registrarFalloComun(err, len(validos))
@@ -135,7 +160,7 @@ func (p *procesador) aislar(validos []pendiente, entrega time.Time) {
 		// la garantía ante una superposición es la idempotencia del punto,
 		// porque la copia cae sobre el mismo punto (A4, 4.6).
 		if time.Since(entrega)+p.timeout+margenAck > p.esperaAck {
-			log.Printf("sin tiempo para seguir aislando: %d eventos quedan para reentrega", len(validos)-i)
+			log.Printf("%s: sin tiempo para seguir aislando: %d mensajes quedan para reentrega", p.nombre, len(validos)-i)
 			p.devolver(validos[i:])
 			return
 		}
@@ -152,8 +177,8 @@ func (p *procesador) aislar(validos []pendiente, entrega time.Time) {
 			// Ya no se sabe si el problema es de este evento: se corta el
 			// aislamiento y se conservan este y los que faltan.
 			p.c.rechazosGenericos.Add(1)
-			log.Printf("evento %s (secuencia %d): %v; se corta el aislamiento y %d eventos quedan para reentrega",
-				v.evento.ID(), secuencia(v.msg), err, len(validos)-i)
+			log.Printf("%s: %s (secuencia %d): %v; se corta el aislamiento y %d mensajes quedan para reentrega",
+				p.nombre, v.id, secuencia(v.msg), err, len(validos)-i)
 			p.devolver(validos[i:])
 			return
 		default:
@@ -175,13 +200,15 @@ func (p *procesador) confirmar(ps []pendiente) {
 	fin := time.Now().UnixNano()
 	if p.estado != escribiendo {
 		p.estado = escribiendo
-		log.Printf("InfluxDB respondió 204 (primera escritura desde el arranque o desde el último fallo): se confirman %d eventos", len(ps))
+		log.Printf("%s: InfluxDB respondió 204 (primera escritura desde el arranque o desde el último fallo): se confirman %d mensajes", p.nombre, len(ps))
 	}
 	for _, v := range ps {
-		p.lat.registrar(v.evento.Fuente, fin, v.evento.Timestamp)
+		if p.lat != nil {
+			p.lat.registrar(v.fuente, fin, v.timestamp)
+		}
 		if err := v.msg.Ack(); err != nil {
 			p.c.erroresConfirmacion.Add(1)
-			log.Printf("ack de %s (secuencia %d): %v", v.evento.ID(), secuencia(v.msg), err)
+			log.Printf("%s: ack de %s (secuencia %d): %v", p.nombre, v.id, secuencia(v.msg), err)
 			continue
 		}
 		p.c.escritos.Add(1)
@@ -191,8 +218,8 @@ func (p *procesador) confirmar(ps []pendiente) {
 // rechazado deja para reentrega un evento válido que InfluxDB rechazó solo
 // con una escritura parcial, con la causa en el log.
 func (p *procesador) rechazado(v pendiente, err error) {
-	log.Printf("evento %s (secuencia %d) rechazado por InfluxDB, queda para reentrega: %v",
-		v.evento.ID(), secuencia(v.msg), err)
+	log.Printf("%s: %s (secuencia %d) rechazado por InfluxDB, queda para reentrega: %v",
+		p.nombre, v.id, secuencia(v.msg), err)
 	p.devolver([]pendiente{v})
 }
 
@@ -202,23 +229,23 @@ func (p *procesador) devolver(ps []pendiente) {
 	for _, v := range ps {
 		if err := v.msg.NakWithDelay(p.demora); err != nil {
 			p.c.erroresConfirmacion.Add(1)
-			log.Printf("nak de %s (secuencia %d): %v", v.evento.ID(), secuencia(v.msg), err)
+			log.Printf("%s: nak de %s (secuencia %d): %v", p.nombre, v.id, secuencia(v.msg), err)
 		}
 	}
 }
 
-// terminar descarta un mensaje que no cumple el MDC: fallaría igual en cada
+// terminar descarta un mensaje que no cumple su formato: fallaría igual en cada
 // entrega. Term lo saca del stream como un ack (NATS, "Retention policies").
 // Se cuenta recién cuando el Term se envió sin error; si falla, el mensaje
 // vuelve a entregarse y se intenta de nuevo.
 func (p *procesador) terminar(m jetstream.Msg, motivo error) {
 	if err := m.TermWithReason(motivo.Error()); err != nil {
 		p.c.erroresConfirmacion.Add(1)
-		log.Printf("term de la secuencia %d no enviado (%v); motivo del descarte: %v", secuencia(m), err, motivo)
+		log.Printf("%s: term de la secuencia %d no enviado (%v); motivo del descarte: %v", p.nombre, secuencia(m), err, motivo)
 		return
 	}
 	p.c.terminados.Add(1)
-	log.Printf("Term enviado (secuencia %d, subject %s): %v", secuencia(m), m.Subject(), motivo)
+	log.Printf("%s: Term enviado (secuencia %d, subject %s): %v", p.nombre, secuencia(m), m.Subject(), motivo)
 }
 
 // registrarFalloComun cuenta un fallo de red, timeout, redirección o 5xx y lo
@@ -227,7 +254,7 @@ func (p *procesador) registrarFalloComun(err error, eventos int) {
 	p.c.escriturasFallidas.Add(1)
 	if p.estado != fallando {
 		p.estado = fallando
-		log.Printf("escritura fallida, %d eventos quedan para reentrega (se registra solo el primer fallo hasta el próximo 204): %v", eventos, err)
+		log.Printf("%s: escritura fallida, %d mensajes quedan para reentrega (se registra solo el primer fallo hasta el próximo 204): %v", p.nombre, eventos, err)
 	}
 }
 

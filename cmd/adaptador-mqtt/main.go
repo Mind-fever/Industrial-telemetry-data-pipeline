@@ -12,14 +12,17 @@
 // a suscribir y se lee la respuesta del broker para cada topic (suscripcion.go).
 //
 // Si el núcleo no responde, las lecturas esperan en un buffer acotado en
-// memoria; lleno, se descartan y se cuentan (paquete envio). Hasta A10 los
-// contadores se escriben en el log; después se publican en NATS (A4, 4.8).
+// memoria; lleno, se descartan y se cuentan (paquete envio). Los contadores van
+// al log y, directo a NATS sin pasar por el núcleo, al stream de métricas cada
+// 10 s (A4, 4.8; internal/metricas). El adaptador arranca y adquiere aunque
+// NATS no esté.
 //
 // Configuración por variable de entorno:
 //
 //	CONFIG            archivo YAML del adaptador (por defecto /etc/adaptador/mqtt-01.yaml)
 //	NUCLEO_URL        dirección del núcleo (por defecto http://nucleo:8080)
 //	CAPACIDAD_BUFFER  lecturas pendientes como máximo (por defecto 10000)
+//	NATS_URL          servidor NATS para las métricas (por defecto nats://nats:4222)
 package main
 
 import (
@@ -38,13 +41,14 @@ import (
 	"github.com/eclipse/paho.golang/paho"
 
 	"github.com/Mind-fever/Industrial-telemetry-data-pipeline/internal/envio"
+	"github.com/Mind-fever/Industrial-telemetry-data-pipeline/internal/metricas"
 )
 
 const (
 	timeoutNucleo     = 2 * time.Second // tiempo máximo de una petición al núcleo
 	reintentoNucleo   = 1 * time.Second // espera entre intentos fallidos al núcleo
 	esperaReconexion  = 2 * time.Second // espera entre intentos de conexión al broker
-	periodoContadores = 10 * time.Second
+	periodoMetricas   = 10 * time.Second
 	keepAliveSegundos = 20
 	qosSuscripcion    = 1 // "al menos una vez", como publica el simulador
 )
@@ -73,8 +77,26 @@ func main() {
 	log.Printf("adaptador %s: %d topics, campos %v, timestamp %s, hacia %s (buffer de %d)",
 		cfg.Fuente, len(cfg.Topics), cfg.Campos, cfg.Timestamp.Formato, nucleo, capacidad)
 
+	componente := "adaptador-" + cfg.Fuente
+	conexion, publicar := metricas.ConectarEnSegundoPlano(variable("NATS_URL", "nats://nats:4222"), componente)
+	arranque := time.Now().UnixNano()
+	// El arranque identifica a este proceso en sus muestras: si cambia, el
+	// adaptador se reinició.
+	log.Printf("adaptador %s: arranque=%d", componente, arranque)
+	var pub *metricas.Publicador
+	pub = metricas.Nuevo(metricas.Config{
+		Componente: componente,
+		Periodo:    periodoMetricas,
+		Conectado:  conexion.Conectado,
+		Publicar:   publicar,
+		Tomar: func(ts int64) []metricas.Muestra {
+			return []metricas.Muestra{a.muestra(componente, arranque, pub.NoPublicadas(), ts)}
+		},
+	})
+
 	ctx, cancelar := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancelar()
+	pub.Arrancar(ctx)
 	terminado := make(chan struct{})
 	go func() {
 		a.enviador.Ejecutar(ctx)
@@ -131,29 +153,38 @@ func main() {
 		log.Fatalf("cliente MQTT: %v", err)
 	}
 
-	informe := time.NewTicker(periodoContadores)
-	defer informe.Stop()
-	for {
-		select {
-		case <-informe.C:
-			a.informar()
-		case <-ctx.Done():
-			apagado, cancelarApagado := context.WithTimeout(context.Background(), 2*time.Second)
-			cm.Disconnect(apagado)
-			cancelarApagado()
-			<-terminado
-			a.informar() // pendientes: lecturas que el núcleo no llegó a confirmar
-			log.Print("adaptador detenido")
-			return
-		}
-	}
+	<-ctx.Done()
+	apagado, cancelarApagado := context.WithTimeout(context.Background(), 2*time.Second)
+	cm.Disconnect(apagado)
+	cancelarApagado()
+	<-terminado
+	pub.Final() // pendientes: lecturas que el núcleo no llegó a confirmar
+	log.Print("adaptador detenido")
 }
 
-// informar escribe los contadores acumulados en el log.
-func (a *adaptador) informar() {
-	log.Printf("recibidos=%d leidas=%d enviadas=%d rechazadas=%d descartadas=%d pendientes=%d",
-		a.recibidos.Load(), a.leidas.Load(), a.c.Enviadas.Load(), a.c.Rechazadas.Load(),
-		a.c.Descartadas.Load(), a.enviador.Pendientes())
+// muestra escribe los contadores en el log y arma la muestra con los mismos
+// valores. pendientes es un valor instantáneo (lecturas en el buffer), no un
+// contador acumulativo, aunque viaje en la misma medición.
+func (a *adaptador) muestra(componente string, arranque int64, noPublicadas uint64, ts int64) metricas.Muestra {
+	m := metricas.Muestra{
+		Medicion:  "contadores",
+		Etiquetas: map[string]string{"componente": componente},
+		Enteros: map[string]int64{
+			"recibidos":              metricas.Entero(a.recibidos.Load()),
+			"leidas":                 metricas.Entero(a.leidas.Load()),
+			"enviadas":               metricas.Entero(a.c.Enviadas.Load()),
+			"rechazadas":             metricas.Entero(a.c.Rechazadas.Load()),
+			"descartadas":            metricas.Entero(a.c.Descartadas.Load()),
+			"pendientes":             int64(a.enviador.Pendientes()),
+			"metricas_no_publicadas": metricas.Entero(noPublicadas),
+			"arranque":               arranque,
+		},
+		Timestamp: ts,
+	}
+	e := m.Enteros
+	log.Printf("recibidos=%d leidas=%d enviadas=%d rechazadas=%d descartadas=%d pendientes=%d metricas_no_publicadas=%d",
+		e["recibidos"], e["leidas"], e["enviadas"], e["rechazadas"], e["descartadas"], e["pendientes"], e["metricas_no_publicadas"])
+	return m
 }
 
 func variable(nombre, porDefecto string) string {

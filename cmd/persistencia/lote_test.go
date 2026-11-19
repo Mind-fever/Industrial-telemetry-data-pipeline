@@ -104,6 +104,8 @@ func (f *influxFalso) servidor(t *testing.T) *httptest.Server {
 
 func nuevoProcesador(url string) *procesador {
 	return &procesador{
+		nombre:    "telemetria",
+		convertir: pendienteDeEvento,
 		w:         nuevoEscritor(url, "middleware", 200*time.Millisecond),
 		c:         &contadores{},
 		lat:       nuevasLatencias(),

@@ -64,3 +64,10 @@ Registro de los problemas reales que encontré durante el trabajo y de cómo los
 - **Opciones:** publicar en una gorrutina aparte y abandonarla al vencer el tiempo, lo que deja publicaciones que pueden salir después de responder 503, o que el núcleo lleve su propio estado de la conexión con los avisos de desconexión y reconexión de nats.go y no publique mientras está desconectado.
 - **Decisión:** la segunda, porque el 503 queda con un significado claro ("no salió") y no hay publicaciones sueltas. Queda un margen: una publicación que empieza justo antes del aviso puede esperar hasta que termine el intento de conexión, y el adaptador la reintenta al vencer sus 2 s.
 - **Verificación:** `cmd/nucleo/publicador.go` (`conectado`) y `main.go`; verificación 5 de `cmd/nucleo/README.md` (503 en menos de medio segundo con NATS detenido, 204 después de reconectar).
+
+### La primera conexión con NATS bloqueaba al adaptador (A10)
+
+- **Problema:** los adaptadores publican sus métricas directo en NATS y tienen que adquirir aunque NATS no esté. Con `RetryOnFailedConnect`, nats.go reintenta la conexión en segundo plano, pero el primer intento de `nats.Connect` es sincrónico: con NATS detenido tardó unos 10 s en volver, y durante ese tiempo el adaptador no adquiría.
+- **Opciones:** acortar el tiempo de conexión, que achica la espera pero no la elimina, o abrir la conexión en otra rutina y que el adaptador arranque sin esperarla.
+- **Decisión:** la segunda, porque la adquisición no depende de la mensajería de métricas. Hasta que la conexión existe, cada muestra se cuenta como no publicada.
+- **Verificación:** `internal/metricas/metricas.go` (`ConectarEnSegundoPlano`) y la prueba `TestConectarEnSegundoPlanoNoEspera`; en la segunda corrida de la verificación 11 de `cmd/persistencia/README.md`, el adaptador registró su arranque en el mismo segundo del reinicio y adquirió con NATS caído.

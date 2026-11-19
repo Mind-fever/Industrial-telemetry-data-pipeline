@@ -88,3 +88,13 @@ func decodificar(datos []byte) (evento.Evento, error) {
 	}
 	return e, nil
 }
+
+// pendienteDeEvento es la conversión del procesador de telemetría: lee el
+// evento, comprueba el MDC y arma su punto.
+func pendienteDeEvento(datos []byte) (pendiente, error) {
+	e, err := decodificar(datos)
+	if err != nil {
+		return pendiente{}, err
+	}
+	return pendiente{linea: linea(e), id: e.ID(), fuente: e.Fuente, timestamp: e.Timestamp}, nil
+}

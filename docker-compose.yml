@@ -140,7 +140,7 @@ services:
       timeout: 3s
       retries: 5
 
-  # Consume el stream del núcleo y escribe en InfluxDB (A10). Depende del
+  # Consume el stream del núcleo y el de métricas y escribe en InfluxDB (A10). Depende del
   # núcleo sano porque el núcleo crea el stream antes de abrir HTTP. No depende
   # de InfluxDB: tiene que seguir corriendo durante un corte de la base.
   persistencia:
@@ -153,6 +153,12 @@ services:
       NATS_URL: nats://nats:4222
       INFLUX_URL: http://influxdb:8086
       INFLUX_DB: middleware
+      # Monitoreo de NATS (/varz y /jsz), que la persistencia publica como
+      # métricas (A4, 4.8).
+      NATS_MONITOREO: http://nats:8222
+      # La persistencia crea el stream de métricas. 16 MiB es la capacidad
+      # inicial; se verifica en el paso 4 de A10.
+      METRICAS_MAX_BYTES: "${METRICAS_MAX_BYTES:-16777216}"
     mem_limit: 32m
     memswap_limit: 32m
     cpus: 0.25
@@ -179,6 +185,9 @@ services:
       GOMEMLIMIT: "28MiB"
       CONFIG: /etc/adaptador/modbus-01.yaml
       NUCLEO_URL: http://nucleo:8080
+      # Métricas directo a NATS, sin pasar por el núcleo (A4, 4.8). Sin
+      # depends_on: el adaptador arranca y adquiere aunque NATS no esté.
+      NATS_URL: nats://nats:4222
       # Se puede achicar al levantar para ver el descarte: CAPACIDAD_BUFFER=50
       CAPACIDAD_BUFFER: "${CAPACIDAD_BUFFER:-10000}"
     mem_limit: 32m
@@ -200,6 +209,9 @@ services:
       GOMEMLIMIT: "28MiB"
       CONFIG: /etc/adaptador/mqtt-01.yaml
       NUCLEO_URL: http://nucleo:8080
+      # Métricas directo a NATS, sin pasar por el núcleo (A4, 4.8). Sin
+      # depends_on: el adaptador arranca y adquiere aunque NATS no esté.
+      NATS_URL: nats://nats:4222
       CAPACIDAD_BUFFER: "${CAPACIDAD_BUFFER:-10000}"
     mem_limit: 32m
     memswap_limit: 32m
