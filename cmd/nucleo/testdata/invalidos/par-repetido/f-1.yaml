@@ -1,0 +1,5 @@
+# Caso inválido: el mismo activo y variable desde dos orígenes
+fuente: f-1
+entradas:
+  - {origen: "holding:0", activo: equipo-1, variable: temperatura, unidad: "°C", factor: 0.1, desplazamiento: 0}
+  - {origen: "holding:4", activo: equipo-1, variable: temperatura, unidad: "°C", factor: 0.1, desplazamiento: 0}

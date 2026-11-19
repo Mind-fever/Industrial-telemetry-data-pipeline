@@ -1,7 +1,7 @@
 # Entorno contenerizado del prototipo (A7). Una sola estación de trabajo (A6, 6.6).
 # Límites de memoria y CPU: A4, 4.7. Swap igual a la memoria: el contenedor no usa swap.
 # GOMEMLIMIT al 90 % del límite de memoria en los contenedores escritos en Go.
-# Los componentes propios se suman en A8 a A10.
+# Los componentes propios se suman en A8 a A10 (núcleo en A9).
 name: middleware
 
 services:
@@ -108,6 +108,40 @@ services:
         condition: service_healthy
 
   # Middleware, componentes propios: 32 MiB y 0,25 núcleos cada uno (A4, 4.7)
+  nucleo:
+    build:
+      context: .
+      args:
+        COMPONENTE: nucleo
+    volumes:
+      - ./config/mapeos:/etc/nucleo/mapeos:ro
+    environment:
+      GOMEMLIMIT: "28MiB"
+      MAPEOS: /etc/nucleo/mapeos
+      NATS_URL: nats://nats:4222
+      # Provisorio hasta A10. Se puede achicar en un entorno de ensayo para ver
+      # el stream lleno: TELEMETRIA_MAX_BYTES=1048576
+      TELEMETRIA_MAX_BYTES: "${TELEMETRIA_MAX_BYTES:-268435456}"
+    mem_limit: 32m
+    memswap_limit: 32m
+    cpus: 0.25
+    # Publicado solo en la estación, para inyectar lecturas conocidas. En la
+    # estación se usa 8090 porque 8080 lo ocupa otro programa; adentro de la
+    # red los adaptadores siguen usando nucleo:8080.
+    ports:
+      - "127.0.0.1:8090:8080"
+    networks: [interna]
+    depends_on:
+      nats:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8080/salud"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  # Los adaptadores no dependen del núcleo: si no está, su buffer retiene las
+  # lecturas (A4, 4.4).
   adaptador-modbus:
     build:
       context: .
@@ -148,6 +182,15 @@ services:
     depends_on:
       mosquitto:
         condition: service_healthy
+
+  # Solo para verificar (A9): cliente de NATS para ver el stream y sus
+  # mensajes. Fuera del middleware; no arranca con "up" (perfil propio).
+  nats-box:
+    image: natsio/nats-box:0.20.1@sha256:dd57687c32199867bfc42823e935174f37754a4281de957d6717469948b5b18b
+    profiles: [verificacion]
+    environment:
+      NATS_URL: nats://nats:4222
+    networks: [interna]
 
 networks:
   interna: {}

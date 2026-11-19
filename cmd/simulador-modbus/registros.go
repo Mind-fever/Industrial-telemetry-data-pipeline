@@ -14,18 +14,20 @@ import (
 // cada uno con tres variables en un bloque de cuatro registros consecutivos.
 // El dispositivo i ocupa las direcciones 4*i a 4*i+3:
 //
-//	4*i     temperatura: entero con signo de 16 bits, en décimas de grado
-//	4*i + 1 velocidad: entero sin signo de 16 bits
-//	4*i + 2 energía acumulada, palabra alta
-//	4*i + 3 energía acumulada, palabra baja
+//	4*i     temperatura: entero con signo de 16 bits, en décimas de °C
+//	4*i + 1 velocidad: entero sin signo de 16 bits, en rpm
+//	4*i + 2 energía acumulada en Wh (no kWh), palabra alta
+//	4*i + 3 energía acumulada en Wh, palabra baja
 //
 // La energía es un entero sin signo de 32 bits repartido en dos registros, con
 // la palabra alta primero (orden "big-endian" también entre palabras). Es el caso
 // de "un valor que ocupa dos registros" de A5, 5.2: el adaptador tiene que leer
 // los dos y unirlos en ese orden.
 //
-// Los registros no tienen nombre ni unidad (A4, 4.4). Qué significa cada uno y
-// en qué unidad está lo decide el mapeo del núcleo, no el simulador.
+// Los registros no llevan nombre ni unidad (A4, 4.4): las unidades de arriba son
+// una decisión sobre la fuente simulada (A9), y el que las conoce y las lleva a
+// unidades SI es el mapeo del núcleo (config/mapeos/modbus-01.yaml), no el
+// adaptador.
 const (
 	dispositivos            = 10
 	registrosPorDispositivo = 4
@@ -83,7 +85,7 @@ func temperaturaBase(i int) float64 { return -10 + 10*float64(i) }
 
 func velocidadBase(i int) float64 { return 1000 + 100*float64(i) }
 
-// energiaAcumulada arranca en 100000*(i+1) y crece i+1 unidades por segundo
+// energiaAcumulada arranca en 100000*(i+1) Wh y crece i+1 Wh por segundo
 // entero, así que nunca baja. El valor inicial ya supera 65535, por lo que la
 // palabra alta y la baja son distintas desde el arranque y una inversión del
 // orden de las palabras se nota.

@@ -1,0 +1,4 @@
+# Caso inválido: factor infinito
+fuente: f-1
+entradas:
+  - {origen: "holding:0", activo: equipo-1, variable: temperatura, unidad: "°C", factor: .inf, desplazamiento: 0}

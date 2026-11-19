@@ -1,0 +1,54 @@
+# Mapeo de la fuente modbus-01 (A9; A5, 5.4). Lleva cada registro de retención
+# a una variable canónica de un activo, con su unidad SI y su escala lineal:
+# valor canónico = valor de la lectura × factor + desplazamiento.
+#
+# Unidades de origen de la fuente simulada (cmd/simulador-modbus/registros.go):
+# temperatura en décimas de °C, velocidad en rpm y energía acumulada en Wh.
+#   temperatura: décimas de °C → °C, factor 0.1
+#   velocidad:   rpm → rad/s, factor 2π/60 (0.10471975511965978)
+#   energia:     Wh → J, factor 3600
+# Los activos son neutros (equipo-1 a equipo-10): el simulador no dice qué
+# máquina es cada dispositivo. El dispositivo i ocupa los registros 4i a 4i+3
+# y la energía (uint32) se identifica por su primer registro.
+fuente: modbus-01
+entradas:
+  # dispositivo 0
+  - {origen: "holding:0", activo: equipo-1, variable: temperatura, unidad: "°C", factor: 0.1, desplazamiento: 0}
+  - {origen: "holding:1", activo: equipo-1, variable: velocidad, unidad: rad/s, factor: 0.10471975511965978, desplazamiento: 0}
+  - {origen: "holding:2", activo: equipo-1, variable: energia, unidad: J, factor: 3600, desplazamiento: 0}
+  # dispositivo 1
+  - {origen: "holding:4", activo: equipo-2, variable: temperatura, unidad: "°C", factor: 0.1, desplazamiento: 0}
+  - {origen: "holding:5", activo: equipo-2, variable: velocidad, unidad: rad/s, factor: 0.10471975511965978, desplazamiento: 0}
+  - {origen: "holding:6", activo: equipo-2, variable: energia, unidad: J, factor: 3600, desplazamiento: 0}
+  # dispositivo 2
+  - {origen: "holding:8", activo: equipo-3, variable: temperatura, unidad: "°C", factor: 0.1, desplazamiento: 0}
+  - {origen: "holding:9", activo: equipo-3, variable: velocidad, unidad: rad/s, factor: 0.10471975511965978, desplazamiento: 0}
+  - {origen: "holding:10", activo: equipo-3, variable: energia, unidad: J, factor: 3600, desplazamiento: 0}
+  # dispositivo 3
+  - {origen: "holding:12", activo: equipo-4, variable: temperatura, unidad: "°C", factor: 0.1, desplazamiento: 0}
+  - {origen: "holding:13", activo: equipo-4, variable: velocidad, unidad: rad/s, factor: 0.10471975511965978, desplazamiento: 0}
+  - {origen: "holding:14", activo: equipo-4, variable: energia, unidad: J, factor: 3600, desplazamiento: 0}
+  # dispositivo 4
+  - {origen: "holding:16", activo: equipo-5, variable: temperatura, unidad: "°C", factor: 0.1, desplazamiento: 0}
+  - {origen: "holding:17", activo: equipo-5, variable: velocidad, unidad: rad/s, factor: 0.10471975511965978, desplazamiento: 0}
+  - {origen: "holding:18", activo: equipo-5, variable: energia, unidad: J, factor: 3600, desplazamiento: 0}
+  # dispositivo 5
+  - {origen: "holding:20", activo: equipo-6, variable: temperatura, unidad: "°C", factor: 0.1, desplazamiento: 0}
+  - {origen: "holding:21", activo: equipo-6, variable: velocidad, unidad: rad/s, factor: 0.10471975511965978, desplazamiento: 0}
+  - {origen: "holding:22", activo: equipo-6, variable: energia, unidad: J, factor: 3600, desplazamiento: 0}
+  # dispositivo 6
+  - {origen: "holding:24", activo: equipo-7, variable: temperatura, unidad: "°C", factor: 0.1, desplazamiento: 0}
+  - {origen: "holding:25", activo: equipo-7, variable: velocidad, unidad: rad/s, factor: 0.10471975511965978, desplazamiento: 0}
+  - {origen: "holding:26", activo: equipo-7, variable: energia, unidad: J, factor: 3600, desplazamiento: 0}
+  # dispositivo 7
+  - {origen: "holding:28", activo: equipo-8, variable: temperatura, unidad: "°C", factor: 0.1, desplazamiento: 0}
+  - {origen: "holding:29", activo: equipo-8, variable: velocidad, unidad: rad/s, factor: 0.10471975511965978, desplazamiento: 0}
+  - {origen: "holding:30", activo: equipo-8, variable: energia, unidad: J, factor: 3600, desplazamiento: 0}
+  # dispositivo 8
+  - {origen: "holding:32", activo: equipo-9, variable: temperatura, unidad: "°C", factor: 0.1, desplazamiento: 0}
+  - {origen: "holding:33", activo: equipo-9, variable: velocidad, unidad: rad/s, factor: 0.10471975511965978, desplazamiento: 0}
+  - {origen: "holding:34", activo: equipo-9, variable: energia, unidad: J, factor: 3600, desplazamiento: 0}
+  # dispositivo 9
+  - {origen: "holding:36", activo: equipo-10, variable: temperatura, unidad: "°C", factor: 0.1, desplazamiento: 0}
+  - {origen: "holding:37", activo: equipo-10, variable: velocidad, unidad: rad/s, factor: 0.10471975511965978, desplazamiento: 0}
+  - {origen: "holding:38", activo: equipo-10, variable: energia, unidad: J, factor: 3600, desplazamiento: 0}

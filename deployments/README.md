@@ -19,7 +19,7 @@ Esta actividad deja levantados los contenedores de terceros del prototipo: NATS 
 
 **CPU:** Docker aplica una cuota de tiempo de CPU de 0,5 núcleos a NATS y a InfluxDB y de 1 núcleo a Grafana. La prueba de A4 registró esas mismas cuotas (`docs/design/architecture/technical-test/corrida5/limites.txt`).
 
-**NATS:** JetStream guarda los streams en disco (A4, 4.6), con un tope de 16 MB para el almacén en memoria y de 1 GB para el de disco, los mismos de la prueba de A4. Los streams no se crean acá: su tamaño depende de la tasa de mensajes y del corte más largo que ensaye A12, así que los crea A10. El monitoreo HTTP queda habilitado para /varz y /jsz (A4, 4.8).
+**NATS:** JetStream guarda los streams en disco (A4, 4.6), con un tope de 16 MB para el almacén en memoria y de 1 GB para el de disco, los mismos de la prueba de A4. Los streams no se crean acá: el de telemetría lo crea el núcleo al arrancar (A9) y el de métricas, A10. El tamaño definitivo de los dos depende de la tasa de mensajes y del corte más largo que ensaye A12, y lo fija A10. El monitoreo HTTP queda habilitado para /varz y /jsz (A4, 4.8).
 
 **InfluxDB:** la base se llama `middleware`, para no confundirla con la medición `telemetria` de A5, 5.5. La caché de escritura baja a 64 MB por shard (por defecto es 1 GB), como en la prueba de A4. El tope del contenedor sigue siendo 352 MiB. El índice queda en memoria, que es el valor por defecto de esta versión. El reporte de uso al fabricante y el log de cada petición HTTP están apagados.
 

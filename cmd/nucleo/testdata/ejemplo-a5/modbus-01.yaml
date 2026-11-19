@@ -1,0 +1,5 @@
+# Mapeo de prueba con la entrada literal del ejemplo Modbus de A5, 5.6
+# (horno-1). No es el mapeo desplegado, que usa activos neutros.
+fuente: modbus-01
+entradas:
+  - {origen: "holding:0", activo: horno-1, variable: temperatura, unidad: "°C", factor: 0.1, desplazamiento: 0}

@@ -1,0 +1,5 @@
+# Mapeo de prueba con las entradas del ejemplo MQTT de A5, 5.6.
+fuente: mqtt-01
+entradas:
+  - {origen: "planta/linea1/compresor-2:presion_bar", activo: compresor-2, variable: presion, unidad: kPa, factor: 100, desplazamiento: 0}
+  - {origen: "planta/linea1/compresor-2:en_marcha", activo: compresor-2, variable: en_marcha, unidad: "1", factor: 1, desplazamiento: 0}

@@ -1,0 +1,4 @@
+# Caso inválido: dos archivos con la misma fuente
+fuente: f-1
+entradas:
+  - {origen: "holding:0", activo: equipo-1, variable: temperatura, unidad: "°C", factor: 0.1, desplazamiento: 0}

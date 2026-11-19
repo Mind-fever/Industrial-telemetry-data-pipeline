@@ -1,0 +1,4 @@
+# Caso inválido: temperatura en °C en un archivo y en K en otro
+fuente: f-2
+entradas:
+  - {origen: "t:temp", activo: equipo-2, variable: temperatura, unidad: K, factor: 1, desplazamiento: 273.15}
