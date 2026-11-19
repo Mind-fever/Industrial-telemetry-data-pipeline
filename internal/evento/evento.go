@@ -4,8 +4,12 @@
 package evento
 
 import (
+	"errors"
+	"fmt"
 	"regexp"
 	"strconv"
+	"strings"
+	"unicode"
 )
 
 // Evento es una medición ya expresada en términos canónicos. Después del
@@ -47,4 +51,20 @@ func NombreValido(s string) bool {
 // identidad (cada variable tiene una sola, A5, 5.4).
 func (e Evento) ID() string {
 	return e.Fuente + ":" + e.Activo + ":" + e.Variable + ":" + strconv.FormatInt(e.Timestamp, 10)
+}
+
+// ValidarUnidad exige un símbolo sin espacios, comas ni signos igual, que
+// InfluxDB obligaría a escapar en una etiqueta (A5, 5.3), y sin barra
+// invertida, que es el carácter de escape del formato de escritura: al final
+// de la unidad, pegada a la coma que sigue, rompería las etiquetas. La usan el núcleo, al
+// cargar los mapeos, y la persistencia, al recibir un evento. Que el símbolo
+// sea el del SI no lo comprueba el programa: se revisa al escribir el mapeo.
+func ValidarUnidad(u string) error {
+	if u == "" {
+		return errors.New("falta la unidad (las adimensionales usan 1)")
+	}
+	if strings.ContainsAny(u, ",=\\") || strings.IndexFunc(u, unicode.IsSpace) >= 0 {
+		return fmt.Errorf("unidad %q: sin espacios, comas, signos igual ni barras invertidas; una compuesta usa punto medio (N·m)", u)
+	}
+	return nil
 }

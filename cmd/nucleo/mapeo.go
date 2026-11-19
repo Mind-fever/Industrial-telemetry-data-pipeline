@@ -9,8 +9,6 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
-	"strings"
-	"unicode"
 
 	"go.yaml.in/yaml/v3"
 
@@ -172,7 +170,7 @@ func validarEntrada(e entradaYAML) error {
 	if !evento.NombreValido(e.Variable) {
 		return fmt.Errorf("variable %q: %s", e.Variable, reglaNombres)
 	}
-	if err := validarUnidad(e.Unidad); err != nil {
+	if err := evento.ValidarUnidad(e.Unidad); err != nil {
 		return err
 	}
 	if e.Factor == nil {
@@ -186,18 +184,6 @@ func validarEntrada(e entradaYAML) error {
 	}
 	if math.IsNaN(*e.Desplazamiento) || math.IsInf(*e.Desplazamiento, 0) {
 		return fmt.Errorf("el desplazamiento tiene que ser finito (es %v)", *e.Desplazamiento)
-	}
-	return nil
-}
-
-// validarUnidad exige un símbolo sin espacios, comas ni signos igual, que
-// InfluxDB obligaría a escapar en una etiqueta (A5, 5.3).
-func validarUnidad(u string) error {
-	if u == "" {
-		return errors.New("falta la unidad (las adimensionales usan 1)")
-	}
-	if strings.ContainsAny(u, ",=") || strings.IndexFunc(u, unicode.IsSpace) >= 0 {
-		return fmt.Errorf("unidad %q: sin espacios, comas ni signos igual; una compuesta usa punto medio (N·m)", u)
 	}
 	return nil
 }

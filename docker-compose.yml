@@ -1,7 +1,7 @@
 # Entorno contenerizado del prototipo (A7). Una sola estación de trabajo (A6, 6.6).
 # Límites de memoria y CPU: A4, 4.7. Swap igual a la memoria: el contenedor no usa swap.
 # GOMEMLIMIT al 90 % del límite de memoria en los contenedores escritos en Go.
-# Los componentes propios se suman en A8 a A10 (núcleo en A9).
+# Los componentes propios se suman en A8 a A10 (núcleo en A9, persistencia en A10).
 name: middleware
 
 services:
@@ -133,6 +133,32 @@ services:
     networks: [interna]
     depends_on:
       nats:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8080/salud"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  # Consume el stream del núcleo y escribe en InfluxDB (A10). Depende del
+  # núcleo sano porque el núcleo crea el stream antes de abrir HTTP. No depende
+  # de InfluxDB: tiene que seguir corriendo durante un corte de la base.
+  persistencia:
+    build:
+      context: .
+      args:
+        COMPONENTE: persistencia
+    environment:
+      GOMEMLIMIT: "28MiB"
+      NATS_URL: nats://nats:4222
+      INFLUX_URL: http://influxdb:8086
+      INFLUX_DB: middleware
+    mem_limit: 32m
+    memswap_limit: 32m
+    cpus: 0.25
+    networks: [interna]
+    depends_on:
+      nucleo:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://localhost:8080/salud"]

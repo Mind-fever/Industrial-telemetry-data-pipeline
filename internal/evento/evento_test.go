@@ -62,3 +62,15 @@ func TestNombreValido(t *testing.T) {
 		}
 	}
 }
+
+// La barra invertida es el carácter de escape del formato de escritura de
+// InfluxDB: al final de la unidad, pegada a la coma que sigue, rompería las
+// etiquetas.
+func TestUnidadConBarraInvertida(t *testing.T) {
+	if err := ValidarUnidad(`°C\`); err == nil {
+		t.Fatal(`se esperaba un error para la unidad °C\`)
+	}
+	if err := ValidarUnidad("N·m"); err != nil {
+		t.Fatalf("N·m es válida: %v", err)
+	}
+}
