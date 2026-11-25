@@ -94,17 +94,16 @@
     {
       "type": "timeseries",
       "title": "$variable",
-      "description": "Un panel por variable canónica, con una serie por fuente y activo; la unidad va en la leyenda. Cada punto es el último valor de su intervalo de dibujo (no un promedio, para no inventar valores en estados discretos), y la línea se mantiene en escalón hasta el punto siguiente: en_marcha pasa de 0 a 1 sin valores intermedios. El intervalo crece con el rango (2 s como mínimo, porque las fuentes publican una vez por segundo). Un intervalo sin datos queda vacío (fill(null)) y corta la línea: un intervalo de dibujo sin muestras se ve como hueco. El tablero sirve para ver; las mediciones de la Fase IV salen de consultas propias.",
+      "description": "Un panel por variable canónica, con una serie por fuente y activo; la unidad va en la leyenda. Cada punto es el último valor de su intervalo de dibujo (no un promedio, para no inventar valores en estados discretos). Por eso un intervalo puede ocultar una parada breve, un pico o una transición si el valor volvió a cambiar antes de su última muestra; el intervalo crece con el rango, así que en rangos amplios es más probable. Para verlos, acotar el rango. La línea se mantiene en escalón hasta el punto siguiente: en_marcha pasa de 0 a 1 sin valores intermedios. El intervalo crece con el rango (2 s como mínimo, porque las fuentes publican una vez por segundo). Un intervalo sin datos queda vacío (fill(null)) y corta la línea: un intervalo de dibujo sin muestras se ve como hueco. El tablero sirve para ver; las mediciones de la Fase IV salen de consultas propias.",
       "id": 1,
       "gridPos": {
         "x": 0,
         "y": 0,
-        "w": 12,
-        "h": 9
+        "w": 24,
+        "h": 12
       },
       "repeat": "variable",
-      "repeatDirection": "h",
-      "maxPerRow": 2,
+      "repeatDirection": "v",
       "interval": "2s",
       "datasource": {
         "type": "influxdb",
@@ -124,8 +123,11 @@
           "custom": {
             "lineInterpolation": "stepAfter",
             "spanNulls": false,
-            "showPoints": "auto"
-          }
+            "showPoints": "auto",
+            "axisLabel": "valor en la unidad de la leyenda",
+            "lineWidth": 2
+          },
+          "unit": "locale"
         },
         "overrides": []
       },
@@ -133,23 +135,27 @@
         "legend": {
           "showLegend": true,
           "displayMode": "list",
-          "placement": "right"
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
         },
         "tooltip": {
-          "mode": "multi"
+          "mode": "multi",
+          "sort": "desc"
         }
       }
     },
     {
       "type": "table",
-      "title": "Últimos valores",
-      "description": "Último valor de cada serie en el rango elegido, con su fuente, activo, variable y unidad canónicos.",
+      "title": "Últimos valores del rango",
+      "description": "Último valor de cada serie dentro del rango elegido, con su activo, variable, unidad y fuente canónicos. «instante» es cuándo se midió ese valor (hora local, con milisegundos): con un rango histórico, es el último dato de ese rango, no el valor de ahora. Un 0 es un dato medido (por ejemplo, en_marcha detenido).",
       "id": 2,
       "gridPos": {
         "x": 0,
-        "y": 9,
+        "y": 12,
         "w": 24,
-        "h": 10
+        "h": 12
       },
       "datasource": {
         "type": "influxdb",
@@ -167,7 +173,7 @@
         "showHeader": true,
         "sortBy": [
           {
-            "displayName": "variable",
+            "displayName": "activo",
             "desc": false
           }
         ]
@@ -183,12 +189,49 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "instante"
+                "value": "instante (hora local)"
+              },
+              {
+                "id": "unit",
+                "value": "time:YYYY-MM-DD HH:mm:ss.SSS"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "valor"
+            },
+            "properties": [
+              {
+                "id": "custom.align",
+                "value": "right"
+              },
+              {
+                "id": "unit",
+                "value": "locale"
               }
             ]
           }
         ]
-      }
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "activo": 0,
+              "variable": 1,
+              "valor": 2,
+              "unidad": 3,
+              "fuente": 4,
+              "Time": 5
+            },
+            "renameByName": {},
+            "excludeByName": {}
+          }
+        }
+      ]
     }
   ]
 }

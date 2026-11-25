@@ -41,7 +41,7 @@
   "panels": [
     {
       "type": "row",
-      "title": "Estado ahora",
+      "title": "Estado actual · independiente del rango elegido",
       "collapsed": false,
       "gridPos": {
         "x": 0,
@@ -55,13 +55,13 @@
     {
       "type": "stat",
       "title": "Consulta a InfluxDB",
-      "description": "Si Grafana pudo consultar InfluxDB. Cuando la consulta falla, el panel muestra \"sin observación\" y un triángulo rojo con el error en el título, igual que los demás paneles: el estado de los componentes queda sin observación. La base no deja ver nada, y eso no dice que los componentes se hayan detenido.",
+      "description": "Si Grafana pudo consultar InfluxDB. Cuando la consulta falla, el panel muestra \"sin observación\" y un triángulo rojo con el error en el título, igual que los demás paneles: la tabla \"Actividad observada\" queda sin observación. La base no deja ver nada, y eso no dice que los componentes se hayan detenido.",
       "id": 2,
       "gridPos": {
         "x": 0,
         "y": 1,
-        "w": 4,
-        "h": 4
+        "w": 5,
+        "h": 3
       },
       "datasource": {
         "type": "influxdb",
@@ -121,266 +121,15 @@
       }
     },
     {
-      "type": "stat",
-      "id": 3,
-      "gridPos": {
-        "x": 4,
-        "y": 1,
-        "w": 5,
-        "h": 4
-      },
-      "datasource": {
-        "type": "influxdb",
-        "uid": "influxdb"
-      },
-      "title": "Escritura de telemetría: último minuto",
-      "description": "Fallos observados entre las muestras del último minuto de la persistencia, para el stream telemetria (el otro stream va en su propio panel, nunca sumados): fallos comunes (escrituras_fallidas: red, timeout, 5xx), rechazos parciales (rechazos_influx), rechazos genéricos (rechazos_genericos) y escrituras 204, por diferencia entre muestras consecutivas dentro del último minuto. Siempre se refiere al presente, no al rango elegido. Con menos de dos muestras en el minuto muestra \"sin dato suficiente\" (también si la consulta falla: entonces aparece además el triángulo rojo). Un fallo y un 204 dentro del mismo minuto no dicen cuál fue primero: que la escritura se reanudó se ve en el historial, con escrituras 204 que aumentan después del fallo.",
-      "targets": [
-        {
-          "refId": "A",
-          "rawQuery": true,
-          "resultFormat": "table",
-          "query": "SELECT sum(\"f\") AS \"fallos comunes\", sum(\"rp\") AS \"rechazos parciales\", sum(\"rg\") AS \"rechazos genéricos\", sum(\"e\") AS \"escrituras 204\" FROM (SELECT non_negative_difference(\"escrituras_fallidas\") AS \"f\", non_negative_difference(\"rechazos_influx\") AS \"rp\", non_negative_difference(\"rechazos_genericos\") AS \"rg\", non_negative_difference(\"escrituras_204\") AS \"e\" FROM \"contadores\" WHERE \"componente\" = 'persistencia' AND \"stream\" = 'telemetria' AND time > now() - 1m)"
-        }
-      ],
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "/^(fallos comunes|rechazos parciales|rechazos genéricos|escrituras 204)$/",
-          "values": false
-        },
-        "colorMode": "value",
-        "graphMode": "none",
-        "textMode": "value_and_name",
-        "orientation": "horizontal",
-        "text": {
-          "titleSize": 11,
-          "valueSize": 13
-        },
-        "justifyMode": "auto"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "noValue": "sin dato suficiente",
-          "decimals": 0,
-          "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "#9e9e9e",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 1
-              }
-            ]
-          }
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "fallos comunes"
-            },
-            "properties": [
-              {
-                "id": "mappings",
-                "value": [
-                  {
-                    "type": "value",
-                    "options": {
-                      "0": {
-                        "text": "sin fallos comunes nuevos observados",
-                        "color": "green",
-                        "index": 0
-                      }
-                    }
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "escrituras 204"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "text"
-                }
-              }
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "type": "stat",
-      "id": 23,
-      "gridPos": {
-        "x": 9,
-        "y": 1,
-        "w": 5,
-        "h": 4
-      },
-      "datasource": {
-        "type": "influxdb",
-        "uid": "influxdb"
-      },
-      "title": "Escritura de métricas: último minuto",
-      "description": "Fallos observados entre las muestras del último minuto de la persistencia, para el stream metricas (el otro stream va en su propio panel, nunca sumados): fallos comunes (escrituras_fallidas: red, timeout, 5xx), rechazos parciales (rechazos_influx), rechazos genéricos (rechazos_genericos) y escrituras 204, por diferencia entre muestras consecutivas dentro del último minuto. Siempre se refiere al presente, no al rango elegido. Con menos de dos muestras en el minuto muestra \"sin dato suficiente\" (también si la consulta falla: entonces aparece además el triángulo rojo). Un fallo y un 204 dentro del mismo minuto no dicen cuál fue primero: que la escritura se reanudó se ve en el historial, con escrituras 204 que aumentan después del fallo.",
-      "targets": [
-        {
-          "refId": "A",
-          "rawQuery": true,
-          "resultFormat": "table",
-          "query": "SELECT sum(\"f\") AS \"fallos comunes\", sum(\"rp\") AS \"rechazos parciales\", sum(\"rg\") AS \"rechazos genéricos\", sum(\"e\") AS \"escrituras 204\" FROM (SELECT non_negative_difference(\"escrituras_fallidas\") AS \"f\", non_negative_difference(\"rechazos_influx\") AS \"rp\", non_negative_difference(\"rechazos_genericos\") AS \"rg\", non_negative_difference(\"escrituras_204\") AS \"e\" FROM \"contadores\" WHERE \"componente\" = 'persistencia' AND \"stream\" = 'metricas' AND time > now() - 1m)"
-        }
-      ],
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "/^(fallos comunes|rechazos parciales|rechazos genéricos|escrituras 204)$/",
-          "values": false
-        },
-        "colorMode": "value",
-        "graphMode": "none",
-        "textMode": "value_and_name",
-        "orientation": "horizontal",
-        "text": {
-          "titleSize": 11,
-          "valueSize": 13
-        },
-        "justifyMode": "auto"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "noValue": "sin dato suficiente",
-          "decimals": 0,
-          "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "#9e9e9e",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 1
-              }
-            ]
-          }
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "fallos comunes"
-            },
-            "properties": [
-              {
-                "id": "mappings",
-                "value": [
-                  {
-                    "type": "value",
-                    "options": {
-                      "0": {
-                        "text": "sin fallos comunes nuevos observados",
-                        "color": "green",
-                        "index": 0
-                      }
-                    }
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "escrituras 204"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "text"
-                }
-              }
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "type": "stat",
-      "title": "NATS observado",
-      "description": "Hace cuánto llegó la última muestra de /varz. La toma la persistencia: si la persistencia no publica, esta muestra envejece aunque NATS siga funcionando. Se lee junto con la tabla de componentes. \"sin dato\": la consulta falló (triángulo rojo en el título) o no hay muestras de NATS en 24 h.",
-      "id": 4,
-      "gridPos": {
-        "x": 0,
-        "y": 5,
-        "w": 4,
-        "h": 7
-      },
-      "datasource": {
-        "type": "influxdb",
-        "uid": "influxdb"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "rawQuery": true,
-          "resultFormat": "time_series",
-          "query": "SELECT last(\"conexiones\") FROM \"nats\" WHERE time > now() - 24h"
-        }
-      ],
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "/^Time$/",
-          "values": false
-        },
-        "colorMode": "none",
-        "graphMode": "none",
-        "textMode": "value"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "dateTimeFromNow",
-          "noValue": "sin dato"
-        },
-        "overrides": []
-      }
-    },
-    {
       "type": "table",
-      "title": "Componentes",
-      "description": "Estado presente de los componentes propios vistos en las últimas 24 h, sin importar el rango elegido en el tablero: las dos consultas usan el instante actual (now() de InfluxDB), no el rango. Activo: mandó al menos una muestra en los últimos 30 s (tres períodos de publicación). Inactivo: la base responde pero no llegó ninguna muestra suya en los últimos 30 s. \"última muestra\" es la hora de su muestra más reciente, contada desde ahora. Un componente que nunca publicó o que lleva más de 24 h sin hacerlo no aparece. Si se cae la persistencia, todos figuran inactivos porque nadie escribe las métricas (A6, 6.5). Si la consulta a InfluxDB falla, esta tabla no dice nada: ver \"Consulta a InfluxDB\".",
+      "title": "Actividad observada",
+      "description": "Lo que el tablero pudo observar de cada componente propio visto en las últimas 24 h, sin importar el rango elegido: las dos consultas usan el instante actual (now() de InfluxDB), no el rango. Aviso reciente: hay en InfluxDB al menos una muestra suya tomada en los últimos 30 s (tres períodos de publicación). Sin aviso en los últimos 30 s: la base responde, pero no tiene ninguna muestra suya tomada en ese lapso. La consulta usa el timestamp guardado, que es la hora en que el componente tomó la muestra, no la hora en que llegó a InfluxDB: cuenta toda muestra guardada cuya hora de toma caiga en los últimos 30 s, aunque haya llegado tarde; después de un corte de la base, las muestras atrasadas se escriben en su instante original y las que se tomaron hace más de 30 s no cuentan. No dice que el componente se haya detenido: un adaptador puede seguir adquiriendo aunque sus avisos todavía no sean visibles en InfluxDB, por ejemplo si la persistencia no escribe (entonces todos aparecen sin aviso, porque nadie escribe las métricas; A6, 6.5). \"última muestra\" es la hora de toma de su muestra más reciente guardada, contada desde ahora; \"arranque del proceso\", la hora local en que arrancó el proceso que la mandó. Un componente que nunca publicó o que lleva más de 24 h sin hacerlo no aparece. Si la consulta a InfluxDB falla, la tabla muestra \"sin observación\" y el triángulo rojo: no dice nada de los componentes (ver \"Consulta a InfluxDB\").",
       "id": 5,
       "gridPos": {
-        "x": 14,
+        "x": 5,
         "y": 1,
-        "w": 10,
-        "h": 11
+        "w": 19,
+        "h": 7
       },
       "datasource": {
         "type": "influxdb",
@@ -441,7 +190,9 @@
         "showHeader": true
       },
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "noValue": "sin observación"
+        },
         "overrides": [
           {
             "matcher": {
@@ -456,7 +207,7 @@
                     "type": "value",
                     "options": {
                       "0": {
-                        "text": "inactivo",
+                        "text": "Sin aviso en los últimos 30 s",
                         "color": "red",
                         "index": 0
                       }
@@ -468,7 +219,7 @@
                       "from": 1,
                       "to": 1000000,
                       "result": {
-                        "text": "activo",
+                        "text": "Aviso reciente",
                         "color": "green",
                         "index": 1
                       }
@@ -495,7 +246,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 100
+                "value": 225
               }
             ]
           },
@@ -507,7 +258,7 @@
             "properties": [
               {
                 "id": "unit",
-                "value": "dateTimeAsLocal"
+                "value": "time:DD/MM HH:mm:ss"
               }
             ]
           },
@@ -527,7 +278,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 170
+                "value": 140
               }
             ]
           },
@@ -539,7 +290,7 @@
             "properties": [
               {
                 "id": "custom.width",
-                "value": 190
+                "value": 185
               }
             ]
           }
@@ -547,15 +298,359 @@
       }
     },
     {
+      "type": "stat",
+      "title": "NATS observado",
+      "description": "Hace cuánto se tomó la última muestra de /varz guardada en InfluxDB (su timestamp, no la hora en que llegó a la base). La toma la persistencia: si la persistencia no publica, esta muestra envejece aunque NATS siga funcionando. Se lee junto con la tabla \"Actividad observada\". \"sin dato\": la consulta falló (triángulo rojo en el título) o no hay muestras de NATS en 24 h.",
+      "id": 4,
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 5,
+        "h": 4
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influxdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "query": "SELECT last(\"conexiones\") FROM \"nats\" WHERE time > now() - 24h"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^Time$/",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dateTimeFromNow",
+          "noValue": "sin dato"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "stat",
+      "id": 3,
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 5
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influxdb"
+      },
+      "title": "Escritura en InfluxDB · telemetría · último minuto",
+      "description": "Escritura de la persistencia en el stream telemetria (el otro stream va en su propio panel, nunca sumados). Cada cifra suma los incrementos observados entre las muestras disponibles del último minuto (normalmente una cada 10 s), no el total acumulado. Fallos comunes: red, timeout o 5xx (escrituras_fallidas). Rechazos parciales: rechazos_influx. Rechazos genéricos: rechazos_genericos. Escrituras exitosas (204): respuestas HTTP 204 de InfluxDB, una por lote, que puede contener varias mediciones (escrituras_204). Siempre se refiere al presente, no al rango elegido. Con menos de dos muestras en el minuto muestra \"sin dato suficiente\" (también si la consulta falla: entonces aparece además el triángulo rojo). Un fallo y un 204 dentro del mismo minuto no dicen cuál fue primero: que la escritura se reanudó se ve en el historial, con escrituras exitosas en un tramo posterior al del fallo. Esta diferencia no separa procesos por arranque: si se pierde la muestra de arranque del proceso nuevo, el par de muestras que cruza el reinicio puede sumar un incremento sin sentido (ver «Reinicios» en el README de Grafana).",
+      "targets": [
+        {
+          "refId": "A",
+          "rawQuery": true,
+          "resultFormat": "table",
+          "query": "SELECT sum(\"f\") AS \"fallos comunes\", sum(\"rp\") AS \"rechazos parciales\", sum(\"rg\") AS \"rechazos genéricos\", sum(\"e\") AS \"escrituras 204\" FROM (SELECT non_negative_difference(\"escrituras_fallidas\") AS \"f\", non_negative_difference(\"rechazos_influx\") AS \"rp\", non_negative_difference(\"rechazos_genericos\") AS \"rg\", non_negative_difference(\"escrituras_204\") AS \"e\" FROM \"contadores\" WHERE \"componente\" = 'persistencia' AND \"stream\" = 'telemetria' AND time > now() - 1m)"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^(fallos comunes|rechazos parciales|rechazos genéricos|escrituras 204|Fallos comunes|Rechazos parciales|Rechazos genéricos|Escrituras exitosas \\(204\\))$/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "orientation": "horizontal",
+        "text": {
+          "titleSize": 12,
+          "valueSize": 14
+        },
+        "justifyMode": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "sin dato suficiente",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#9e9e9e",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "fallos comunes"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Fallos comunes"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "sin fallos comunes nuevos observados",
+                        "color": "green",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "escrituras 204"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Escrituras exitosas (204)"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "rechazos parciales"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Rechazos parciales"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "rechazos genéricos"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Rechazos genéricos"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "stat",
+      "id": 23,
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 5
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influxdb"
+      },
+      "title": "Escritura en InfluxDB · métricas · último minuto",
+      "description": "Escritura de la persistencia en el stream metricas (el otro stream va en su propio panel, nunca sumados). Cada cifra suma los incrementos observados entre las muestras disponibles del último minuto (normalmente una cada 10 s), no el total acumulado. Fallos comunes: red, timeout o 5xx (escrituras_fallidas). Rechazos parciales: rechazos_influx. Rechazos genéricos: rechazos_genericos. Escrituras exitosas (204): respuestas HTTP 204 de InfluxDB, una por lote, que puede contener varias mediciones (escrituras_204). Siempre se refiere al presente, no al rango elegido. Con menos de dos muestras en el minuto muestra \"sin dato suficiente\" (también si la consulta falla: entonces aparece además el triángulo rojo). Un fallo y un 204 dentro del mismo minuto no dicen cuál fue primero: que la escritura se reanudó se ve en el historial, con escrituras exitosas en un tramo posterior al del fallo. Esta diferencia no separa procesos por arranque: si se pierde la muestra de arranque del proceso nuevo, el par de muestras que cruza el reinicio puede sumar un incremento sin sentido (ver «Reinicios» en el README de Grafana).",
+      "targets": [
+        {
+          "refId": "A",
+          "rawQuery": true,
+          "resultFormat": "table",
+          "query": "SELECT sum(\"f\") AS \"fallos comunes\", sum(\"rp\") AS \"rechazos parciales\", sum(\"rg\") AS \"rechazos genéricos\", sum(\"e\") AS \"escrituras 204\" FROM (SELECT non_negative_difference(\"escrituras_fallidas\") AS \"f\", non_negative_difference(\"rechazos_influx\") AS \"rp\", non_negative_difference(\"rechazos_genericos\") AS \"rg\", non_negative_difference(\"escrituras_204\") AS \"e\" FROM \"contadores\" WHERE \"componente\" = 'persistencia' AND \"stream\" = 'metricas' AND time > now() - 1m)"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^(fallos comunes|rechazos parciales|rechazos genéricos|escrituras 204|Fallos comunes|Rechazos parciales|Rechazos genéricos|Escrituras exitosas \\(204\\))$/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "orientation": "horizontal",
+        "text": {
+          "titleSize": 12,
+          "valueSize": 14
+        },
+        "justifyMode": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "sin dato suficiente",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#9e9e9e",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "fallos comunes"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Fallos comunes"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "sin fallos comunes nuevos observados",
+                        "color": "green",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "escrituras 204"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Escrituras exitosas (204)"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "rechazos parciales"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Rechazos parciales"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "rechazos genéricos"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Rechazos genéricos"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "row",
+      "title": "Historial de escritura · rango elegido",
+      "id": 24,
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "type": "text",
+      "id": 25,
+      "title": "",
+      "transparent": true,
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 24,
+        "h": 4
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Cada barra y cada punto es el incremento de un contador entre dos muestras consecutivas (normalmente 10 s): esa es la resolución. Barras (eje izquierdo): fallos y rechazos; telemetría en color pleno, métricas en tono claro. Líneas (eje derecho): escrituras exitosas, peticiones a InfluxDB con respuesta 204, cada una con una o más mediciones. Las barras cuentan peticiones a InfluxDB fallidas o rechazadas (un lote por petición), no eventos: su altura sigue el ritmo de reintentos, no lo que falta escribir. La acumulación se ve en «Buffers y NATS». Un cero es un valor válido: el contador no cambió. Un intervalo con fallos y éxitos no dice cuál fue primero. Las tarjetas «último minuto» suman estos incrementos en el último minuto."
+      }
+    },
+    {
       "type": "timeseries",
-      "title": "Historial de escritura por stream",
-      "description": "Historial del rango elegido (no del presente, a diferencia de los indicadores de arriba), por stream (telemetria y metricas por separado, nunca sumados): fallos comunes, rechazos parciales y rechazos genéricos entre una muestra de la persistencia y la siguiente (barras, eje izquierdo), y escrituras 204 en el mismo tramo (línea, eje derecho). Que la escritura de telemetría se reanudó después de un fallo se afirma cuando sus escrituras 204 aumentan en un tramo posterior al del fallo. Las muestras tomadas durante un corte aparecen en su instante original. Las barras de telemetría van a la izquierda del instante de la muestra, en colores plenos; las de métricas, a la derecha, en tonos claros.",
+      "title": "Historial de escritura por stream · incremento entre muestras consecutivas (normalmente 10 s)",
+      "description": "Cada punto muestra cuánto cambió el contador entre dos muestras consecutivas, normalmente separadas por 10 s. Cada respuesta HTTP 204 corresponde a una escritura exitosa de un lote, que puede contener varias mediciones. Las barras cuentan peticiones fallidas o rechazadas, no eventos; la acumulación de lo que falta escribir se ve en Buffers y NATS (mensajes en los streams y pendientes de entrega). Un cero indica que el contador tuvo el mismo valor en ambas muestras. Un hueco indica que el gráfico no tiene un valor para ese tramo. Esta diferencia no separa procesos por arranque: si se pierde la muestra de arranque del proceso nuevo, el par de muestras que cruza el reinicio puede sumar un incremento sin sentido (ver «Reinicios» en el README de Grafana).",
       "id": 6,
       "gridPos": {
-        "x": 4,
-        "y": 5,
-        "w": 10,
-        "h": 7
+        "x": 0,
+        "y": 18,
+        "w": 24,
+        "h": 10
       },
       "datasource": {
         "type": "influxdb",
@@ -583,7 +678,7 @@
             "drawStyle": "bars",
             "fillOpacity": 90,
             "lineWidth": 1,
-            "axisLabel": "fallos y rechazos",
+            "axisLabel": "Fallos y rechazos entre muestras",
             "axisSoftMax": 2,
             "barWidthFactor": 0.45
           },
@@ -618,7 +713,7 @@
           {
             "matcher": {
               "id": "byRegexp",
-              "options": "/^Telemetría · fallos comunes$/"
+              "options": "/^Telemetría · fallos comunes \\(barras\\)$/"
             },
             "properties": [
               {
@@ -633,7 +728,7 @@
           {
             "matcher": {
               "id": "byRegexp",
-              "options": "/^Telemetría · rechazos parciales$/"
+              "options": "/^Telemetría · rechazos parciales \\(barras\\)$/"
             },
             "properties": [
               {
@@ -648,7 +743,7 @@
           {
             "matcher": {
               "id": "byRegexp",
-              "options": "/^Telemetría · rechazos genéricos$/"
+              "options": "/^Telemetría · rechazos genéricos \\(barras\\)$/"
             },
             "properties": [
               {
@@ -663,7 +758,7 @@
           {
             "matcher": {
               "id": "byRegexp",
-              "options": "/^Métricas · fallos comunes$/"
+              "options": "/^Métricas · fallos comunes \\(barras\\)$/"
             },
             "properties": [
               {
@@ -678,7 +773,7 @@
           {
             "matcher": {
               "id": "byRegexp",
-              "options": "/^Métricas · rechazos parciales$/"
+              "options": "/^Métricas · rechazos parciales \\(barras\\)$/"
             },
             "properties": [
               {
@@ -693,7 +788,7 @@
           {
             "matcher": {
               "id": "byRegexp",
-              "options": "/^Métricas · rechazos genéricos$/"
+              "options": "/^Métricas · rechazos genéricos \\(barras\\)$/"
             },
             "properties": [
               {
@@ -708,7 +803,7 @@
           {
             "matcher": {
               "id": "byRegexp",
-              "options": "/ 204$/"
+              "options": "/\\(línea\\)$/"
             },
             "properties": [
               {
@@ -729,18 +824,22 @@
               },
               {
                 "id": "custom.axisLabel",
-                "value": "escrituras 204"
+                "value": "Escrituras exitosas entre muestras"
               },
               {
                 "id": "custom.insertNulls",
                 "value": 15000
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
               }
             ]
           },
           {
             "matcher": {
               "id": "byRegexp",
-              "options": "/^Telemetría · 204$/"
+              "options": "/^Telemetría · escrituras exitosas: peticiones con 204 \\(línea\\)$/"
             },
             "properties": [
               {
@@ -755,7 +854,7 @@
           {
             "matcher": {
               "id": "byRegexp",
-              "options": "/^Métricas · 204$/"
+              "options": "/^Métricas · escrituras exitosas: peticiones con 204 \\(línea\\)$/"
             },
             "properties": [
               {
@@ -770,7 +869,7 @@
           {
             "matcher": {
               "id": "byRegexp",
-              "options": "/^Métricas · 204$/"
+              "options": "/^Métricas · escrituras exitosas: peticiones con 204 \\(línea\\)$/"
             },
             "properties": [
               {
@@ -791,7 +890,7 @@
         "legend": {
           "showLegend": true,
           "displayMode": "list",
-          "placement": "right"
+          "placement": "bottom"
         },
         "tooltip": {
           "mode": "multi"
@@ -811,16 +910,37 @@
             "regex": "/^metricas /",
             "renamePattern": "Métricas · "
           }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^(Telemetría|Métricas) · 204$/",
+            "renamePattern": "$1 · escrituras exitosas (204)"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^(Telemetría|Métricas) · (fallos comunes|rechazos parciales|rechazos genéricos)$/",
+            "renamePattern": "$1 · $2 (barras)"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^(Telemetría|Métricas) · escrituras exitosas \\(204\\)$/",
+            "renamePattern": "$1 · escrituras exitosas: peticiones con 204 (línea)"
+          }
         }
       ]
     },
     {
       "type": "row",
-      "title": "Actividad de los componentes",
+      "title": "Actividad y progreso · rango elegido",
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 12,
+        "y": 28,
         "w": 24,
         "h": 1
       },
@@ -829,14 +949,14 @@
     },
     {
       "type": "state-timeline",
-      "title": "Muestras por intervalo de 10 s",
-      "description": "Muestras recibidas en cada intervalo de 10 s de reloj. Un intervalo vacío (gris) significa sin muestra en ese intervalo, no inactivo: dos avisos separados por poco más de 10 s pueden dejar uno vacío, y el intervalo en curso puede estar vacío todavía. Inactivo es más de 30 s sin muestras: se ve en \"Separación entre muestras\" y en la tabla de componentes.",
+      "title": "Muestras por intervalo de 10 s de reloj",
+      "description": "Muestras guardadas en InfluxDB en cada intervalo de 10 s de reloj, ubicadas por su hora de toma. Durante un corte de la base las muestras esperan en JetStream. Mientras la base no responde, la consulta falla y no hay observación (triángulo rojo y «No data»). Si la base ya responde pero las muestras atrasadas todavía no se escribieron, esos intervalos pueden verse grises (si el tablero refresca después de que se escribió el atraso, el gris no llega a aparecer). Cuando se escriben, aparecen en su hora de toma y el intervalo pasa a verde. Por eso, en un rango histórico, los intervalos cuyas muestras se escribieron después del corte no quedan grises; un intervalo que perdió sus muestras (por ejemplo, si el stream de métricas se llenó) sigue gris. El corte se ve en el historial de escritura si se guardaron las muestras de contadores de la persistencia; si se perdieron tomas, la diferencia siguiente conserva el total de fallos, pero no los ubica en su intervalo original. Un intervalo vacío (gris) significa sin muestra en ese intervalo, no ausencia de avisos: dos avisos separados por poco más de 10 s pueden dejar uno vacío, y el intervalo en curso puede estar vacío todavía. Si el rango incluye una toma guardada antes del hueco y otra después, «Separación entre muestras» muestra un punto sobre la línea roja cuando entre esas dos tomas pasan más de 30 s. Una ausencia de más de 30 s que sigue abierta se ve en la tabla «Actividad observada» («Sin aviso en los últimos 30 s»).",
       "id": 8,
       "gridPos": {
         "x": 0,
-        "y": 13,
+        "y": 29,
         "w": 12,
-        "h": 8
+        "h": 9
       },
       "datasource": {
         "type": "influxdb",
@@ -856,7 +976,7 @@
         "mergeValues": false,
         "rowHeight": 0.8,
         "legend": {
-          "showLegend": false,
+          "showLegend": true,
           "displayMode": "list",
           "placement": "bottom"
         }
@@ -880,7 +1000,7 @@
               "type": "value",
               "options": {
                 "0": {
-                  "text": "sin muestra en el intervalo",
+                  "text": "gris: no se registró una muestra en ese intervalo de reloj (no es inactividad: el umbral es 30 s)",
                   "color": "#9e9e9e",
                   "index": 0
                 }
@@ -892,7 +1012,7 @@
                 "from": 1,
                 "to": 1000000,
                 "result": {
-                  "text": "con muestra",
+                  "text": "verde: al menos una muestra en el intervalo",
                   "color": "green",
                   "index": 1
                 }
@@ -908,14 +1028,14 @@
     },
     {
       "type": "timeseries",
-      "title": "Separación entre muestras",
-      "description": "Distancia, en milisegundos, entre cada aviso recibido de un componente y el aviso anterior del mismo componente. Lo normal son 10.000 ms. La línea roja punteada marca 30.000 ms, el umbral de inactividad: un punto por encima es una ausencia de más de 30 s. El panel mide entre dos avisos recibidos, así que una pausa todavía abierta no aparece acá: mientras dura, la inactividad se ve en \"Estado ahora\", y la separación completa aparece recién cuando llega el aviso siguiente.",
+      "title": "Separación entre muestras · línea roja punteada: 30 s",
+      "description": "Distancia, en milisegundos, entre las horas de toma de dos muestras consecutivas de un mismo componente guardadas en InfluxDB. Lo normal son 10.000 ms. La línea roja punteada marca 30.000 ms, el umbral de \"Sin aviso en los últimos 30 s\": un punto por encima es una ausencia de más de 30 s. El panel mide entre dos muestras guardadas, así que una pausa todavía abierta no aparece acá: mientras dura, la ausencia se ve en \"Actividad observada\", y la separación completa aparece recién cuando se guarda la muestra siguiente. Las muestras tomadas durante un corte de la base que se escriben después del restablecimiento aparecen en su instante original, y el corte no deja una separación grande. Si faltan muestras, la separación se observa cuando el rango incluye una toma guardada anterior y otra posterior al hueco. El punto supera la línea roja solo si entre ambas pasan más de 30 s. Que no haya puntos sobre el umbral no acredita que se conservó cada muestra.",
       "id": 9,
       "gridPos": {
         "x": 12,
-        "y": 13,
+        "y": 29,
         "w": 12,
-        "h": 8
+        "h": 9
       },
       "datasource": {
         "type": "influxdb",
@@ -1035,15 +1155,31 @@
       }
     },
     {
+      "type": "text",
+      "id": 26,
+      "title": "",
+      "transparent": true,
+      "gridPos": {
+        "x": 0,
+        "y": 38,
+        "w": 24,
+        "h": 5
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Cada serie es la tasa de su propia etapa y cuenta algo distinto: no se suman ni equivalen al porcentaje persistido. Las muestras de métricas son otro flujo. «Last *» en la leyenda: último valor disponible en el rango, que puede ser anterior a un hueco. La tasa se calcula entre muestras consecutivas. Al detenerse en orden, un componente publica una muestra de cierre que puede quedar muy cerca de la periódica: si el contador conserva el mismo valor, ese intervalo da 0/s. En el caso observado duró 52 ms, así que ese punto por sí solo no permite afirmar que el flujo ya se había detenido. Las dos series de persistencia: cada evento o muestra suma después del 204 de InfluxDB y del envío exitoso de su ack a JetStream. Por eso una escritura exitosa del historial puede incluir un evento que todavía no sumó acá: el 204 se cuenta antes de enviar los acks, y un evento cuyo ack falló no suma y queda para reentrega."
+      }
+    },
+    {
       "type": "timeseries",
-      "title": "Progreso del dato (por segundo)",
-      "description": "Lecturas de los adaptadores, eventos publicados por el núcleo y eventos escritos por la persistencia, por segundo, por diferencia entre muestras. Distingue un componente activo sin datos (manda muestras pero no avanza) de uno que dejó de mandar muestras. El valor en una anotación de reinicio cruza el cambio de proceso y no se interpreta.",
+      "title": "Progreso del dato por etapa (por segundo)",
+      "description": "Lecturas de los adaptadores, eventos publicados por el núcleo y eventos escritos por la persistencia, por segundo, por diferencia entre muestras. Distingue un componente activo sin datos (manda muestras pero no avanza) de uno que dejó de mandar muestras. El valor en una anotación de reinicio cruza el cambio de proceso y no se interpreta. La tasa se calcula entre muestras consecutivas. Al detenerse en orden, un componente publica una muestra de cierre que puede quedar muy cerca de la periódica: si el contador conserva el mismo valor, ese intervalo da 0/s. En el caso observado duró 52 ms, así que ese punto por sí solo no permite afirmar que el flujo ya se había detenido. Las dos series de persistencia: cada evento o muestra suma después del 204 de InfluxDB y del envío exitoso de su ack a JetStream. Por eso una escritura exitosa del historial puede incluir un evento que todavía no sumó acá: el 204 se cuenta antes de enviar los acks, y un evento cuyo ack falló no suma y queda para reentrega.",
       "id": 10,
       "gridPos": {
         "x": 0,
-        "y": 21,
+        "y": 43,
         "w": 24,
-        "h": 7
+        "h": 12
       },
       "datasource": {
         "type": "influxdb",
@@ -1077,7 +1213,8 @@
           "unit": "suffix: /s",
           "min": 0,
           "custom": {
-            "insertNulls": 25000
+            "insertNulls": 25000,
+            "axisLabel": "por segundo"
           }
         },
         "overrides": [
@@ -1129,7 +1266,7 @@
           {
             "matcher": {
               "id": "byRegexp",
-              "options": "/telemetría\\)$/"
+              "options": "/^persistencia · eventos de telemetría/"
             },
             "properties": [
               {
@@ -1144,7 +1281,7 @@
           {
             "matcher": {
               "id": "byRegexp",
-              "options": "/métricas\\)$/"
+              "options": "/^persistencia · muestras de métricas/"
             },
             "properties": [
               {
@@ -1155,14 +1292,107 @@
                 }
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^adaptador-modbus-01/"
+            },
+            "properties": [
+              {
+                "id": "custom.lineWidth",
+                "value": 4
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^adaptador-mqtt-01/"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^nucleo/"
+            },
+            "properties": [
+              {
+                "id": "custom.lineWidth",
+                "value": 4
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^persistencia · eventos de telemetría/"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^persistencia · muestras de métricas/"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dot",
+                  "dash": [
+                    0,
+                    10
+                  ]
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              }
+            ]
           }
         ]
       },
       "options": {
         "legend": {
           "showLegend": true,
-          "displayMode": "list",
-          "placement": "right"
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
         },
         "tooltip": {
           "mode": "multi"
@@ -1173,39 +1403,39 @@
           "id": "renameByRegex",
           "options": {
             "regex": "/^(adaptador-\\S+) leidas$/",
-            "renamePattern": "$1 · lecturas"
+            "renamePattern": "$1 · lecturas adquiridas/s"
           }
         },
         {
           "id": "renameByRegex",
           "options": {
             "regex": "/^nucleo publicadas$/",
-            "renamePattern": "nucleo · publicadas"
+            "renamePattern": "nucleo · eventos de telemetría publicados/s"
           }
         },
         {
           "id": "renameByRegex",
           "options": {
             "regex": "/^persistencia escritos telemetria$/",
-            "renamePattern": "persistencia · escritos (telemetría)"
+            "renamePattern": "persistencia · eventos de telemetría escritos/s"
           }
         },
         {
           "id": "renameByRegex",
           "options": {
             "regex": "/^persistencia escritos metricas$/",
-            "renamePattern": "persistencia · escritos (métricas)"
+            "renamePattern": "persistencia · muestras de métricas escritas/s (otro flujo)"
           }
         }
       ]
     },
     {
       "type": "row",
-      "title": "Latencia de ingesta",
+      "title": "Latencia de ingesta · rango elegido",
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 28,
+        "y": 55,
         "w": 24,
         "h": 1
       },
@@ -1213,13 +1443,29 @@
       "panels": []
     },
     {
+      "type": "text",
+      "id": 27,
+      "title": "",
+      "transparent": true,
+      "gridPos": {
+        "x": 0,
+        "y": 56,
+        "w": 24,
+        "h": 3
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Cada punto resume una ventana de 10 s de una fuente: p50 (continua), p95 (rayas) o máximo (puntos). Un hueco indica que no hay un valor de latencia disponible para ese tramo. Puede faltar el resumen de la ventana aunque se hayan procesado eventos. En la leyenda, «Last *» es el último valor disponible en el rango (puede ser anterior a un hueco) y «Max» el máximo de la serie visible: en una fila p95, el mayor p95 de las ventanas mostradas. En una recuperación, la latencia incluye el tiempo en cola."
+      }
+    },
+    {
       "type": "timeseries",
-      "title": "Latencia de ingesta por fuente",
-      "description": "Del timestamp del evento al 204 de InfluxDB que observó la persistencia, resumida cada 10 s por fuente (A4, 4.8). Cada punto es la mediana, el p95 o el máximo de una ventana; los percentiles de ventanas distintas no se combinan, por eso no se agregan. Una ventana sin observaciones no trae percentiles: queda como hueco, no como cero. La línea se corta cuando dos puntos consecutivos están a más de 15 s (la cadencia es de 10 s), así que una sola toma faltante ya se ve como hueco. Durante un corte incluye el tiempo en la cola. Escala logarítmica.",
+      "title": "Latencia de ingesta por fuente · p50, p95 y máximo por ventana de 10 s",
+      "description": "Del timestamp del evento al 204 de InfluxDB que observó la persistencia, resumida cada 10 s por fuente (A4, 4.8). Cada punto es la mediana, el p95 o el máximo de una ventana; los percentiles de ventanas distintas no se combinan, por eso no se agregan. Una ventana sin observaciones no trae percentiles: queda como hueco, no como cero. La línea se corta cuando dos puntos consecutivos están a más de 15 s (la cadencia es de 10 s), así que una sola toma faltante ya se ve como hueco. Durante un corte incluye el tiempo en la cola. Escala logarítmica: solo dibuja valores positivos. Si el reloj de la fuente está adelantado, la diferencia puede resultar negativa aunque la medición se haya procesado, y ese valor no se ve en el gráfico.",
       "id": 12,
       "gridPos": {
         "x": 0,
-        "y": 29,
+        "y": 59,
         "w": 24,
         "h": 9
       },
@@ -1246,7 +1492,8 @@
               "log": 10
             },
             "showPoints": "always",
-            "pointSize": 3
+            "pointSize": 3,
+            "axisLabel": "latencia (escala logarítmica)"
           }
         },
         "overrides": [
@@ -1351,11 +1598,11 @@
     },
     {
       "type": "row",
-      "title": "Tasas de error de procesamiento",
+      "title": "Errores de procesamiento · rango elegido",
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 38,
+        "y": 68,
         "w": 24,
         "h": 1
       },
@@ -1364,13 +1611,13 @@
     },
     {
       "type": "timeseries",
-      "title": "Núcleo (por segundo)",
+      "title": "Núcleo · errores por segundo",
       "description": "rechazadas: lecturas no transformables (422). rechazos_stream: stream de telemetría lleno (503). fallos_publicacion: otros 503. Errores por segundo, por diferencia entre muestras. Un 422 también cuenta en rechazadas del adaptador: no sumarlos. El valor en una anotación de reinicio cruza el cambio de proceso y no se interpreta.",
       "id": 14,
       "gridPos": {
         "x": 0,
-        "y": 39,
-        "w": 8,
+        "y": 69,
+        "w": 12,
         "h": 12
       },
       "datasource": {
@@ -1392,7 +1639,8 @@
           "min": 0,
           "custom": {
             "insertNulls": 25000,
-            "axisSoftMax": 0.5
+            "axisSoftMax": 0.5,
+            "axisLabel": "errores por segundo"
           }
         },
         "overrides": [
@@ -1447,7 +1695,10 @@
         "legend": {
           "showLegend": true,
           "displayMode": "list",
-          "placement": "bottom"
+          "placement": "bottom",
+          "calcs": [
+            "max"
+          ]
         },
         "tooltip": {
           "mode": "multi"
@@ -1479,13 +1730,13 @@
     },
     {
       "type": "timeseries",
-      "title": "Adaptadores (por segundo)",
-      "description": "descartadas: buffer lleno. rechazadas: rechazos locales más 422 del núcleo. consultas_fallidas: consultas Modbus sin respuesta. Errores por segundo, por diferencia entre muestras. El valor en una anotación de reinicio cruza el cambio de proceso y no se interpreta.",
+      "title": "Adaptadores · errores por segundo",
+      "description": "descartadas: buffer lleno. rechazadas: rechazos locales más 422 del núcleo. consultas_fallidas: consultas Modbus sin respuesta (el adaptador MQTT no tiene ese contador y su serie vacía no se muestra). Errores por segundo, por diferencia entre muestras. El valor en una anotación de reinicio cruza el cambio de proceso y no se interpreta.",
       "id": 15,
       "gridPos": {
-        "x": 8,
-        "y": 39,
-        "w": 8,
+        "x": 12,
+        "y": 69,
+        "w": 12,
         "h": 12
       },
       "datasource": {
@@ -1507,7 +1758,8 @@
           "min": 0,
           "custom": {
             "insertNulls": 25000,
-            "axisSoftMax": 0.5
+            "axisSoftMax": 0.5,
+            "axisLabel": "errores por segundo"
           }
         },
         "overrides": [
@@ -1576,6 +1828,22 @@
                 }
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "adaptador-mqtt-01 · consultas fallidas"
+            },
+            "properties": [
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "legend": true,
+                  "tooltip": true,
+                  "viz": true
+                }
+              }
+            ]
           }
         ]
       },
@@ -1583,7 +1851,10 @@
         "legend": {
           "showLegend": true,
           "displayMode": "list",
-          "placement": "bottom"
+          "placement": "bottom",
+          "calcs": [
+            "max"
+          ]
         },
         "tooltip": {
           "mode": "multi"
@@ -1608,14 +1879,14 @@
     },
     {
       "type": "timeseries",
-      "title": "Persistencia (por segundo)",
-      "description": "Por stream: escrituras_fallidas (red, timeout, 5xx), rechazos_influx (400 de escritura parcial), rechazos_genericos (otro 400), terminados (no cumplen el MDC) y errores_confirmacion (Ack, Nak o Term con error). Errores por segundo, por diferencia entre muestras. El valor en una anotación de reinicio cruza el cambio de proceso y no se interpreta.",
+      "title": "Persistencia · errores por segundo, por stream",
+      "description": "Por stream: escrituras_fallidas (red, timeout, 5xx), rechazos_influx (400 de escritura parcial), rechazos_genericos (otro 400), terminados (no cumplen el MDC) y errores_confirmacion (Ack, Nak o Term con error). Errores por segundo, por diferencia entre muestras, en barras: telemetría en color pleno a la izquierda del instante de la muestra y métricas en tono claro a la derecha, como en el historial. Sin barra entre dos muestras del mismo proceso: el contador no aumentó entre ellas. Sin dos muestras (falta de observación), no hay barra. En una marca de reinicio, las dos muestras son de procesos distintos: si la diferencia da negativa no se dibuja nada, y si da positiva se dibuja una barra que no es una tasa interpretable.",
       "id": 16,
       "gridPos": {
-        "x": 16,
-        "y": 39,
-        "w": 8,
-        "h": 12
+        "x": 0,
+        "y": 81,
+        "w": 24,
+        "h": 10
       },
       "datasource": {
         "type": "influxdb",
@@ -1636,21 +1907,27 @@
           "min": 0,
           "custom": {
             "insertNulls": 25000,
-            "axisSoftMax": 0.5
-          }
+            "axisSoftMax": 0.5,
+            "axisLabel": "errores por segundo",
+            "drawStyle": "bars",
+            "fillOpacity": 90,
+            "barWidthFactor": 0.45,
+            "lineWidth": 1
+          },
+          "decimals": 1
         },
         "overrides": [
           {
             "matcher": {
               "id": "byRegexp",
-              "options": "/fallos de escritura$/"
+              "options": "/^Telemetría · fallos de escritura$/"
             },
             "properties": [
               {
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "#F2495C"
+                  "fixedColor": "#E02F44"
                 }
               }
             ]
@@ -1658,7 +1935,22 @@
           {
             "matcher": {
               "id": "byRegexp",
-              "options": "/rechazos parciales$/"
+              "options": "/^Métricas · fallos de escritura$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FFA6B0"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Telemetría · rechazos parciales$/"
             },
             "properties": [
               {
@@ -1673,14 +1965,14 @@
           {
             "matcher": {
               "id": "byRegexp",
-              "options": "/rechazos genéricos$/"
+              "options": "/^Métricas · rechazos parciales$/"
             },
             "properties": [
               {
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "#B877D9"
+                  "fixedColor": "#FFF899"
                 }
               }
             ]
@@ -1688,7 +1980,37 @@
           {
             "matcher": {
               "id": "byRegexp",
-              "options": "/terminados$/"
+              "options": "/^Telemetría · rechazos genéricos$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#A352CC"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Métricas · rechazos genéricos$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#DEB6F2"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Telemetría · terminados$/"
             },
             "properties": [
               {
@@ -1703,7 +2025,22 @@
           {
             "matcher": {
               "id": "byRegexp",
-              "options": "/errores de confirmación$/"
+              "options": "/^Métricas · terminados$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FFC2C9"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Telemetría · errores de confirmación$/"
             },
             "properties": [
               {
@@ -1718,18 +2055,39 @@
           {
             "matcher": {
               "id": "byRegexp",
+              "options": "/^Métricas · errores de confirmación$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#D9B99B"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Telemetría/"
+            },
+            "properties": [
+              {
+                "id": "custom.barAlignment",
+                "value": -1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
               "options": "/^Métricas/"
             },
             "properties": [
               {
-                "id": "custom.lineStyle",
-                "value": {
-                  "fill": "dash",
-                  "dash": [
-                    10,
-                    10
-                  ]
-                }
+                "id": "custom.barAlignment",
+                "value": 1
               }
             ]
           }
@@ -1738,8 +2096,11 @@
       "options": {
         "legend": {
           "showLegend": true,
-          "displayMode": "list",
-          "placement": "bottom"
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "max"
+          ]
         },
         "tooltip": {
           "mode": "multi"
@@ -1792,11 +2153,11 @@
     },
     {
       "type": "row",
-      "title": "Buffers y NATS",
+      "title": "Buffers y NATS · rango elegido",
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 51,
+        "y": 91,
         "w": 24,
         "h": 1
       },
@@ -1805,14 +2166,14 @@
     },
     {
       "type": "timeseries",
-      "title": "Lecturas pendientes en los adaptadores",
-      "description": "Lecturas en el buffer en memoria de cada adaptador, esperando al núcleo. Es un valor instantáneo: se grafica tal cual, sin tasa.",
+      "title": "Lecturas pendientes (cantidad instantánea)",
+      "description": "Lecturas en el buffer en memoria de cada adaptador, esperando al núcleo. Es un valor instantáneo: se grafica tal cual, sin tasa. Una consulta Modbus incorpora 30 lecturas juntas y la toma puede coincidir con ese lote en tránsito: un valor aislado de 30 es compatible con la operación normal. Para investigar contrapresión, mirar si quedan lecturas pendientes durante varias tomas y contrastar su evolución con las lecturas leídas y enviadas. «Progreso del dato por etapa» muestra la tasa de lecturas leídas; para compararla con la de envíos del mismo adaptador, se consultan leidas y enviadas en contadores. Una cola también puede mantenerse alta sin seguir creciendo.",
       "id": 18,
       "gridPos": {
         "x": 0,
-        "y": 52,
-        "w": 6,
-        "h": 8
+        "y": 92,
+        "w": 8,
+        "h": 11
       },
       "datasource": {
         "type": "influxdb",
@@ -1833,7 +2194,7 @@
           "decimals": 0,
           "custom": {
             "insertNulls": 25000,
-            "axisLabel": "lecturas en el buffer",
+            "axisLabel": "lecturas en el buffer del adaptador",
             "axisSoftMax": 10
           }
         },
@@ -1904,7 +2265,10 @@
         "legend": {
           "showLegend": true,
           "displayMode": "list",
-          "placement": "bottom"
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
         },
         "tooltip": {
           "mode": "multi"
@@ -1913,14 +2277,14 @@
     },
     {
       "type": "timeseries",
-      "title": "Ocupación de los streams",
-      "description": "Bytes guardados en cada stream frente a su capacidad (max_bytes), de /jsz. Durante un corte de la base crece; al volver, se vacía. Escala logarítmica: un stream vacío (0 bytes) no se dibuja; el número exacto está en \"Mensajes en los streams\".",
+      "title": "Ocupación de los streams: usado y capacidad",
+      "description": "Bytes guardados en cada stream frente a su capacidad (max_bytes), de /jsz, tomados por la persistencia cada 10 s. Durante un corte de la base crece; al volver, se vacía. Cada punto es una toma de /jsz (cada 10 s) y la línea que los une no mide la velocidad de vaciado entre ambas: en el corte del ensayo quedaban 310 mensajes a las 02:42:11 y la primera toma en cero fue a las 02:42:21, y ese intervalo es lo único que acota la llegada a cero. En A12, alcanzar la secuencia objetivo es un hito distinto de observar el stream vacío. Escala logarítmica: un stream vacío (0 B) no se dibuja, pero su valor aparece en la leyenda («Last *», último valor disponible en el rango). Si la consulta no trae datos, la leyenda queda vacía y el panel dice «No data»: eso no es un cero.",
       "id": 19,
       "gridPos": {
-        "x": 6,
-        "y": 52,
-        "w": 6,
-        "h": 8
+        "x": 8,
+        "y": 92,
+        "w": 8,
+        "h": 11
       },
       "datasource": {
         "type": "influxdb",
@@ -1944,7 +2308,8 @@
             "scaleDistribution": {
               "type": "log",
               "log": 2
-            }
+            },
+            "axisLabel": "escala logarítmica"
           }
         },
         "overrides": [
@@ -2001,8 +2366,11 @@
       "options": {
         "legend": {
           "showLegend": true,
-          "displayMode": "list",
-          "placement": "bottom"
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
         },
         "tooltip": {
           "mode": "multi"
@@ -2034,7 +2402,7 @@
           "id": "renameByRegex",
           "options": {
             "regex": "/· bytes$/",
-            "renamePattern": "· guardado"
+            "renamePattern": "· bytes usados"
           }
         }
       ]
@@ -2042,13 +2410,13 @@
     {
       "type": "timeseries",
       "title": "Mensajes en los streams",
-      "description": "Mensajes guardados en cada stream, de /jsz.",
+      "description": "Mensajes guardados en cada stream, de /jsz. Cada punto es una toma de /jsz (cada 10 s) y la línea que los une no mide la velocidad de vaciado entre ambas: en el corte del ensayo quedaban 310 mensajes a las 02:42:11 y la primera toma en cero fue a las 02:42:21, y ese intervalo es lo único que acota la llegada a cero. En A12, alcanzar la secuencia objetivo es un hito distinto de observar el stream vacío.",
       "id": 20,
       "gridPos": {
-        "x": 12,
-        "y": 52,
-        "w": 6,
-        "h": 8
+        "x": 16,
+        "y": 92,
+        "w": 8,
+        "h": 11
       },
       "datasource": {
         "type": "influxdb",
@@ -2108,7 +2476,10 @@
         "legend": {
           "showLegend": true,
           "displayMode": "list",
-          "placement": "bottom"
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
         },
         "tooltip": {
           "mode": "multi"
@@ -2133,14 +2504,14 @@
     },
     {
       "type": "timeseries",
-      "title": "Consumidores",
-      "description": "De /jsz, por consumidor: pendientes (en el stream, todavía no entregados), sin_confirmar (entregados sin ack) y reentregados.",
+      "title": "Consumidores · mensajes por situación",
+      "description": "De /jsz, por consumidor: pendientes de entrega (en el stream, todavía no entregados), entregados sin confirmar (entregados sin ack) y reentregados aún sin confirmar (mensajes que ya tuvieron alguna reentrega y siguen dentro de los entregados sin confirmar; es un valor instantáneo, no un total de reentregas). Por eso, en la toma de las 02:42:01 del corte del ensayo, 4660 pendientes de entrega más 500 sin confirmar dan los 5160 mensajes del stream, y los 500 reentregados ya están incluidos en esa cuenta. Cada punto es una toma de /jsz (cada 10 s) y la línea que los une no mide la velocidad de vaciado entre ambas: en el corte del ensayo quedaban 310 mensajes a las 02:42:11 y la primera toma en cero fue a las 02:42:21, y ese intervalo es lo único que acota la llegada a cero. En A12, alcanzar la secuencia objetivo es un hito distinto de observar el stream vacío.",
       "id": 21,
       "gridPos": {
-        "x": 18,
-        "y": 52,
-        "w": 6,
-        "h": 8
+        "x": 0,
+        "y": 103,
+        "w": 12,
+        "h": 14
       },
       "datasource": {
         "type": "influxdb",
@@ -2215,7 +2586,7 @@
           {
             "matcher": {
               "id": "byRegexp",
-              "options": "/reentregados$/"
+              "options": "/Reentregados aún sin confirmar$/"
             },
             "properties": [
               {
@@ -2235,8 +2606,11 @@
       "options": {
         "legend": {
           "showLegend": true,
-          "displayMode": "list",
-          "placement": "bottom"
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
         },
         "tooltip": {
           "mode": "multi"
@@ -2247,35 +2621,49 @@
           "id": "renameByRegex",
           "options": {
             "regex": "/^persistencia-metricas /",
-            "renamePattern": "Métricas · "
+            "renamePattern": "Métricas (persistencia-metricas) · "
           }
         },
         {
           "id": "renameByRegex",
           "options": {
             "regex": "/^persistencia /",
-            "renamePattern": "Telemetría · "
+            "renamePattern": "Telemetría (persistencia) · "
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/pendientes$/",
+            "renamePattern": "pendientes de entrega"
           }
         },
         {
           "id": "renameByRegex",
           "options": {
             "regex": "/sin_confirmar$/",
-            "renamePattern": "sin confirmar"
+            "renamePattern": "entregados sin confirmar"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/reentregados$/",
+            "renamePattern": "Reentregados aún sin confirmar"
           }
         }
       ]
     },
     {
       "type": "timeseries",
-      "title": "NATS",
-      "description": "De /varz: memoria, conexiones y consumidores lentos. La toma la persistencia cada 10 s.",
+      "title": "NATS (de /varz)",
+      "description": "De /varz, tomado por la persistencia cada 10 s. Memoria y conexiones actuales son valores del instante de la toma. Desconexiones por lentitud · acumuladas (slow_consumers de NATS) es el total desde el arranque del servidor NATS: no baja cuando el problema pasa y vuelve a cero solo si NATS se reinicia. Un escalón indica desconexiones nuevas entre dos tomas; un valor constante distinto de cero no dice que haya consumidores lentos ahora.",
       "id": 22,
       "gridPos": {
-        "x": 0,
-        "y": 60,
-        "w": 24,
-        "h": 7
+        "x": 12,
+        "y": 103,
+        "w": 12,
+        "h": 14
       },
       "datasource": {
         "type": "influxdb",
@@ -2301,8 +2689,10 @@
         "defaults": {
           "min": 0,
           "custom": {
-            "insertNulls": 25000
-          }
+            "insertNulls": 25000,
+            "axisLabel": "cantidad"
+          },
+          "decimals": 0
         },
         "overrides": [
           {
@@ -2318,6 +2708,14 @@
               {
                 "id": "custom.axisPlacement",
                 "value": "right"
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "memoria de NATS"
+              },
+              {
+                "id": "decimals",
+                "value": 1
               }
             ]
           },
@@ -2339,7 +2737,7 @@
           {
             "matcher": {
               "id": "byRegexp",
-              "options": "/^Conexiones$/"
+              "options": "/^Conexiones actuales$/"
             },
             "properties": [
               {
@@ -2354,7 +2752,7 @@
           {
             "matcher": {
               "id": "byRegexp",
-              "options": "/^Consumidores lentos$/"
+              "options": "/^Desconexiones por lentitud · acumuladas$/"
             },
             "properties": [
               {
@@ -2372,7 +2770,10 @@
         "legend": {
           "showLegend": true,
           "displayMode": "list",
-          "placement": "bottom"
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
         },
         "tooltip": {
           "mode": "multi"
@@ -2382,22 +2783,22 @@
         {
           "id": "renameByRegex",
           "options": {
-            "regex": "/^memoria$/",
-            "renamePattern": "Memoria"
-          }
-        },
-        {
-          "id": "renameByRegex",
-          "options": {
             "regex": "/^conexiones$/",
-            "renamePattern": "Conexiones"
+            "renamePattern": "Conexiones actuales"
           }
         },
         {
           "id": "renameByRegex",
           "options": {
             "regex": "/^consumidores_lentos$/",
-            "renamePattern": "Consumidores lentos"
+            "renamePattern": "Desconexiones por lentitud · acumuladas"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "/^memoria$/",
+            "renamePattern": "Memoria"
           }
         }
       ]
