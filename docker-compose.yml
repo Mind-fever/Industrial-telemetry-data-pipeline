@@ -74,17 +74,6 @@ services:
       retries: 5
 
   # Entorno simulado: sin límite, fuera del presupuesto (A6, 6.6)
-  mosquitto:
-    image: eclipse-mosquitto:2.1.4-alpine@sha256:fa12172a051310efe5bcb7a6a11b77bd5faacb82cbacd7742aa758bf024fd8e4
-    volumes:
-      - ./deployments/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
-    networks: [interna]
-    healthcheck:
-      test: ["CMD", "mosquitto_pub", "-h", "localhost", "-V", "5", "-t", "salud", "-m", "ok"]
-      interval: 10s
-      timeout: 3s
-      retries: 5
-
   simulador-modbus:
     build:
       context: .
@@ -96,18 +85,6 @@ services:
       interval: 10s
       timeout: 3s
       retries: 5
-
-  simulador-mqtt:
-    build:
-      context: .
-      args:
-        COMPONENTE: simulador-mqtt
-    environment:
-      MQTT_SERVIDOR: mqtt://mosquitto:1883
-    networks: [interna]
-    depends_on:
-      mosquitto:
-        condition: service_healthy
 
   # Middleware, componentes propios: 32 MiB y 0,25 núcleos cada uno (A4, 4.7)
   nucleo:
@@ -199,29 +176,6 @@ services:
     networks: [interna]
     depends_on:
       simulador-modbus:
-        condition: service_healthy
-
-  adaptador-mqtt:
-    build:
-      context: .
-      args:
-        COMPONENTE: adaptador-mqtt
-    volumes:
-      - ./config/adaptadores:/etc/adaptador:ro
-    environment:
-      GOMEMLIMIT: "28MiB"
-      CONFIG: /etc/adaptador/mqtt-01.yaml
-      NUCLEO_URL: http://nucleo:8080
-      # Métricas directo a NATS, sin pasar por el núcleo (A4, 4.8). Sin
-      # depends_on: el adaptador arranca y adquiere aunque NATS no esté.
-      NATS_URL: nats://nats:4222
-      CAPACIDAD_BUFFER: "${CAPACIDAD_BUFFER:-10000}"
-    mem_limit: 32m
-    memswap_limit: 32m
-    cpus: 0.25
-    networks: [interna]
-    depends_on:
-      mosquitto:
         condition: service_healthy
 
   # Solo para verificar (A9): cliente de NATS para ver el stream y sus

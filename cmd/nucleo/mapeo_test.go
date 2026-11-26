@@ -24,8 +24,8 @@ func TestMapeosDesplegadosSonValidos(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(m["modbus-01"]) != 30 || len(m["mqtt-01"]) != 30 {
-		t.Fatalf("se esperaban 30 entradas por fuente: modbus-01=%d mqtt-01=%d", len(m["modbus-01"]), len(m["mqtt-01"]))
+	if len(m) != 1 || len(m["modbus-01"]) != 30 {
+		t.Fatalf("se esperaba solo modbus-01 con 30 entradas: %d fuentes, modbus-01=%d", len(m), len(m["modbus-01"]))
 	}
 }
 
@@ -69,8 +69,8 @@ func TestMapeoDesplegadoUsaEquipo1(t *testing.T) {
 
 // Prueba cruzada: cada origen que pueden producir las configuraciones de los
 // adaptadores tiene entrada en el mapeo de su fuente, y el mapeo no tiene
-// entradas que ningún adaptador produzca. Se arman los orígenes igual que los
-// adaptadores: holding:dirección en Modbus y topic:campo en MQTT.
+// entradas que ningún adaptador produzca. Se arman los orígenes igual que el
+// adaptador: holding:dirección en Modbus.
 func TestMapeosCubrenLosOrigenesDeLosAdaptadores(t *testing.T) {
 	m, err := cargarMapeos(dirMapeosDesplegados)
 	if err != nil {
@@ -84,21 +84,10 @@ func TestMapeosCubrenLosOrigenesDeLosAdaptadores(t *testing.T) {
 		} `yaml:"registros"`
 	}
 	leerYAML(t, "../../config/adaptadores/modbus-01.yaml", &modbus)
-	var mqtt struct {
-		Fuente string   `yaml:"fuente"`
-		Topics []string `yaml:"topics"`
-		Campos []string `yaml:"campos"`
-	}
-	leerYAML(t, "../../config/adaptadores/mqtt-01.yaml", &mqtt)
 
 	origenes := map[string][]string{}
 	for _, r := range modbus.Registros {
 		origenes[modbus.Fuente] = append(origenes[modbus.Fuente], fmt.Sprintf("holding:%d", r.Direccion))
-	}
-	for _, topic := range mqtt.Topics {
-		for _, campo := range mqtt.Campos {
-			origenes[mqtt.Fuente] = append(origenes[mqtt.Fuente], topic+":"+campo)
-		}
 	}
 
 	total := 0
@@ -117,8 +106,8 @@ func TestMapeosCubrenLosOrigenesDeLosAdaptadores(t *testing.T) {
 		}
 		total += len(lista)
 	}
-	if total != 60 {
-		t.Fatalf("se esperaban 60 orígenes, hay %d", total)
+	if total != 30 {
+		t.Fatalf("se esperaban 30 orígenes, hay %d", total)
 	}
 }
 
