@@ -9,8 +9,14 @@ import (
 	"testing"
 
 	"go.yaml.in/yaml/v3"
+
+	"github.com/Mind-fever/Industrial-telemetry-data-pipeline/internal/lectura"
 )
 
+// dirMapeosDesplegados es la carpeta que monta Compose. Solo las pruebas de
+// este archivo la leen: son las que verifican la configuración desplegada, y
+// por eso cambian cuando se suma o se quita una fuente (A11). Las demás
+// pruebas del núcleo usan testdata/ejemplo-a5.
 const dirMapeosDesplegados = "../../config/mapeos"
 
 func TestMapeosDesplegadosSonValidos(t *testing.T) {
@@ -43,6 +49,21 @@ func TestEscalasDeModbus(t *testing.T) {
 		if e.Activo != "equipo-1" || e.Variable != c.variable || e.Unidad != c.unidad || e.Factor != c.factor || e.Desplazamiento != 0 {
 			t.Errorf("%s: %+v", c.origen, e)
 		}
+	}
+}
+
+// El mapeo desplegado lleva el mismo registro a equipo-1, no a horno-1.
+func TestMapeoDesplegadoUsaEquipo1(t *testing.T) {
+	m := cargar(t, dirMapeosDesplegados)
+	ev, err := m.transformar(lectura.Lectura{Fuente: "modbus-01", Origen: "holding:0", Valor: 235, Timestamp: 1794830400000000000})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ev.Activo != "equipo-1" || ev.Variable != "temperatura" || ev.Unidad != "°C" || ev.Valor != 23.5 {
+		t.Fatalf("evento inesperado: %+v", ev)
+	}
+	if got, want := ev.ID(), "modbus-01:equipo-1:temperatura:1794830400000000000"; got != want {
+		t.Fatalf("ID = %q, se esperaba %q", got, want)
 	}
 }
 

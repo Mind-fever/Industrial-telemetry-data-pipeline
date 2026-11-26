@@ -38,9 +38,13 @@ func (p *publicadorFalso) publicar(ev evento.Evento) (resultado, error) {
 	return p.res, p.err
 }
 
+// nuevoServidor usa el mapeo de prueba con los ejemplos de A5, 5.6, no el
+// desplegado: estas pruebas son del contrato HTTP y no tienen que cambiar
+// cuando se suma o se quita una fuente (A11). Los mapeos desplegados los
+// prueba mapeo_test.go.
 func nuevoServidor(t *testing.T, p publicador) *servidor {
 	t.Helper()
-	return &servidor{m: cargar(t, dirMapeosDesplegados), pub: p, c: &contadores{}}
+	return &servidor{m: cargar(t, "testdata/ejemplo-a5"), pub: p, c: &contadores{}}
 }
 
 func enviar(s *servidor, cuerpo string) *httptest.ResponseRecorder {
@@ -63,14 +67,26 @@ func TestNoRespondeAntesDelPubAck(t *testing.T) {
 		close(terminado)
 	}()
 
-	<-p.llamado
+	// Si el núcleo responde sin publicar (por ejemplo, un 422), la prueba
+	// falla en lugar de quedarse esperando una publicación que no llega.
+	select {
+	case <-p.llamado:
+	case <-terminado:
+		t.Fatalf("el núcleo respondió sin publicar: código %d, %q", w.Code, w.Body.String())
+	case <-time.After(2 * time.Second):
+		t.Fatal("el núcleo no publicó en 2 s")
+	}
 	select {
 	case <-terminado:
 		t.Fatal("el núcleo respondió antes de la confirmación de JetStream")
 	case <-time.After(50 * time.Millisecond):
 	}
 	close(p.liberar)
-	<-terminado
+	select {
+	case <-terminado:
+	case <-time.After(2 * time.Second):
+		t.Fatal("el núcleo no respondió en 2 s después de la confirmación")
+	}
 	if w.Code != http.StatusNoContent {
 		t.Fatalf("código %d, se esperaba 204", w.Code)
 	}
@@ -107,27 +123,32 @@ func TestRespuestasSegunLaPublicacion(t *testing.T) {
 	}
 }
 
-// Cada forma de lectura no transformable da 422 y no llega a publicarse.
+// Cada forma de lectura no transformable da 422 y no llega a publicarse. El
+// motivo de la respuesta tiene que ser el que nombra el caso: si no, el caso
+// podría pasar por otra causa (por ejemplo, una fuente sin mapeo).
 func TestRechazosDefinitivos(t *testing.T) {
-	casos := map[string]string{
-		"JSON ilegible":           `{"fuente":`,
-		"datos después":           lecturaValida + `{}`,
-		"falta timestamp":         `{"fuente":"mqtt-01","origen":"planta/linea1/compresor-2:presion_bar","valor":1.25}`,
-		"timestamp null":          `{"fuente":"mqtt-01","origen":"planta/linea1/compresor-2:presion_bar","valor":1.25,"timestamp":null}`,
-		"falta valor":             `{"fuente":"mqtt-01","origen":"planta/linea1/compresor-2:presion_bar","timestamp":1}`,
-		"campo desconocido":       `{"fuente":"mqtt-01","origen":"planta/linea1/compresor-2:presion_bar","valor":1.25,"timestamp":1,"unidad":"bar"}`,
-		"timestamp con exponente": `{"fuente":"mqtt-01","origen":"planta/linea1/compresor-2:presion_bar","valor":1.25,"timestamp":1.7948304e18}`,
-		"timestamp como texto":    `{"fuente":"mqtt-01","origen":"planta/linea1/compresor-2:presion_bar","valor":1.25,"timestamp":"1794830400250000000"}`,
-		"origen sin mapeo":        `{"fuente":"mqtt-01","origen":"planta/linea1/compresor-1:vibracion","valor":3,"timestamp":1794830400250000000}`,
-		"cuerpo enorme":           `{"fuente":"` + strings.Repeat("x", tamanioMaximo) + `"}`,
+	casos := map[string]struct{ cuerpo, motivo string }{
+		"JSON ilegible":           {`{"fuente":`, "unexpected EOF"},
+		"datos después":           {lecturaValida + `{}`, "hay datos después del objeto"},
+		"falta timestamp":         {`{"fuente":"mqtt-01","origen":"planta/linea1/compresor-2:presion_bar","valor":1.25}`, "falta timestamp"},
+		"timestamp null":          {`{"fuente":"mqtt-01","origen":"planta/linea1/compresor-2:presion_bar","valor":1.25,"timestamp":null}`, "falta timestamp"},
+		"falta valor":             {`{"fuente":"mqtt-01","origen":"planta/linea1/compresor-2:presion_bar","timestamp":1}`, "falta valor"},
+		"campo desconocido":       {`{"fuente":"mqtt-01","origen":"planta/linea1/compresor-2:presion_bar","valor":1.25,"timestamp":1,"unidad":"bar"}`, `unknown field "unidad"`},
+		"timestamp con exponente": {`{"fuente":"mqtt-01","origen":"planta/linea1/compresor-2:presion_bar","valor":1.25,"timestamp":1.7948304e18}`, "number 1.7948304e18"},
+		"timestamp como texto":    {`{"fuente":"mqtt-01","origen":"planta/linea1/compresor-2:presion_bar","valor":1.25,"timestamp":"1794830400250000000"}`, "cannot unmarshal string"},
+		"origen sin mapeo":        {`{"fuente":"mqtt-01","origen":"planta/linea1/compresor-1:vibracion","valor":3,"timestamp":1794830400250000000}`, `el origen "planta/linea1/compresor-1:vibracion" no tiene entrada`},
+		"cuerpo enorme":           {`{"fuente":"` + strings.Repeat("x", tamanioMaximo) + `"}`, "request body too large"},
 	}
-	for nombre, cuerpo := range casos {
+	for nombre, c := range casos {
 		t.Run(nombre, func(t *testing.T) {
 			p := &publicadorFalso{res: publicado}
 			s := nuevoServidor(t, p)
-			w := enviar(s, cuerpo)
+			w := enviar(s, c.cuerpo)
 			if w.Code != http.StatusUnprocessableEntity {
 				t.Fatalf("código %d, se esperaba 422", w.Code)
+			}
+			if !strings.Contains(w.Body.String(), c.motivo) {
+				t.Fatalf("motivo %q, se esperaba que contuviera %q", w.Body.String(), c.motivo)
 			}
 			if len(p.recibido) != 0 || s.c.rechazadas.Load() != 1 {
 				t.Fatalf("publicados=%d rechazadas=%d", len(p.recibido), s.c.rechazadas.Load())
@@ -141,7 +162,10 @@ func TestRechazosDefinitivos(t *testing.T) {
 func TestTimestampExacto(t *testing.T) {
 	p := &publicadorFalso{res: publicado}
 	s := nuevoServidor(t, p)
-	enviar(s, `{"fuente":"mqtt-01","origen":"planta/linea1/compresor-2:presion_bar","valor":1.25,"timestamp":1794830400250000001}`)
+	w := enviar(s, `{"fuente":"mqtt-01","origen":"planta/linea1/compresor-2:presion_bar","valor":1.25,"timestamp":1794830400250000001}`)
+	if len(p.recibido) != 1 {
+		t.Fatalf("no se publicó el evento: código %d, %q", w.Code, w.Body.String())
+	}
 	if got := p.recibido[0].Timestamp; got != 1794830400250000001 {
 		t.Fatalf("timestamp %d", got)
 	}
