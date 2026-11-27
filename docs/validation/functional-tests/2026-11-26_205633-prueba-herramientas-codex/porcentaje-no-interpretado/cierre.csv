@@ -1,0 +1,4 @@
+﻿"hora","paso","detalle"
+"2026-11-26T20:59:49.609-03:00","simulador","simulador-modbus detenido a las 2026-11-26T20:59:12.858-03:00"
+"2026-11-26T20:59:50.078-03:00","adaptador","adaptador-modbus-01 con pendientes en 0 después de detener los simuladores"
+"2026-11-26T20:59:50.213-03:00","piso de confirmación","objetivo 0, piso 0"

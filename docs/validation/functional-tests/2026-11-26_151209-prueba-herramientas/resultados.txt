@@ -1,0 +1,57 @@
+﻿PASA  Leer-Mapeo lee los mapeos desplegados: 30 entradas por fuente y escalas exactas
+PASA  Leer-Mapeo corta con línea desconocida
+PASA  Leer-Mapeo corta con comentario al final de entrada
+PASA  Leer-Mapeo corta con origen sin comillas
+PASA  Leer-Mapeo corta con comillas simples
+PASA  Leer-Mapeo corta con secuencia de escape
+PASA  Leer-Mapeo corta con campos en otro orden
+PASA  Leer-Mapeo corta con falta desplazamiento
+PASA  Leer-Mapeo corta con factor hexadecimal
+PASA  Leer-Mapeo corta con factor infinito
+PASA  Leer-Mapeo corta con origen repetido
+PASA  Leer-Mapeo corta con fuente repetida en el archivo
+PASA  Leer-Mapeo corta con fuente con mayúscula
+PASA  Leer-Mapeo corta con entrada antes de entradas
+PASA  Leer-Mapeo corta con sin fuente
+PASA  Leer-Mapeo corta con sin entradas
+PASA  Leer-Mapeo corta con sangría con tabulación
+PASA  Leer-Mapeo corta con guion sin espacio
+PASA  Leer-Mapeo corta con dos entradas en una línea
+PASA  Leer-Mapeo corta con la misma fuente en dos archivos
+PASA  Leer-Mapeo corta sin archivos
+PASA  Rfc3339-A-Ns de 2026-11-16T09:00:00.250-03:00 da lo mismo que Go (1794830400250000000)
+PASA  Rfc3339-A-Ns de 2026-11-16T12:00:00Z da lo mismo que Go (1794830400000000000)
+PASA  Rfc3339-A-Ns de 2026-11-16T12:00:00.000000001Z da lo mismo que Go (1794830400000000001)
+PASA  Rfc3339-A-Ns de 2026-11-16T12:00:00.123456789+23:59 da lo mismo que Go (1794744060123456789)
+PASA  Rfc3339-A-Ns de 2026-11-16T12:00:00.5-23:59 da lo mismo que Go (1794916740500000000)
+PASA  Rfc3339-A-Ns de 1970-01-01T00:00:00Z da lo mismo que Go (0)
+PASA  Rfc3339-A-Ns de 1969-12-31T23:59:59.999999999Z da lo mismo que Go (-1)
+PASA  Rfc3339-A-Ns de 2262-04-11T23:47:16.854775807Z da lo mismo que Go (9223372036854775807)
+PASA  Rfc3339-A-Ns de 2262-04-11T23:47:16.854775808Z da lo mismo que Go (invalido)
+PASA  Rfc3339-A-Ns de 1677-09-21T00:12:43.145224192Z da lo mismo que Go (-9223372036854775808)
+PASA  Rfc3339-A-Ns de 1677-09-21T00:12:43.145224191Z da lo mismo que Go (invalido)
+PASA  Rfc3339-A-Ns de 2026-11-16T12:00:00,250Z da lo mismo que Go (invalido)
+PASA  Rfc3339-A-Ns de 2026-11-16T12:00:00.1234567890Z da lo mismo que Go (invalido)
+PASA  Rfc3339-A-Ns de 2026-11-16T12:00:00+24:00 da lo mismo que Go (invalido)
+PASA  Rfc3339-A-Ns de 2026-11-16T12:00:00 da lo mismo que Go (invalido)
+PASA  Rfc3339-A-Ns de 2026-02-30T12:00:00Z da lo mismo que Go (invalido)
+PASA  Rfc3339-A-Ns de 2026-11-16t12:00:00Z da lo mismo que Go (invalido)
+PASA  Rfc3339-A-Ns de 2026-11-16T24:00:00Z da lo mismo que Go (invalido)
+PASA  Lecturas-De-Payload con el payload del simulador: tres lecturas, booleano falso como 0 y decimales exactos
+PASA  Lecturas-De-Payload con el ejemplo de A5
+PASA  Lecturas-De-Payload con timestamp inválido: ninguna lectura y un rechazo por campo
+PASA  Lecturas-De-Payload sin timestamp o con TS en mayúsculas: ninguna lectura
+PASA  Lecturas-De-Payload con timestamp numérico: el formato es RFC 3339, se rechaza
+PASA  Lecturas-De-Payload con un campo de texto, uno nulo y un número entero
+PASA  Lecturas-De-Payload con JSON ilegible o que no es objeto
+PASA  Lecturas-De-Payload corta si no puede leer el texto del número
+PASA  Agregar-Lectura y Comparar-Identidades: cada estado, repetidas, conflictos y no válidas
+PASA  capturar-red (nucleo) con un servidor de juguete: captura completa y cuatro lecturas exactas
+PASA  capturar-red (nucleo) con un cuerpo cortado entre dos segmentos: captura incompleta
+PASA  capturar-red (simulador-modbus) con un servidor de juguete: cuatro registros unidos a su pedido y la excepción informada
+PASA  publicar-mqtt y capturar-mqtt: tres payloads publicados desde archivo, recibidos byte por byte
+PASA  publicar-mqtt no sobrescribe un payload de la misma corrida
+PASA  porcentaje-persistido con puntos inventados: numerador, denominador, estados y cruce
+PASA  porcentaje-persistido corta si la captura del núcleo no está completa
+PASA  porcentaje-persistido queda INCONCLUSO si la persistencia no confirmó todo el stream
+PASA  contadores guarda la última muestra en formato largo

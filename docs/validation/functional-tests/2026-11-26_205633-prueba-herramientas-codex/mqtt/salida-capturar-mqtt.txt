@@ -1,0 +1,2 @@
+Captura MQTT lista a las 2026-11-26T20:58:11.104-03:00
+Captura MQTT en C:\Repos\Industrial-telemetry-data-pipeline\docs\validation\functional-tests\2026-11-26_205633-prueba-herramientas-codex\mqtt, 3 mensajes, completa: si

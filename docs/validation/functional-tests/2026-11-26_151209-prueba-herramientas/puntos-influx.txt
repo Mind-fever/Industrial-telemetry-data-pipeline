@@ -1,0 +1,8 @@
+telemetria,activo=equipo-1,fuente=modbus-01,unidad=°C,variable=temperatura valor=23.5 1794830400000000000
+telemetria,activo=equipo-1,fuente=modbus-01,unidad=rad/s,variable=velocidad valor=125.66370614359174 1794830400000000000
+telemetria,activo=equipo-2,fuente=modbus-01,unidad=K,variable=temperatura valor=30 1794830400000000000
+telemetria,activo=equipo-3,fuente=modbus-01,unidad=°C,variable=temperatura valor=40.1 1794830400000000000
+telemetria,activo=equipo-4,fuente=modbus-01,unidad=°C,variable=temperatura valor=50.00000000001 1794830400000000000
+telemetria,activo=compresor-2,fuente=mqtt-01,unidad=kPa,variable=presion valor=125 1794830400250000000
+telemetria,activo=compresor-2,fuente=mqtt-01,unidad=1,variable=en_marcha valor=1 1794830400250000000
+contadores,componente=nucleo recibidas=5i,publicadas=4i,rechazadas=1i,arranque=17i 1795716816675000000

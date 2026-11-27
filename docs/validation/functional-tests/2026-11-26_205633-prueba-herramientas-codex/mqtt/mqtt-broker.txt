@@ -1,0 +1,4 @@
+1795737489.573280790 planta/linea1/testigo-captura-a11 testigo 35b24d0f942241ae9ff5cf2255d205e7 1
+1795737493.952442623 planta/linea1/compresor-2 {"ts":"2026-11-16T09:00:00.250-03:00","presion_bar":1.25,"en_marcha":true}
+1795737497.154454957 planta/linea1/compresor-2 {"ts":"2026-11-16T09:00:00.250-03:00","presion_bar":1.25,"en_marcha":true}
+1795737500.545260314 planta/linea1/compresor-2 {"ts":"2026-11-16 09:00:00","presion_bar":1.25,"en_marcha":true}

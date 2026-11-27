@@ -1,0 +1,26 @@
+﻿servicio: nucleo
+proyecto: prueba-a11-herramientas
+contenedor observado: 818ccbcad53d8837f9f9ce63cc974e609d6bae5f21e0ee1c1699e76ad69f29dd
+contenedor de captura: a11-captura-prueba-a11-herramientas-nucleo
+herramienta: tcpdump en un contenedor aparte, fuera del middleware (scripts/captura/Dockerfile)
+imagen de captura: a11-captura:tcpdump-4.99.6-r1 (sha256:f67c906e568d7ef32189097ad38e55097eac8d82aa3099c998feba18baa518af)
+version: tcpdump version 4.99.6 | libpcap version 1.10.7 (64-bit time_t, with TPACKET_V3) | OpenSSL 3.5.9 29 Sep 2026 | 64-bit build, 64-bit time_t
+interfaz: eth0 del contenedor observado
+filtro: tcp dst port 8080 and (((ip[2:2] - ((ip[0]&0xf)<<2)) - ((tcp[12]&0xf0)>>2)) != 0)
+inicio: 2026-11-26T15:12:21.902-03:00 (orden de arranque del contenedor de captura; la captura empieza un poco después)
+fin: 2026-11-26T15:12:34.755-03:00
+duracion pedida: 12 s
+codigo de salida: 0
+salida de tcpdump: tcpdump: listening on eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes | 4 packets captured | 4 packets received by filter | 0 packets dropped by kernel
+paquetes capturados: 4
+paquetes recibidos por el filtro: 4
+paquetes descartados por el kernel: 0
+registros del pcap: 4
+recortados: 0
+no IPv4/TCP: 0
+segmentos sin datos: 0
+segmentos con datos: 4
+lecturas: 4
+cuerpos cortados entre segmentos: 0
+pcap: captura-nucleo.pcap.gz
+completa: si

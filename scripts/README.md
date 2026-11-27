@@ -168,3 +168,137 @@ Pruebas cortas de cada corrección, en PowerShell 5.1, sin repetir el corte larg
 | Bloque de la verificación 24 | Par nuevo y par con puntos previos | pasa con el nuevo y falla con "Hay 2 puntos previos" | `2026-11-19_050655-revision-codex`, `prueba-v24.txt` |
 
 (En la prueba de capacidad corta, las horas de las lecturas de rechazos salieron en UTC; después se pasaron a la hora local. Con el `docker.cmd` de prueba, el muestreo detiene el `cmd.exe` del observador y el `docker.exe` hijo sigue vivo: es un efecto del envoltorio, no del uso normal, donde el proceso es el propio `docker.exe`. El proyecto `ensayo-a10-p4b` se bajó con sus volúmenes conservados.)
+
+# A11, paso 1. Herramientas de las pruebas funcionales
+
+Scripts para armar, en cada corrida de A11, el conjunto esperado de identidades sin pasar por el middleware y compararlo con InfluxDB. Las corridas de A11 guardan su evidencia en `docs/validation/functional-tests/`, con la misma regla de una carpeta por corrida y ningún archivo sobrescrito.
+
+## Qué se decidió
+
+**Lo esperado no sale del núcleo:** el valor, la unidad y el nombre canónico esperados salen del mapeo del repositorio (`Leer-Mapeo`) aplicado a lo observado antes del núcleo, nunca del evento que produjo el núcleo.
+- **Fuente MQTT:** lo que publicó la fuente, suscripto al broker con `mosquitto_sub` (`capturar-mqtt.ps1`). Es lo anterior al adaptador. Las lecturas se arman con las reglas del adaptador (`cmd/adaptador-mqtt/payload.go`): un campo numérico o booleano por lectura y ninguna si el timestamp no es RFC 3339 válido.
+- **Fuente Modbus:** lo que entró al núcleo, capturado con tcpdump en la red del núcleo (`capturar-red.ps1 -Servicio nucleo`). En Modbus la identidad nace en el adaptador, que pone el timestamp al leer: no hay un conjunto anterior que observar. Lo que se pierde antes lo explican `consultas_fallidas` y `descartadas` del adaptador.
+
+**Captura y decodificación fuera del middleware:** tcpdump captura y tshark decodifica, en contenedores aparte. El de tcpdump comparte la red del contenedor observado (`--network container:...`); los dos corren sin límite y fuera del presupuesto de A4, 4.7, y no cambian el camino del dato ni los contenedores del ensayo. La imagen (`scripts/captura/Dockerfile`, `a11-captura:tcpdump-4.99.6-r1-tshark-4.6.9-r0`) fija, sobre la misma base que los componentes propios, cuatro paquetes de Alpine 3.24: `tcpdump=4.99.6-r1` y `libpcap=1.10.7-r0` (main), `tshark=4.6.9-r0` y `wireshark-common=4.6.9-r0` (community). Cada captura registra el nombre y el ID de la imagen y las versiones de tcpdump y de tshark. Alpine retira las revisiones viejas: si el build falla porque la versión ya no está, se fija la nueva, se cambia el nombre de la imagen en `comun.ps1` y se registra.
+
+**Por qué tshark (revisión de Codex):** el primer decodificador propio leía cada segmento TCP por separado. Una lectura cortada antes de `{"fuente":` desaparecía y la captura igual decía completa, y en Modbus las respuestas se unían a su pedido solo por número de transacción, así que dos conexiones con el mismo número se cruzaban. tshark rearma cada petición HTTP aunque llegue en varios segmentos y une cada respuesta Modbus con su pedido dentro de la misma conexión TCP (`modbus.request_frame`). Para Modbus hace falta indicarle el puerto con `-o mbtcp.tcp.port:5020`: con `-d` solo decodifica, sin distinguir pedido de respuesta.
+
+**Una captura incompleta no da resultado:** cada captura termina con una línea `completa: si` o `completa: no (motivo)`. Es incompleta si:
+- falta la estadística de tcpdump, o el kernel descartó paquetes;
+- tshark marca un segmento previo no capturado, o hay datos que no forman una petición HTTP completa, que no son Modbus/TCP o que traen varias tramas en un segmento;
+- un cuerpo no es exactamente una lectura, o una petición no es `POST /lecturas`;
+- una respuesta Modbus es una excepción o no tiene pedido;
+- no se capturó nada;
+- `mosquitto_sub` no terminó por el tiempo pedido (código 27), o una línea no tiene la forma esperada.
+
+`porcentaje-persistido.ps1` se niega a calcular con una captura que no diga `completa: si`.
+
+**Captura lista:** ver el contenedor en `docker ps` o el proceso en `docker top` no prueba que la captura esté lista.
+- `capturar-red.ps1` corre tcpdump en segundo plano, lee su salida y deja `captura-<servicio>-lista.txt` recién cuando tcpdump escribe "listening on".
+- `capturar-mqtt.ps1` corre `mosquitto_sub` en segundo plano dentro de Mosquitto y publica un testigo por segundo en `planta/linea1/testigo-captura-a11`. Ese topic está cubierto por el filtro y el adaptador no lo escucha, porque se suscribe a una lista explícita. Deja `mqtt-broker-lista.txt` cuando ve el testigo capturado. Las líneas del testigo quedan en `mqtt-broker.txt` y `porcentaje-persistido.ps1` las aparta.
+
+Un caso controlado espera esos archivos antes de publicar. En la corrida continua, perder el primer dato solo corre el comienzo de la ventana.
+
+**`Leer-Mapeo` falla, no ignora:** PowerShell 5.1 no trae lector de YAML. Se lee línea por línea la forma de los archivos del repositorio:
+- comentarios y líneas en blanco;
+- `fuente: nombre`;
+- `entradas:`;
+- una entrada por línea, con los seis campos en el orden de A5, 5.4.
+
+Cualquier otra línea corta el script con el archivo y el número de línea: tabulaciones, comillas simples, secuencias de escape, comentarios al final de una entrada, campos en otro orden, un número que no es decimal finito o un número con cero inicial (`010`, que YAML puede leer como octal). También cortan una fuente u origen repetido y un archivo sin fuente o sin entradas. No repite las validaciones del núcleo (factor distinto de cero, unicidad entre archivos, una unidad por variable): con un mapeo inválido el núcleo no arranca, y el script lee los mapeos con que arrancó.
+
+**Porcentaje persistido:** 100 × identidades esperadas con un punto en InfluxDB con la misma unidad, el mismo timestamp y el valor a menos de 1e-9 relativo (el núcleo escala en float64) / identidades esperadas únicas y válidas.
+- **Fuera del denominador:** solo lo que el núcleo rechazaría (fuente u origen sin mapeo, valor escalado no finito, timestamp fuera del rango de InfluxDB, `cmd/nucleo/transformar.go`). Va a `no-validas.csv`.
+- **Varias veces con el mismo valor:** la identidad cuenta una sola vez.
+- **INCONCLUSO, con el motivo, si:**
+  - **hay conflictos:** la misma identidad con dos valores queda en el denominador con estado `conflicto`. No hay un valor correcto que esperar, porque InfluxDB conservaría uno solo;
+  - **hay identidades anteriores al inicio de la corrida** (la hora en que se ordenó arrancar la primera captura): van al estado `anterior al inicio`, aunque tengan punto, porque un punto de otra corrida con la misma identidad contaría como persistido. No se aplica a los payloads que `publicar-mqtt.ps1` publicó en la misma carpeta, que comprobó sin puntos previos antes de publicar, como el ejemplo de A5, que tiene una fecha vieja a propósito;
+  - **hay mensajes del broker que el script no pudo interpretar:** por ejemplo, claves que solo difieren en mayúsculas, que Go acepta y `ConvertFrom-Json` no. Se informan en `no-interpretados.csv` y nunca achican el conjunto en silencio;
+  - **no se pudo cerrar la observación** (abajo).
+- **Cruce MQTT:** con las dos capturas, se informan aparte las identidades MQTT vistas en el broker y no a la entrada del núcleo, o al revés. En los bordes de las ventanas de captura es esperable alguna.
+
+**Cierre de la observación:** el objetivo de JetStream no cubre lo que todavía está en el buffer de un adaptador. Por eso, antes de consultar, `porcentaje-persistido.ps1` exige tres cosas, en orden, y anota cada paso en `cierre.csv`:
+1. Los simuladores del proyecto están detenidos.
+2. Cada adaptador del proyecto publicó, después de detenidos los simuladores, una muestra de contadores con `pendientes` en 0.
+3. Recién entonces lee la última secuencia de `TELEMETRIA` y espera a que el piso de confirmación de `persistencia` la alcance.
+
+Si algo de eso no se cumple en el tiempo pedido, el resultado es INCONCLUSO.
+
+**Puntos previos en los casos controlados:** `publicar-mqtt.ps1` arma las identidades del payload con el mapeo y no publica si alguna ya tiene puntos en InfluxDB. El caso del payload repetido (una reentrega QoS 1) se publica con `-RepeticionDe <nombre>`: tiene que ser byte por byte igual a una publicación anterior de la misma carpeta, y queda registrado como repetición.
+
+**Unidades en UTF-8:** `Q` usa `Invoke-RestMethod`, que en PowerShell 5.1 muestra °C como Â°C. `Consultar-Influx` decodifica la respuesta en UTF-8, para poder comparar unidades. `Q` queda como estaba.
+
+**Límites:**
+- La lectura del JSON del script no es la de Go. Coinciden en los payloads del simulador y de los casos controlados; si el script no puede leer un payload, el resultado es INCONCLUSO. Un JSON que `ConvertFrom-Json` acepta y Go rechaza no se detectaría.
+- Los instantes del pcap salen del reloj de Docker Desktop, que se sincroniza con el de la estación.
+
+| Script | Qué hace | Archivos |
+|---|---|---|
+| `comun.ps1` (A11) | `Leer-Mapeo`, `Rfc3339-A-Ns`, `Consultar-Influx`, `Preparar-Captura`, `Correr-Tshark`, `Lecturas-De-Pcap`, `Registros-Modbus-De-Pcap`, `Lecturas-De-Payload`, `Nuevo-Esperado`, `Agregar-Lectura`, `Consultar-Puntos`, `Comparar-Identidades`, `Puntos-Previos-De-Payload`, `Comprimir` | |
+| `capturar-red.ps1` | tcpdump en la red del núcleo (lecturas que entran) o del simulador Modbus (pedidos y respuestas); tshark decodifica a CSV; el pcap queda comprimido | `captura-<servicio>-lista.txt`, `captura-<servicio>.pcap.gz`, `captura-<servicio>.txt`, `lecturas-nucleo.csv` o `registros-modbus.csv`, y si hay, `problemas-<servicio>.csv` |
+| `capturar-mqtt.ps1` | `mosquitto_sub` dentro del contenedor de Mosquitto, con la hora de llegada en nanosegundos y el testigo | `mqtt-broker-lista.txt`, `mqtt-broker.txt`, `mqtt-broker-info.txt`, y si hay, `mqtt-broker-otras.txt` |
+| `publicar-mqtt.ps1` | Comprueba que no haya puntos previos y publica un payload conocido con QoS 1 desde un archivo de la corrida | `payload-<nombre>.json`, `publicaciones.csv` (con SHA-256) |
+| `contadores.ps1` | Última muestra de contadores de cada componente, al principio o al final | `contadores-inicio.csv` o `contadores-fin.csv` |
+| `porcentaje-persistido.ps1` | Conjunto esperado, cierre, consulta y comparación | `esperadas.csv`, `persistido.csv`, `cierre.csv`, `porcentaje.txt`, y si hay, `faltantes.csv`, `no-validas.csv`, `no-interpretados.csv`, `cruce-mqtt.csv` |
+| `probar-herramientas-a11.ps1` | Las pruebas de esta sección | `resultados.txt` y una subcarpeta por caso |
+
+## Cómo se cierra una corrida de A11 (paso 4)
+
+Al terminar la ventana de observación:
+1. Dejar que terminen las capturas (`capturar-red.ps1` y `capturar-mqtt.ps1`).
+2. Detener los dos simuladores. Desde ahí no entra telemetría nueva:
+
+```powershell
+docker compose -p ensayo-a11 stop simulador-modbus simulador-mqtt
+```
+
+3. Correr `porcentaje-persistido.ps1`. Espera la muestra de cada adaptador con `pendientes` en 0, fija la secuencia objetivo y espera la confirmación. Cada componente publica cada 10 s, así que el cierre tarda al menos eso.
+
+```powershell
+.\scripts\porcentaje-persistido.ps1 -Carpeta $c -Proyecto ensayo-a11
+```
+
+4. Volver a levantar los simuladores solo después.
+
+## Cómo se verifica
+
+Pruebas de las herramientas, sin el middleware ni un proyecto de ensayo, con el entorno principal bajado (la parte con contenedores usa 8086 y 8222). Corridas el 26/11/2026 en Windows PowerShell 5.1:
+
+```powershell
+$c = .\scripts\nueva-corrida.ps1 -Base docs\validation\functional-tests -Escenario prueba-herramientas
+.\scripts\probar-herramientas-a11.ps1 -Carpeta $c
+```
+
+- **Sin contenedores:**
+  - `Leer-Mapeo` con los mapeos desplegados (30 entradas por fuente, `0.10471975511965978` exacto, °C en bytes `C2-B0-43`). Cortan todos con su motivo: 20 archivos con una sola cosa mal (entre ellos un factor `010` y un desplazamiento `-01.5`), la misma fuente en dos archivos y una carpeta sin mapeos. `0` y `0.5` se admiten.
+  - `Rfc3339-A-Ns` contra 19 referencias calculadas con Go, con la misma forma y la misma conversión que el adaptador (`rfc3339-go.go.txt` y `rfc3339-go.txt`). Incluyen el ejemplo de A5, 1 ns, zonas de ±23:59, los extremos de int64 (con el nanosegundo siguiente a cada uno, que se rechaza), siete formas inválidas y un salto de línea al final, que Go rechaza y que con `$` .NET habría aceptado.
+  - `Lecturas-De-Payload` con el payload del simulador, el ejemplo de A5, timestamps inválidos o con salto de línea, campos que no son números, y tres payloads que el script no puede interpretar: claves que solo difieren en mayúsculas, JSON ilegible y un número cuyo texto no se puede leer.
+  - El conjunto esperado y la comparación con puntos inventados: cada estado, repetidas, el conflicto dentro del denominador, los cinco motivos de no válida, el extremo de rango admitido y la regla del inicio con la excepción de la publicación comprobada.
+- **Con pcaps sintéticos decodificados por tshark:**
+  - dos conexiones Modbus con el mismo número de transacción y las respuestas en orden invertido: cada registro queda con la dirección de su pedido;
+  - una conexión HTTP tomada por la mitad y un segmento perdido en medio de una petición: los dos van a problemas, y la petición completa de otra conexión se lee bien.
+- **Con contenedores descartables** (proyecto `prueba-a11-herramientas`, borrado al terminar; cada captura se espera por su archivo de lista, sin esperas fijas):
+  - `capturar-red` contra un servidor HTTP de juguete hecho con `nc`: cuatro lecturas exactas, con la captura completa. El corte de Codex, con el primer segmento terminado en `{"fu`, se rearma en una lectura y la captura queda completa.
+  - `capturar-red` contra un servidor Modbus de juguete: cuatro registros unidos a su pedido, y una excepción informada como problema.
+  - `capturar-mqtt` y `publicar-mqtt` contra un Mosquitto con la imagen del entorno:
+    - lista por el testigo;
+    - tres payloads recibidos byte por byte, uno de ellos como repetición declarada, y los testigos apartados;
+    - no publica con un punto previo ni una repetición distinta, y no sobrescribe.
+  - `porcentaje-persistido` contra un NATS y un InfluxDB vacíos, con puntos escritos a mano, un "simulador" detenido y un "adaptador" quieto con su muestra de contadores:
+    - modbus-01 3 de 6 (50 %), mqtt-01 4 de 4 (con el ejemplo de A5 como publicación comprobada) y total 7 de 10 (70 %);
+    - °C leído bien, el testigo apartado y tres identidades solo en el broker;
+    - INCONCLUSO por un conflicto, por un timestamp anterior al inicio, por el ejemplo de A5 sin publicación comprobada, por un payload no interpretable, por un simulador corriendo, por pendientes en el adaptador y por un mensaje sin confirmar;
+    - corta con una captura incompleta.
+  - `contadores` con una muestra escrita a mano.
+
+Resultado: 75 casos, 0 fallas, en la carpeta `2026-11-26_205633-prueba-herramientas-codex`. La carpeta `2026-11-26_151209-prueba-herramientas` es la de la primera versión, antes de la revisión de Codex (57 casos, con el decodificador propio). Los archivos de entrada de los casos son datos de prueba, no resultados de un ensayo: scripts de `nc`, pcaps sintéticos, `puntos-influx.txt` y las capturas inventadas de las subcarpetas `porcentaje*`, marcadas "datos inventados para la prueba".
+
+**Rendimiento:** medido con la primera versión, con un pcap armado replicando registros hasta 36.000 lecturas (el tamaño de una corrida de 10 minutos). El conjunto esperado tardó 9,4 s y la comparación 14,6 s. La decodificación con tshark no se midió a esa escala: se mide en la corrida del paso 4.
+
+**Fallas encontradas al probar, corregidas antes de la corrida final:**
+- Primera versión: los clientes de prueba mandaban antes de que tcpdump estuviera escuchando (0 paquetes capturados, y en Modbus faltaron los pedidos). Lo resolvió el archivo de lista.
+- Primera versión: en PowerShell 5.1, `$PSScriptRoot` está vacío en los valores por defecto de `param`.
+- Revisión de Codex: `Select-Object -First 1` sobre la salida de `tshark --version` cortaba la tubería y terminaba el proceso con código -1.
+- Revisión de Codex: la prueba de `contadores` escribía su muestra más de un minuto antes de consultar, y el script solo mira el último minuto.
+
+Las corridas con fallas fueron en el scratchpad. Una corrida de la primera versión quedó, por un error de escape de Git Bash, en una carpeta mal ubicada en la raíz del repositorio (`docsvalidationfunctional-tests`) y se borró sin usarla.

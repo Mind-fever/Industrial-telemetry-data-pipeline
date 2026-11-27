@@ -1,0 +1,6 @@
+a11-captura:tcpdump-4.99.6-r1-tshark-4.6.9-r0 sha256:ad7c2551acca2105b1ec13ea87d9e3836b9fd3b639629fac8d285c0933fca0df
+tcpdump version 4.99.6
+libpcap version 1.10.7 (64-bit time_t, with TPACKET_V3)
+OpenSSL 3.5.9 29 Sep 2026
+64-bit build, 64-bit time_t
+TShark (Wireshark) 4.6.9 (Git commit 2d548b197c75).

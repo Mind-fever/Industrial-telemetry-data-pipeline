@@ -1,0 +1,11 @@
+﻿proyecto: prueba-a11-herramientas
+contenedor: 3824a8aa6d6933dcb5a70735e8937fec1a22d14e16249ba8a728162e7371c2aa
+herramienta: mosquitto_sub dentro del contenedor de Mosquitto (entorno simulado, fuera del middleware), MQTT 5, QoS 1
+filtro: planta/linea1/#
+inicio: 2026-11-26T15:13:17.596-03:00
+fin: 2026-11-26T15:13:29.983-03:00
+duracion pedida: 12 s
+codigo de salida: 27
+mensajes: 3
+lineas sin la forma esperada: 0
+completa: si

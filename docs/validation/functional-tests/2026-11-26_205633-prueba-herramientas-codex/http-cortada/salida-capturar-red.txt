@@ -1,0 +1,2 @@
+Captura de nucleo lista a las 2026-11-26T20:57:28.731-03:00
+Captura de nucleo en C:\Repos\Industrial-telemetry-data-pipeline\docs\validation\functional-tests\2026-11-26_205633-prueba-herramientas-codex\http-cortada, completa: si

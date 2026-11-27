@@ -1,0 +1,2 @@
+{ printf '\000\001\000\000\000\006\001\003\000\000\000\004'; sleep 2; } | nc -w 3 prueba-a11-simulador-modbus 5020 > /dev/null
+{ printf '\000\002\000\000\000\006\001\003\000\004\000\002'; sleep 2; } | nc -w 3 prueba-a11-simulador-modbus 5020 > /dev/null

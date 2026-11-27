@@ -1,0 +1,1 @@
+Captura de nucleo en C:\Repos\Industrial-telemetry-data-pipeline\docs\validation\functional-tests\2026-11-26_151209-prueba-herramientas\http-completa, completa: si

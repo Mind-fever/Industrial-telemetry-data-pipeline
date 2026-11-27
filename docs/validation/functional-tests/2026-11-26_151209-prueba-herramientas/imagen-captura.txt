@@ -1,0 +1,5 @@
+a11-captura:tcpdump-4.99.6-r1
+tcpdump version 4.99.6
+libpcap version 1.10.7 (64-bit time_t, with TPACKET_V3)
+OpenSSL 3.5.9 29 Sep 2026
+64-bit build, 64-bit time_t

@@ -1,0 +1,1 @@
+Contadores (inicio) en C:\Repos\Industrial-telemetry-data-pipeline\docs\validation\functional-tests\2026-11-26_151209-prueba-herramientas\contadores\contadores-inicio.csv: nucleo

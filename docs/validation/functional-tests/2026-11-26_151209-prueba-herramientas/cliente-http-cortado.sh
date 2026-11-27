@@ -1,0 +1,2 @@
+cuerpo='{"fuente":"modbus-01","origen":"holding:0","valor":235,"timestamp":1794830400000000001}'
+{ printf 'POST /lecturas HTTP/1.1\r\nHost: nucleo\r\nContent-Length: %s\r\n\r\n%s' "${#cuerpo}" '{"fuente":"modbus-01","origen":"hol'; sleep 1; printf '%s' 'ding:0","valor":235,"timestamp":1794830400000000001}'; } | nc -w 2 prueba-a11-nucleo 8080

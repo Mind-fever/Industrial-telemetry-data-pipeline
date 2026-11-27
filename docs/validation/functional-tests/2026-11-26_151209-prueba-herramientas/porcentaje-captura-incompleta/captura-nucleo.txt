@@ -1,0 +1,2 @@
+servicio: nucleo (datos inventados para la prueba)
+completa: no (el kernel descartó 3 paquetes)

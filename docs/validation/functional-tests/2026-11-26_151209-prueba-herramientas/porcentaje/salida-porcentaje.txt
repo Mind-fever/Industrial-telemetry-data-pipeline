@@ -1,0 +1,12 @@
+estado: observado
+calculado: 2026-11-26T15:13:42.721-03:00
+cierre: alcanzado, secuencia objetivo 0
+tolerancia relativa del valor: 1E-09
+mapeos: C:\Repos\Industrial-telemetry-data-pipeline\config\mapeos
+modbus-01: 3 de 6 identidades esperadas, 50 % (falta: 1, unidad distinta: 1, valor distinto: 1), timestamps de 2026-11-16T09:00:00.000-03:00 a 2026-11-16T09:00:00.000-03:00
+mqtt-01: 2 de 2 identidades esperadas, 100 % (falta: 0, unidad distinta: 0, valor distinto: 0), timestamps de 2026-11-16T09:00:00.250-03:00 a 2026-11-16T09:00:00.250-03:00
+total: 5 de 8 identidades esperadas, 62.5 % (falta: 1, unidad distinta: 1, valor distinto: 1)
+procedencia: lecturas a la entrada del núcleo 11; mensajes del broker 2
+fuera del denominador: no válidas 1, identidades en conflicto 1
+informativo: lecturas repetidas con el mismo valor 1; mensajes del broker sin lecturas 1; campos que el adaptador MQTT rechazaría 2
+cruce MQTT: 1 solo en el broker, 0 solo a la entrada del núcleo

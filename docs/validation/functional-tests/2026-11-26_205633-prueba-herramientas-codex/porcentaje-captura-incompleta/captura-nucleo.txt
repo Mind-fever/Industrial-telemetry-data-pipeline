@@ -1,0 +1,3 @@
+servicio: nucleo (datos inventados para la prueba)
+inicio: 2026-11-26T20:59:12.461-03:00 (orden de arranque)
+completa: no (el kernel descartó 3 paquetes)

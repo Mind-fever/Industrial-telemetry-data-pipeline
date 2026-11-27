@@ -1,0 +1,6 @@
+﻿"captura_ns","hora_captura","texto"
+"1795716761150111000","2026-11-26T15:12:41.150-03:00","POST /lecturas HTTP/1.1
+Host: nucleo
+Content-Length: 87
+
+{""fuente"":""modbus-01"",""origen"":""hol"
