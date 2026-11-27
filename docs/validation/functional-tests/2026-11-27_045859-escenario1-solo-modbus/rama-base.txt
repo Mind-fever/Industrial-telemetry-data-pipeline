@@ -1,0 +1,6 @@
+hora: 2026-11-27T04:59:12-03:00
+carpeta: C:\Repos\Industrial-telemetry-data-pipeline
+rama: a11-solo-modbus
+commit: b6853d8bc0affbeeaf47e05efc8ae7abeaac2213
+git status --short (vacío = limpio):
+go version go1.27.4 windows/amd64

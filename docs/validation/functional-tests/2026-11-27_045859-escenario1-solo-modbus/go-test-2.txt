@@ -1,0 +1,19 @@
+comando: go test -p 1 -count=1 ./...
+carpeta: C:\Repos\Industrial-telemetry-data-pipeline
+git rev-parse HEAD: b6853d8bc0affbeeaf47e05efc8ae7abeaac2213
+rama: a11-solo-modbus
+git status --porcelain (vacío = limpio): []
+go version: go version go1.27.4 windows/amd64
+inicio: 2026-11-27T12:01:26-03:00
+--- salida (vacía si el comando no escribió nada) ---
+ok  	github.com/Mind-fever/Industrial-telemetry-data-pipeline/cmd/adaptador-modbus	2.180s
+ok  	github.com/Mind-fever/Industrial-telemetry-data-pipeline/cmd/nucleo	2.693s
+ok  	github.com/Mind-fever/Industrial-telemetry-data-pipeline/cmd/persistencia	4.321s
+ok  	github.com/Mind-fever/Industrial-telemetry-data-pipeline/cmd/simulador-modbus	2.504s
+ok  	github.com/Mind-fever/Industrial-telemetry-data-pipeline/internal/envio	4.102s
+ok  	github.com/Mind-fever/Industrial-telemetry-data-pipeline/internal/evento	1.465s
+?   	github.com/Mind-fever/Industrial-telemetry-data-pipeline/internal/lectura	[no test files]
+ok  	github.com/Mind-fever/Industrial-telemetry-data-pipeline/internal/metricas	3.752s
+--- fin de la salida ---
+código de salida del comando: 0
+fin: 2026-11-27T12:01:57-03:00

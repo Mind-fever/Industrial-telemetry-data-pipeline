@@ -1,0 +1,11 @@
+comando: go build -p 1 ./...
+carpeta: C:\Repos\Industrial-telemetry-data-pipeline
+git rev-parse HEAD: b6853d8bc0affbeeaf47e05efc8ae7abeaac2213
+rama: a11-solo-modbus
+git status --porcelain (vacío = limpio): []
+go version: go version go1.27.4 windows/amd64
+inicio: 2026-11-27T12:01:19-03:00
+--- salida (vacía si el comando no escribió nada) ---
+--- fin de la salida ---
+código de salida del comando: 0
+fin: 2026-11-27T12:01:23-03:00

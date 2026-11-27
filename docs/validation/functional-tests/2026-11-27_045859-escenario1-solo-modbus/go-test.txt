@@ -1,0 +1,9 @@
+ok  	github.com/Mind-fever/Industrial-telemetry-data-pipeline/cmd/adaptador-modbus	1.965s
+ok  	github.com/Mind-fever/Industrial-telemetry-data-pipeline/cmd/nucleo	3.789s
+ok  	github.com/Mind-fever/Industrial-telemetry-data-pipeline/cmd/persistencia	5.228s
+ok  	github.com/Mind-fever/Industrial-telemetry-data-pipeline/cmd/simulador-modbus	3.197s
+ok  	github.com/Mind-fever/Industrial-telemetry-data-pipeline/internal/envio	4.889s
+ok  	github.com/Mind-fever/Industrial-telemetry-data-pipeline/internal/evento	1.851s
+?   	github.com/Mind-fever/Industrial-telemetry-data-pipeline/internal/lectura	[no test files]
+ok  	github.com/Mind-fever/Industrial-telemetry-data-pipeline/internal/metricas	4.637s
+código de salida: 0

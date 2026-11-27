@@ -1,0 +1,18 @@
+traza de una temperatura Modbus, escenario 1 (solo Modbus)
+calculada: 2026-11-27T05:08:10.748-03:00
+
+1. respuesta Modbus en el simulador: transacción 191, conexión 0, trama 6 (pedido en la trama 5), capturada a las 2026-11-27T05:07:43.848-03:00
+   registro 0 = 65418 (16 bits sin signo) = -118 como int16 (config/adaptadores/modbus-01.yaml: direccion 0, tipo int16)
+2. lectura que entra al núcleo, capturada a las 2026-11-27T05:07:43.848-03:00: fuente modbus-01, origen holding:0, valor -118, timestamp 1795766863848689407 (2026-11-27T05:07:43.848-03:00)
+   el adaptador puso el timestamp 0.145 ms después de la respuesta capturada en el simulador
+3. mapeo aplicado: - {origen: "holding:0", activo: equipo-1, variable: temperatura, unidad: "°C", factor: 0.1, desplazamiento: 0}
+   valor esperado: -118 x 0.1 + 0 = -11.8 °C
+4. evento en el bus, Nats-Msg-Id modbus-01:equipo-1:temperatura:1795766863848689407
+   {"fuente":"modbus-01","activo":"equipo-1","variable":"temperatura","unidad":"°C","valor":-11.8,"timestamp":1795766863848689407}
+5. punto en InfluxDB: telemetria, fuente modbus-01, activo equipo-1, variable temperatura, unidad °C, valor -11.8, timestamp 1795766863848689407
+
+coincide: el registro, leído como int16, es el valor de la lectura
+coincide: el evento tiene el activo, la variable y la unidad del mapeo
+coincide: el evento tiene el valor esperado (registro x factor + desplazamiento)
+coincide: el timestamp no cambia entre la lectura, el evento y el punto
+coincide: el punto tiene el valor y la unidad del evento

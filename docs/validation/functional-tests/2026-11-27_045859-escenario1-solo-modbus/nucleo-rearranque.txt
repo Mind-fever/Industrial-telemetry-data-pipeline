@@ -1,0 +1,7 @@
+archivo: /var/lib/docker/containers/c2e458ea5a7047e8ade2b4b5836bca2ce2f372b84a5d2f671a689949c8758fdd/c2e458ea5a7047e8ade2b4b5836bca2ce2f372b84a5d2f671a689949c8758fdd-json.log (leído en solo lectura desde un contenedor alpine:3.24.4)
+bytes nulos en el archivo (dejados por la caída de Docker): 577
+líneas del arranque nuevo, sin los bytes nulos:
+{"log":"2026/11/27 14:42:59 mapeo de modbus-01: 30 entradas\n","stream":"stderr","time":"2026-11-27T14:42:59.711964158Z"}
+{"log":"2026/11/27 14:42:59 stream TELEMETRIA: subjects=[telemetria.\u003e] retencion=WorkQueue almacenamiento=File descarte=DiscardNew max_bytes=67108864 duplicados=2m0s\n","stream":"stderr","time":"2026-11-27T14:42:59.71745585Z"}
+{"log":"2026/11/27 14:42:59 núcleo escuchando en :8080\n","stream":"stderr","time":"2026-11-27T14:42:59.717949771Z"}
+{"log":"2026/11/27 14:42:59 recibidas=0 publicadas=0 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=0\n","stream":"stderr","time":"2026-11-27T14:42:59.718415257Z"}

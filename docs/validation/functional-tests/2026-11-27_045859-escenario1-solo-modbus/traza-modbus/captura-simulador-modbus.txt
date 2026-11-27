@@ -1,0 +1,25 @@
+﻿servicio: simulador-modbus
+proyecto: ensayo-a11
+contenedor observado: f5a0be88ae86cb73a93d23c7ef9aee2200b8c3ce66161f0093770ba3457fc133
+contenedor de captura: a11-captura-ensayo-a11-simulador-modbus
+herramienta: tcpdump para capturar y tshark para decodificar, en contenedores aparte, fuera del middleware (scripts/captura/Dockerfile)
+imagen de captura: a11-captura:tcpdump-4.99.6-r1-tshark-4.6.9-r0 (sha256:ad7c2551acca2105b1ec13ea87d9e3836b9fd3b639629fac8d285c0933fca0df)
+version de tcpdump: tcpdump version 4.99.6 | libpcap version 1.10.7 (64-bit time_t, with TPACKET_V3) | OpenSSL 3.5.9 29 Sep 2026 | 64-bit build, 64-bit time_t
+version de tshark: TShark (Wireshark) 4.6.9 (Git commit 2d548b197c75).
+interfaz: eth0 del contenedor observado
+filtro: tcp port 5020 and (((ip[2:2] - ((ip[0]&0xf)<<2)) - ((tcp[12]&0xf0)>>2)) != 0)
+inicio: 2026-11-27T05:07:40.885-03:00 (orden de arranque del contenedor de captura)
+lista: 2026-11-27T05:07:42.342-03:00 (tcpdump empezó a escuchar; lo anterior no está en la captura)
+fin: 2026-11-27T05:08:02.926-03:00
+duracion pedida: 20 s
+codigo de salida: 0
+salida de tcpdump: tcpdump: listening on eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes | 40 packets captured | 40 packets received by filter | 0 packets dropped by kernel
+paquetes capturados: 40
+paquetes recibidos por el filtro: 40
+paquetes descartados por el kernel: 0
+tramas: 40
+registros: 800
+problemas de decodificación: 0
+pedidos sin respuesta al terminar: 0
+pcap: captura-simulador-modbus.pcap.gz
+completa: si

@@ -1,0 +1,101 @@
+segundo intento: build de a una imagen (COMPOSE_PARALLEL_LIMIT=1) y después up --wait, desde C:\Repos\Industrial-telemetry-data-pipeline, rama a11-solo-modbus
+inicio: 2026-11-27T05:02:47-03:00
+#41 DONE 0.1s
+
+#10 [persistencia compilacion 2/7] WORKDIR /src
+#10 CACHED
+
+#42 [persistencia compilacion 3/7] COPY go.mod go.sum ./
+#42 CACHED
+
+#43 [persistencia compilacion 4/7] RUN go mod download
+#43 DONE 5.5s
+
+#44 [persistencia compilacion 5/7] COPY cmd ./cmd
+#44 DONE 0.1s
+
+#45 [persistencia compilacion 6/7] COPY internal ./internal
+#45 DONE 0.1s
+
+#46 [persistencia compilacion 7/7] RUN CGO_ENABLED=0 go build -trimpath -o /componente ./cmd/persistencia
+#46 DONE 17.3s
+
+#47 [persistencia stage-1 2/2] COPY --from=compilacion /componente /componente
+#47 CACHED
+
+#48 [persistencia] exporting to image
+#48 exporting layers done
+#48 exporting manifest sha256:cda18e175cfba7fadb03a45ee667cc717be0abec1b0edd1757d8e34b15d3cc0d 0.0s done
+#48 exporting config sha256:afae04e62c2df0f635d5513e4937594fea937019d0eb6e693f751dba8207bc8f 0.0s done
+#48 exporting attestation manifest sha256:2d0c4dfd78aa45c2dc12bb0cd4e825bf7c5c3e5a101b6ea8523f615afda11c13
+#48 exporting attestation manifest sha256:2d0c4dfd78aa45c2dc12bb0cd4e825bf7c5c3e5a101b6ea8523f615afda11c13 0.1s done
+#48 exporting manifest list sha256:10625e4d0065d689131410cf25e939cd558ec53960c0c46edb5ab82ed4a024d0 0.0s done
+#48 naming to docker.io/library/ensayo-a11-persistencia:latest done
+#48 unpacking to docker.io/library/ensayo-a11-persistencia:latest 0.0s done
+#48 DONE 0.2s
+
+#49 [persistencia] resolving provenance for metadata file
+#49 DONE 0.0s
+ adaptador-modbus  Built
+ nucleo  Built
+ persistencia  Built
+ simulador-modbus  Built
+código de salida del build: 0
+ Network ensayo-a11_interna  Creating
+ Network ensayo-a11_interna  Created
+ Volume "ensayo-a11_nats-datos"  Creating
+ Volume "ensayo-a11_nats-datos"  Created
+ Volume "ensayo-a11_influxdb-datos"  Creating
+ Volume "ensayo-a11_influxdb-datos"  Created
+ Container ensayo-a11-simulador-modbus-1  Creating
+ Container ensayo-a11-influxdb-1  Creating
+ Container ensayo-a11-nats-1  Creating
+ Container ensayo-a11-influxdb-1  Created
+ Container ensayo-a11-simulador-modbus-1  Created
+ Container ensayo-a11-grafana-1  Creating
+ Container ensayo-a11-adaptador-modbus-1  Creating
+ Container ensayo-a11-nats-1  Created
+ Container ensayo-a11-nucleo-1  Creating
+ Container ensayo-a11-adaptador-modbus-1  Created
+ Container ensayo-a11-nucleo-1  Created
+ Container ensayo-a11-persistencia-1  Creating
+ Container ensayo-a11-grafana-1  Created
+ Container ensayo-a11-persistencia-1  Created
+ Container ensayo-a11-nats-1  Starting
+ Container ensayo-a11-influxdb-1  Starting
+ Container ensayo-a11-simulador-modbus-1  Starting
+ Container ensayo-a11-simulador-modbus-1  Started
+ Container ensayo-a11-simulador-modbus-1  Waiting
+ Container ensayo-a11-influxdb-1  Started
+ Container ensayo-a11-influxdb-1  Waiting
+ Container ensayo-a11-nats-1  Started
+ Container ensayo-a11-nats-1  Waiting
+ Container ensayo-a11-simulador-modbus-1  Healthy
+ Container ensayo-a11-adaptador-modbus-1  Starting
+ Container ensayo-a11-influxdb-1  Healthy
+ Container ensayo-a11-grafana-1  Starting
+ Container ensayo-a11-nats-1  Healthy
+ Container ensayo-a11-nucleo-1  Starting
+ Container ensayo-a11-adaptador-modbus-1  Started
+ Container ensayo-a11-grafana-1  Started
+ Container ensayo-a11-nucleo-1  Started
+ Container ensayo-a11-nucleo-1  Waiting
+ Container ensayo-a11-nucleo-1  Healthy
+ Container ensayo-a11-persistencia-1  Starting
+ Container ensayo-a11-persistencia-1  Started
+ Container ensayo-a11-nucleo-1  Waiting
+ Container ensayo-a11-persistencia-1  Waiting
+ Container ensayo-a11-adaptador-modbus-1  Waiting
+ Container ensayo-a11-nats-1  Waiting
+ Container ensayo-a11-influxdb-1  Waiting
+ Container ensayo-a11-grafana-1  Waiting
+ Container ensayo-a11-simulador-modbus-1  Waiting
+ Container ensayo-a11-simulador-modbus-1  Healthy
+ Container ensayo-a11-adaptador-modbus-1  Healthy
+ Container ensayo-a11-influxdb-1  Healthy
+ Container ensayo-a11-nucleo-1  Healthy
+ Container ensayo-a11-nats-1  Healthy
+ Container ensayo-a11-grafana-1  Healthy
+ Container ensayo-a11-persistencia-1  Healthy
+código de salida del up: 0
+fin: 2026-11-27T05:04:55-03:00

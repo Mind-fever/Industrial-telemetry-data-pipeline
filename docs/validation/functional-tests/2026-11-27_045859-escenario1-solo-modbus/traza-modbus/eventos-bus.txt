@@ -1,0 +1,542 @@
+suscripción desde 2026-11-27T05:07:42.598-03:00, nats-box 0.20.1
+08:07:43 Subscribing on telemetria.modbus-01 
+[#1] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.iQH1oaR6"
+Nats-Msg-Id: modbus-01:equipo-1:temperatura:1795766863848689407
+
+{"fuente":"modbus-01","activo":"equipo-1","variable":"temperatura","unidad":"°C","valor":-11.8,"timestamp":1795766863848689407}
+
+
+[#2] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.cZvhfTdc"
+Nats-Msg-Id: modbus-01:equipo-1:velocidad:1795766863848689407
+
+{"fuente":"modbus-01","activo":"equipo-1","variable":"velocidad","unidad":"rad/s","valor":100.11208589439475,"timestamp":1795766863848689407}
+
+
+[#3] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.BIcp0Hou"
+Nats-Msg-Id: modbus-01:equipo-1:energia:1795766863848689407
+
+{"fuente":"modbus-01","activo":"equipo-1","variable":"energia","unidad":"J","valor":360727200,"timestamp":1795766863848689407}
+
+
+[#4] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.qpCVpdZg"
+Nats-Msg-Id: modbus-01:equipo-2:temperatura:1795766863848689407
+
+{"fuente":"modbus-01","activo":"equipo-2","variable":"temperatura","unidad":"°C","valor":-1.8,"timestamp":1795766863848689407}
+
+
+[#5] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.ApqQawsj"
+Nats-Msg-Id: modbus-01:equipo-2:velocidad:1795766863848689407
+
+{"fuente":"modbus-01","activo":"equipo-2","variable":"velocidad","unidad":"rad/s","valor":110.58406140636073,"timestamp":1795766863848689407}
+
+
+[#6] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.RPmaKNh7"
+Nats-Msg-Id: modbus-01:equipo-2:energia:1795766863848689407
+
+{"fuente":"modbus-01","activo":"equipo-2","variable":"energia","unidad":"J","valor":721454400,"timestamp":1795766863848689407}
+
+
+[#7] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.ObQajeTs"
+Nats-Msg-Id: modbus-01:equipo-3:temperatura:1795766863848689407
+
+{"fuente":"modbus-01","activo":"equipo-3","variable":"temperatura","unidad":"°C","valor":8.200000000000001,"timestamp":1795766863848689407}
+
+
+[#8] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.7HDR6prN"
+Nats-Msg-Id: modbus-01:equipo-3:velocidad:1795766863848689407
+
+{"fuente":"modbus-01","activo":"equipo-3","variable":"velocidad","unidad":"rad/s","valor":121.05603691832671,"timestamp":1795766863848689407}
+
+
+[#9] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.aznRgNVR"
+Nats-Msg-Id: modbus-01:equipo-3:energia:1795766863848689407
+
+{"fuente":"modbus-01","activo":"equipo-3","variable":"energia","unidad":"J","valor":1082181600,"timestamp":1795766863848689407}
+
+
+[#10] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.qNnUvBUG"
+Nats-Msg-Id: modbus-01:equipo-4:temperatura:1795766863848689407
+
+{"fuente":"modbus-01","activo":"equipo-4","variable":"temperatura","unidad":"°C","valor":18.2,"timestamp":1795766863848689407}
+
+
+[#11] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.56JroUjX"
+Nats-Msg-Id: modbus-01:equipo-4:velocidad:1795766863848689407
+
+{"fuente":"modbus-01","activo":"equipo-4","variable":"velocidad","unidad":"rad/s","valor":131.52801243029268,"timestamp":1795766863848689407}
+
+
+[#12] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.9Bi8bFwi"
+Nats-Msg-Id: modbus-01:equipo-4:energia:1795766863848689407
+
+{"fuente":"modbus-01","activo":"equipo-4","variable":"energia","unidad":"J","valor":1442908800,"timestamp":1795766863848689407}
+
+
+[#13] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.0CT3rkKT"
+Nats-Msg-Id: modbus-01:equipo-5:temperatura:1795766863848689407
+
+{"fuente":"modbus-01","activo":"equipo-5","variable":"temperatura","unidad":"°C","valor":28.200000000000003,"timestamp":1795766863848689407}
+
+
+[#14] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.RBA4zi2h"
+Nats-Msg-Id: modbus-01:equipo-5:velocidad:1795766863848689407
+
+{"fuente":"modbus-01","activo":"equipo-5","variable":"velocidad","unidad":"rad/s","valor":141.99998794225866,"timestamp":1795766863848689407}
+
+
+[#15] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.1ihBZggM"
+Nats-Msg-Id: modbus-01:equipo-5:energia:1795766863848689407
+
+{"fuente":"modbus-01","activo":"equipo-5","variable":"energia","unidad":"J","valor":1803636000,"timestamp":1795766863848689407}
+
+
+[#16] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.YI1Uhplp"
+Nats-Msg-Id: modbus-01:equipo-6:temperatura:1795766863848689407
+
+{"fuente":"modbus-01","activo":"equipo-6","variable":"temperatura","unidad":"°C","valor":38.2,"timestamp":1795766863848689407}
+
+
+[#17] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.gIe2Co16"
+Nats-Msg-Id: modbus-01:equipo-6:velocidad:1795766863848689407
+
+{"fuente":"modbus-01","activo":"equipo-6","variable":"velocidad","unidad":"rad/s","valor":152.47196345422464,"timestamp":1795766863848689407}
+
+
+[#18] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.t1aEg0Ft"
+Nats-Msg-Id: modbus-01:equipo-6:energia:1795766863848689407
+
+{"fuente":"modbus-01","activo":"equipo-6","variable":"energia","unidad":"J","valor":2164363200,"timestamp":1795766863848689407}
+
+
+[#19] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.MN0GI6N1"
+Nats-Msg-Id: modbus-01:equipo-7:temperatura:1795766863848689407
+
+{"fuente":"modbus-01","activo":"equipo-7","variable":"temperatura","unidad":"°C","valor":48.2,"timestamp":1795766863848689407}
+
+
+[#20] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.0OpmoPWQ"
+Nats-Msg-Id: modbus-01:equipo-7:velocidad:1795766863848689407
+
+{"fuente":"modbus-01","activo":"equipo-7","variable":"velocidad","unidad":"rad/s","valor":162.94393896619061,"timestamp":1795766863848689407}
+
+
+[#21] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.YW4tcnpy"
+Nats-Msg-Id: modbus-01:equipo-7:energia:1795766863848689407
+
+{"fuente":"modbus-01","activo":"equipo-7","variable":"energia","unidad":"J","valor":2525090400,"timestamp":1795766863848689407}
+
+
+[#22] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.Hh3xYaV9"
+Nats-Msg-Id: modbus-01:equipo-8:temperatura:1795766863848689407
+
+{"fuente":"modbus-01","activo":"equipo-8","variable":"temperatura","unidad":"°C","valor":58.2,"timestamp":1795766863848689407}
+
+
+[#23] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.8Fw4Grtf"
+Nats-Msg-Id: modbus-01:equipo-8:velocidad:1795766863848689407
+
+{"fuente":"modbus-01","activo":"equipo-8","variable":"velocidad","unidad":"rad/s","valor":173.4159144781566,"timestamp":1795766863848689407}
+
+
+[#24] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.ke69N2Ij"
+Nats-Msg-Id: modbus-01:equipo-8:energia:1795766863848689407
+
+{"fuente":"modbus-01","activo":"equipo-8","variable":"energia","unidad":"J","valor":2885817600,"timestamp":1795766863848689407}
+
+
+[#25] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.Va9CQU0M"
+Nats-Msg-Id: modbus-01:equipo-9:temperatura:1795766863848689407
+
+{"fuente":"modbus-01","activo":"equipo-9","variable":"temperatura","unidad":"°C","valor":68.2,"timestamp":1795766863848689407}
+
+
+[#26] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.Bfmc90u4"
+Nats-Msg-Id: modbus-01:equipo-9:velocidad:1795766863848689407
+
+{"fuente":"modbus-01","activo":"equipo-9","variable":"velocidad","unidad":"rad/s","valor":183.88788999012257,"timestamp":1795766863848689407}
+
+
+[#27] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.C069ycZr"
+Nats-Msg-Id: modbus-01:equipo-9:energia:1795766863848689407
+
+{"fuente":"modbus-01","activo":"equipo-9","variable":"energia","unidad":"J","valor":3246544800,"timestamp":1795766863848689407}
+
+
+[#28] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.2t3IAbJH"
+Nats-Msg-Id: modbus-01:equipo-10:temperatura:1795766863848689407
+
+{"fuente":"modbus-01","activo":"equipo-10","variable":"temperatura","unidad":"°C","valor":78.2,"timestamp":1795766863848689407}
+
+
+[#29] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.aa92lcjH"
+Nats-Msg-Id: modbus-01:equipo-10:velocidad:1795766863848689407
+
+{"fuente":"modbus-01","activo":"equipo-10","variable":"velocidad","unidad":"rad/s","valor":194.35986550208855,"timestamp":1795766863848689407}
+
+
+[#30] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.1qctLOlq"
+Nats-Msg-Id: modbus-01:equipo-10:energia:1795766863848689407
+
+{"fuente":"modbus-01","activo":"equipo-10","variable":"energia","unidad":"J","valor":3607272000,"timestamp":1795766863848689407}
+
+
+[#31] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.Fz5E8VtQ"
+Nats-Msg-Id: modbus-01:equipo-1:temperatura:1795766864850139020
+
+{"fuente":"modbus-01","activo":"equipo-1","variable":"temperatura","unidad":"°C","valor":-11.8,"timestamp":1795766864850139020}
+
+
+[#32] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.F913h7UR"
+Nats-Msg-Id: modbus-01:equipo-1:velocidad:1795766864850139020
+
+{"fuente":"modbus-01","activo":"equipo-1","variable":"velocidad","unidad":"rad/s","valor":100.00736613927509,"timestamp":1795766864850139020}
+
+
+[#33] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.ZcNGw4qj"
+Nats-Msg-Id: modbus-01:equipo-1:energia:1795766864850139020
+
+{"fuente":"modbus-01","activo":"equipo-1","variable":"energia","unidad":"J","valor":360730800,"timestamp":1795766864850139020}
+
+
+[#34] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.UKj3X6r3"
+Nats-Msg-Id: modbus-01:equipo-2:temperatura:1795766864850139020
+
+{"fuente":"modbus-01","activo":"equipo-2","variable":"temperatura","unidad":"°C","valor":-1.8,"timestamp":1795766864850139020}
+
+
+[#35] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.VHwy3Wtz"
+Nats-Msg-Id: modbus-01:equipo-2:velocidad:1795766864850139020
+
+{"fuente":"modbus-01","activo":"equipo-2","variable":"velocidad","unidad":"rad/s","valor":110.47934165124107,"timestamp":1795766864850139020}
+
+
+[#36] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.HclkxwPi"
+Nats-Msg-Id: modbus-01:equipo-2:energia:1795766864850139020
+
+{"fuente":"modbus-01","activo":"equipo-2","variable":"energia","unidad":"J","valor":721461600,"timestamp":1795766864850139020}
+
+
+[#37] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.s8BdVcdD"
+Nats-Msg-Id: modbus-01:equipo-3:temperatura:1795766864850139020
+
+{"fuente":"modbus-01","activo":"equipo-3","variable":"temperatura","unidad":"°C","valor":8.200000000000001,"timestamp":1795766864850139020}
+
+
+[#38] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.k4mPwSHP"
+Nats-Msg-Id: modbus-01:equipo-3:velocidad:1795766864850139020
+
+{"fuente":"modbus-01","activo":"equipo-3","variable":"velocidad","unidad":"rad/s","valor":120.95131716320705,"timestamp":1795766864850139020}
+
+
+[#39] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.wubFoVYl"
+Nats-Msg-Id: modbus-01:equipo-3:energia:1795766864850139020
+
+{"fuente":"modbus-01","activo":"equipo-3","variable":"energia","unidad":"J","valor":1082192400,"timestamp":1795766864850139020}
+
+
+[#40] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.cXBp5dmu"
+Nats-Msg-Id: modbus-01:equipo-4:temperatura:1795766864850139020
+
+{"fuente":"modbus-01","activo":"equipo-4","variable":"temperatura","unidad":"°C","valor":18.2,"timestamp":1795766864850139020}
+
+
+[#41] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.M7J7dfCf"
+Nats-Msg-Id: modbus-01:equipo-4:velocidad:1795766864850139020
+
+{"fuente":"modbus-01","activo":"equipo-4","variable":"velocidad","unidad":"rad/s","valor":131.42329267517303,"timestamp":1795766864850139020}
+
+
+[#42] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.3EHh8Rol"
+Nats-Msg-Id: modbus-01:equipo-4:energia:1795766864850139020
+
+{"fuente":"modbus-01","activo":"equipo-4","variable":"energia","unidad":"J","valor":1442923200,"timestamp":1795766864850139020}
+
+
+[#43] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.6ZrWuiLf"
+Nats-Msg-Id: modbus-01:equipo-5:temperatura:1795766864850139020
+
+{"fuente":"modbus-01","activo":"equipo-5","variable":"temperatura","unidad":"°C","valor":28.200000000000003,"timestamp":1795766864850139020}
+
+
+[#44] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.YMfou9ys"
+Nats-Msg-Id: modbus-01:equipo-5:velocidad:1795766864850139020
+
+{"fuente":"modbus-01","activo":"equipo-5","variable":"velocidad","unidad":"rad/s","valor":141.895268187139,"timestamp":1795766864850139020}
+
+
+[#45] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.LBNF3oQG"
+Nats-Msg-Id: modbus-01:equipo-5:energia:1795766864850139020
+
+{"fuente":"modbus-01","activo":"equipo-5","variable":"energia","unidad":"J","valor":1803654000,"timestamp":1795766864850139020}
+
+
+[#46] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.yiQUOjIy"
+Nats-Msg-Id: modbus-01:equipo-6:temperatura:1795766864850139020
+
+{"fuente":"modbus-01","activo":"equipo-6","variable":"temperatura","unidad":"°C","valor":38.2,"timestamp":1795766864850139020}
+
+
+[#47] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.mFU3dKAJ"
+Nats-Msg-Id: modbus-01:equipo-6:velocidad:1795766864850139020
+
+{"fuente":"modbus-01","activo":"equipo-6","variable":"velocidad","unidad":"rad/s","valor":152.367243699105,"timestamp":1795766864850139020}
+
+
+[#48] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.sTDdtJsP"
+Nats-Msg-Id: modbus-01:equipo-6:energia:1795766864850139020
+
+{"fuente":"modbus-01","activo":"equipo-6","variable":"energia","unidad":"J","valor":2164384800,"timestamp":1795766864850139020}
+
+
+[#49] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.jQL56QSj"
+Nats-Msg-Id: modbus-01:equipo-7:temperatura:1795766864850139020
+
+{"fuente":"modbus-01","activo":"equipo-7","variable":"temperatura","unidad":"°C","valor":48.2,"timestamp":1795766864850139020}
+
+
+[#50] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.fOAk56r9"
+Nats-Msg-Id: modbus-01:equipo-7:velocidad:1795766864850139020
+
+{"fuente":"modbus-01","activo":"equipo-7","variable":"velocidad","unidad":"rad/s","valor":162.83921921107097,"timestamp":1795766864850139020}
+
+
+[#51] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.rnA9YstG"
+Nats-Msg-Id: modbus-01:equipo-7:energia:1795766864850139020
+
+{"fuente":"modbus-01","activo":"equipo-7","variable":"energia","unidad":"J","valor":2525115600,"timestamp":1795766864850139020}
+
+
+[#52] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.YnPgSXBI"
+Nats-Msg-Id: modbus-01:equipo-8:temperatura:1795766864850139020
+
+{"fuente":"modbus-01","activo":"equipo-8","variable":"temperatura","unidad":"°C","valor":58.2,"timestamp":1795766864850139020}
+
+
+[#53] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.yzcqawZD"
+Nats-Msg-Id: modbus-01:equipo-8:velocidad:1795766864850139020
+
+{"fuente":"modbus-01","activo":"equipo-8","variable":"velocidad","unidad":"rad/s","valor":173.31119472303695,"timestamp":1795766864850139020}
+
+
+[#54] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.3vaOCz56"
+Nats-Msg-Id: modbus-01:equipo-8:energia:1795766864850139020
+
+{"fuente":"modbus-01","activo":"equipo-8","variable":"energia","unidad":"J","valor":2885846400,"timestamp":1795766864850139020}
+
+
+[#55] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.VrTg26ym"
+Nats-Msg-Id: modbus-01:equipo-9:temperatura:1795766864850139020
+
+{"fuente":"modbus-01","activo":"equipo-9","variable":"temperatura","unidad":"°C","valor":68.2,"timestamp":1795766864850139020}
+
+
+[#56] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.cT0i2lbq"
+Nats-Msg-Id: modbus-01:equipo-9:velocidad:1795766864850139020
+
+{"fuente":"modbus-01","activo":"equipo-9","variable":"velocidad","unidad":"rad/s","valor":183.78317023500293,"timestamp":1795766864850139020}
+
+
+[#57] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.bDREyUeZ"
+Nats-Msg-Id: modbus-01:equipo-9:energia:1795766864850139020
+
+{"fuente":"modbus-01","activo":"equipo-9","variable":"energia","unidad":"J","valor":3246577200,"timestamp":1795766864850139020}
+
+
+[#58] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.NFVoadTP"
+Nats-Msg-Id: modbus-01:equipo-10:temperatura:1795766864850139020
+
+{"fuente":"modbus-01","activo":"equipo-10","variable":"temperatura","unidad":"°C","valor":78.2,"timestamp":1795766864850139020}
+
+
+[#59] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.CiYnsQbI"
+Nats-Msg-Id: modbus-01:equipo-10:velocidad:1795766864850139020
+
+{"fuente":"modbus-01","activo":"equipo-10","variable":"velocidad","unidad":"rad/s","valor":194.25514574696888,"timestamp":1795766864850139020}
+
+
+[#60] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.WerrJ4zJ"
+Nats-Msg-Id: modbus-01:equipo-10:energia:1795766864850139020
+
+{"fuente":"modbus-01","activo":"equipo-10","variable":"energia","unidad":"J","valor":3607308000,"timestamp":1795766864850139020}
+
+
+[#61] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.09KeJ3yG"
+Nats-Msg-Id: modbus-01:equipo-1:temperatura:1795766865849469066
+
+{"fuente":"modbus-01","activo":"equipo-1","variable":"temperatura","unidad":"°C","valor":-11.8,"timestamp":1795766865849469066}
+
+
+[#62] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.Iyx4xKE1"
+Nats-Msg-Id: modbus-01:equipo-1:velocidad:1795766865849469066
+
+{"fuente":"modbus-01","activo":"equipo-1","variable":"velocidad","unidad":"rad/s","valor":100.00736613927509,"timestamp":1795766865849469066}
+
+
+[#63] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.6wQh8q9V"
+Nats-Msg-Id: modbus-01:equipo-1:energia:1795766865849469066
+
+{"fuente":"modbus-01","activo":"equipo-1","variable":"energia","unidad":"J","valor":360734400,"timestamp":1795766865849469066}
+
+
+[#64] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.K6LTRAln"
+Nats-Msg-Id: modbus-01:equipo-2:temperatura:1795766865849469066
+
+{"fuente":"modbus-01","activo":"equipo-2","variable":"temperatura","unidad":"°C","valor":-1.8,"timestamp":1795766865849469066}
+
+
+[#65] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.zIwufacR"
+Nats-Msg-Id: modbus-01:equipo-2:velocidad:1795766865849469066
+
+{"fuente":"modbus-01","activo":"equipo-2","variable":"velocidad","unidad":"rad/s","valor":110.47934165124107,"timestamp":1795766865849469066}
+
+
+[#66] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.GbBIOYtF"
+Nats-Msg-Id: modbus-01:equipo-2:energia:1795766865849469066
+
+{"fuente":"modbus-01","activo":"equipo-2","variable":"energia","unidad":"J","valor":721468800,"timestamp":1795766865849469066}
+
+
+[#67] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.wibCCVQz"
+Nats-Msg-Id: modbus-01:equipo-3:temperatura:1795766865849469066
+
+{"fuente":"modbus-01","activo":"equipo-3","variable":"temperatura","unidad":"°C","valor":8.200000000000001,"timestamp":1795766865849469066}
+
+
+[#68] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.7t98UxEA"
+Nats-Msg-Id: modbus-01:equipo-3:velocidad:1795766865849469066
+
+{"fuente":"modbus-01","activo":"equipo-3","variable":"velocidad","unidad":"rad/s","valor":120.95131716320705,"timestamp":1795766865849469066}
+
+
+[#69] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.XfliLwHs"
+Nats-Msg-Id: modbus-01:equipo-3:energia:1795766865849469066
+
+{"fuente":"modbus-01","activo":"equipo-3","variable":"energia","unidad":"J","valor":1082203200,"timestamp":1795766865849469066}
+
+
+[#70] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.TsRpCCdE"
+Nats-Msg-Id: modbus-01:equipo-4:temperatura:1795766865849469066
+
+{"fuente":"modbus-01","activo":"equipo-4","variable":"temperatura","unidad":"°C","valor":18.2,"timestamp":1795766865849469066}
+
+
+[#71] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.S63G65Cc"
+Nats-Msg-Id: modbus-01:equipo-4:velocidad:1795766865849469066
+
+{"fuente":"modbus-01","activo":"equipo-4","variable":"velocidad","unidad":"rad/s","valor":131.42329267517303,"timestamp":1795766865849469066}
+
+
+[#72] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.XwJfyBVO"
+Nats-Msg-Id: modbus-01:equipo-4:energia:1795766865849469066
+
+{"fuente":"modbus-01","activo":"equipo-4","variable":"energia","unidad":"J","valor":1442937600,"timestamp":1795766865849469066}
+
+
+[#73] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.bwjykLuW"
+Nats-Msg-Id: modbus-01:equipo-5:temperatura:1795766865849469066
+
+{"fuente":"modbus-01","activo":"equipo-5","variable":"temperatura","unidad":"°C","valor":28.200000000000003,"timestamp":1795766865849469066}
+
+
+[#74] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.dtqNo2nC"
+Nats-Msg-Id: modbus-01:equipo-5:velocidad:1795766865849469066
+
+{"fuente":"modbus-01","activo":"equipo-5","variable":"velocidad","unidad":"rad/s","valor":141.895268187139,"timestamp":1795766865849469066}
+
+
+[#75] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.3b0nmNsH"
+Nats-Msg-Id: modbus-01:equipo-5:energia:1795766865849469066
+
+{"fuente":"modbus-01","activo":"equipo-5","variable":"energia","unidad":"J","valor":1803672000,"timestamp":1795766865849469066}
+
+
+[#76] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.sZcIUbtc"
+Nats-Msg-Id: modbus-01:equipo-6:temperatura:1795766865849469066
+
+{"fuente":"modbus-01","activo":"equipo-6","variable":"temperatura","unidad":"°C","valor":38.2,"timestamp":1795766865849469066}
+
+
+[#77] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.EaPoJbXU"
+Nats-Msg-Id: modbus-01:equipo-6:velocidad:1795766865849469066
+
+{"fuente":"modbus-01","activo":"equipo-6","variable":"velocidad","unidad":"rad/s","valor":152.367243699105,"timestamp":1795766865849469066}
+
+
+[#78] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.lNekdNm3"
+Nats-Msg-Id: modbus-01:equipo-6:energia:1795766865849469066
+
+{"fuente":"modbus-01","activo":"equipo-6","variable":"energia","unidad":"J","valor":2164406400,"timestamp":1795766865849469066}
+
+
+[#79] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.MINQYMzG"
+Nats-Msg-Id: modbus-01:equipo-7:temperatura:1795766865849469066
+
+{"fuente":"modbus-01","activo":"equipo-7","variable":"temperatura","unidad":"°C","valor":48.2,"timestamp":1795766865849469066}
+
+
+[#80] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.itmdoXt6"
+Nats-Msg-Id: modbus-01:equipo-7:velocidad:1795766865849469066
+
+{"fuente":"modbus-01","activo":"equipo-7","variable":"velocidad","unidad":"rad/s","valor":162.83921921107097,"timestamp":1795766865849469066}
+
+
+[#81] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.bkzHkZ7d"
+Nats-Msg-Id: modbus-01:equipo-7:energia:1795766865849469066
+
+{"fuente":"modbus-01","activo":"equipo-7","variable":"energia","unidad":"J","valor":2525140800,"timestamp":1795766865849469066}
+
+
+[#82] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.W1aPLVbj"
+Nats-Msg-Id: modbus-01:equipo-8:temperatura:1795766865849469066
+
+{"fuente":"modbus-01","activo":"equipo-8","variable":"temperatura","unidad":"°C","valor":58.2,"timestamp":1795766865849469066}
+
+
+[#83] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.r3854Zcg"
+Nats-Msg-Id: modbus-01:equipo-8:velocidad:1795766865849469066
+
+{"fuente":"modbus-01","activo":"equipo-8","variable":"velocidad","unidad":"rad/s","valor":173.31119472303695,"timestamp":1795766865849469066}
+
+
+[#84] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.t5u64AJX"
+Nats-Msg-Id: modbus-01:equipo-8:energia:1795766865849469066
+
+{"fuente":"modbus-01","activo":"equipo-8","variable":"energia","unidad":"J","valor":2885875200,"timestamp":1795766865849469066}
+
+
+[#85] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.qTwQgN6l"
+Nats-Msg-Id: modbus-01:equipo-9:temperatura:1795766865849469066
+
+{"fuente":"modbus-01","activo":"equipo-9","variable":"temperatura","unidad":"°C","valor":68.2,"timestamp":1795766865849469066}
+
+
+[#86] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.EtxsjBb1"
+Nats-Msg-Id: modbus-01:equipo-9:velocidad:1795766865849469066
+
+{"fuente":"modbus-01","activo":"equipo-9","variable":"velocidad","unidad":"rad/s","valor":183.78317023500293,"timestamp":1795766865849469066}
+
+
+[#87] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.BkQHuSxI"
+Nats-Msg-Id: modbus-01:equipo-9:energia:1795766865849469066
+
+{"fuente":"modbus-01","activo":"equipo-9","variable":"energia","unidad":"J","valor":3246609600,"timestamp":1795766865849469066}
+
+
+[#88] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.unlYLBh1"
+Nats-Msg-Id: modbus-01:equipo-10:temperatura:1795766865849469066
+
+{"fuente":"modbus-01","activo":"equipo-10","variable":"temperatura","unidad":"°C","valor":78.2,"timestamp":1795766865849469066}
+
+
+[#89] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.fEZX2M46"
+Nats-Msg-Id: modbus-01:equipo-10:velocidad:1795766865849469066
+
+{"fuente":"modbus-01","activo":"equipo-10","variable":"velocidad","unidad":"rad/s","valor":194.25514574696888,"timestamp":1795766865849469066}
+
+
+[#90] Received on "telemetria.modbus-01" with reply "_INBOX.HUQf4Fl6erEzGUO8GFNDMK.RKeQR39f"
+Nats-Msg-Id: modbus-01:equipo-10:energia:1795766865849469066
+
+{"fuente":"modbus-01","activo":"equipo-10","variable":"energia","unidad":"J","valor":3607344000,"timestamp":1795766865849469066}
+
+

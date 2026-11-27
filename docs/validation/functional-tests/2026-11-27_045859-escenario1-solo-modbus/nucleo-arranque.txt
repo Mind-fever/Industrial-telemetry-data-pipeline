@@ -1,0 +1,12 @@
+2026/11/27 08:04:33 mapeo de modbus-01: 30 entradas
+2026/11/27 08:04:33 stream TELEMETRIA: subjects=[telemetria.>] retencion=WorkQueue almacenamiento=File descarte=DiscardNew max_bytes=67108864 duplicados=2m0s
+2026/11/27 08:04:33 núcleo escuchando en :8080
+2026/11/27 08:04:33 recibidas=0 publicadas=0 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=0
+2026/11/27 08:04:33 métricas: publicación sin confirmar (se registra solo la primera hasta la próxima confirmada): nats: no response from stream
+2026/11/27 08:04:43 recibidas=300 publicadas=300 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=1
+2026/11/27 08:04:53 recibidas=600 publicadas=600 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=2
+2026/11/27 08:04:53 métricas: publicación confirmada otra vez
+2026/11/27 08:05:03 recibidas=900 publicadas=900 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=2
+2026/11/27 08:05:13 recibidas=1200 publicadas=1200 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=2
+2026/11/27 08:05:23 recibidas=1500 publicadas=1500 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=2
+2026/11/27 08:05:33 recibidas=1800 publicadas=1800 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=2

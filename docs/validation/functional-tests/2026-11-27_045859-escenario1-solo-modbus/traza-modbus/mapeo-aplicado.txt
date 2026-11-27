@@ -1,0 +1,2 @@
+archivo: C:\Repos\Industrial-telemetry-data-pipeline\config\mapeos\modbus-01.yaml
+  - {origen: "holding:0", activo: equipo-1, variable: temperatura, unidad: "°C", factor: 0.1, desplazamiento: 0}

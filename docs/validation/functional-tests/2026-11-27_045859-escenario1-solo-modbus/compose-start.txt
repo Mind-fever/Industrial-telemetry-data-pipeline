@@ -1,0 +1,26 @@
+comando: docker compose -p ensayo-a11 start (desde C:\Repos\Industrial-telemetry-data-pipeline, rama a11-solo-modbus; sin up, para no recrear contenedores)
+inicio: 2026-11-27T11:42:47-03:00
+ Container ensayo-a11-influxdb-1  Starting
+ Container ensayo-a11-simulador-modbus-1  Starting
+ Container ensayo-a11-nats-1  Starting
+ Container ensayo-a11-simulador-modbus-1  Started
+ Container ensayo-a11-simulador-modbus-1  Waiting
+ Container ensayo-a11-influxdb-1  Started
+ Container ensayo-a11-influxdb-1  Waiting
+ Container ensayo-a11-nats-1  Started
+ Container ensayo-a11-nats-1  Waiting
+ Container ensayo-a11-simulador-modbus-1  Healthy
+ Container ensayo-a11-adaptador-modbus-1  Starting
+ Container ensayo-a11-influxdb-1  Healthy
+ Container ensayo-a11-grafana-1  Starting
+ Container ensayo-a11-nats-1  Healthy
+ Container ensayo-a11-nucleo-1  Starting
+ Container ensayo-a11-adaptador-modbus-1  Started
+ Container ensayo-a11-nucleo-1  Started
+ Container ensayo-a11-nucleo-1  Waiting
+ Container ensayo-a11-grafana-1  Started
+ Container ensayo-a11-nucleo-1  Healthy
+ Container ensayo-a11-persistencia-1  Starting
+ Container ensayo-a11-persistencia-1  Started
+código de salida: 0
+fin: 2026-11-27T11:43:10-03:00
