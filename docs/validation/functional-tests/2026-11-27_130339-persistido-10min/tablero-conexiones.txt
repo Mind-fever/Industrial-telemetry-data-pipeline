@@ -1,0 +1,25 @@
+hora: 2026-11-27T13:04:13-03:00
+comando: docker exec ensayo-a11-grafana-1 sh -c 'netstat -tn | grep :3000'
+tcp        0      0 ::ffff:172.24.0.6:3000  ::ffff:172.24.0.1:52674 ESTABLISHED 
+tcp        0      0 ::ffff:172.24.0.6:3000  ::ffff:172.24.0.1:52730 ESTABLISHED 
+tcp        0      0 ::1:49544               ::1:3000                TIME_WAIT   
+tcp        0      0 ::ffff:172.24.0.6:3000  ::ffff:172.24.0.1:52704 ESTABLISHED 
+tcp        0      0 ::1:35760               ::1:3000                TIME_WAIT   
+tcp        0      0 ::ffff:172.24.0.6:3000  ::ffff:172.24.0.1:52688 ESTABLISHED 
+tcp        0      0 ::ffff:172.24.0.6:3000  ::ffff:172.24.0.1:52676 ESTABLISHED 
+tcp        0      0 ::1:3000                ::1:35298               TIME_WAIT   
+tcp        0      0 ::1:35298               ::1:3000                TIME_WAIT   
+tcp        0      0 ::1:3000                ::1:33694               TIME_WAIT   
+tcp        0      0 ::1:3000                ::1:49544               TIME_WAIT   
+tcp        0      0 ::ffff:172.24.0.6:3000  ::ffff:172.24.0.1:52722 ESTABLISHED 
+tcp        0      0 ::1:3000                ::1:37492               TIME_WAIT   
+tcp        0      0 ::1:3000                ::1:33138               TIME_WAIT   
+tcp        0      0 ::ffff:172.24.0.6:3000  ::ffff:172.24.0.1:52706 ESTABLISHED 
+tcp        0      0 ::ffff:172.24.0.6:3000  ::ffff:172.24.0.1:52666 ESTABLISHED 
+tcp        0      0 ::ffff:172.24.0.6:3000  ::ffff:172.24.0.1:56474 ESTABLISHED 
+tcp        0      0 ::ffff:172.24.0.6:3000  ::ffff:172.24.0.1:47232 ESTABLISHED 
+tcp        0      0 ::ffff:172.24.0.6:3000  ::ffff:172.24.0.1:52636 ESTABLISHED 
+tcp        0      0 ::ffff:172.24.0.6:3000  ::ffff:172.24.0.1:52660 ESTABLISHED 
+tcp        0      0 ::ffff:172.24.0.6:3000  ::ffff:172.24.0.1:52648 ESTABLISHED 
+tcp        0      0 ::ffff:172.24.0.6:3000  ::ffff:172.24.0.1:52734 ESTABLISHED 
+lectura: conexiones ESTABLISHED desde 172.24.0.1 (la estación) indican un navegador con el tablero abierto; por eso la corrida declara -Tablero abierto

@@ -58,6 +58,38 @@ README de trabajo de A11. Lo completa el paso 5 junto con el entregable (`functi
 
 **Tiempo de tshark (`tshark-tiempos.txt`):** 2,4 s para las 2.373 tramas de la captura de la traza, con 0,8 s de arranque del contenedor. En el escenario 1, 581 tramas tardaron 5,0 s, con un arranque de 1,4 s. El tiempo depende más del arranque y del estado de la estación que de la cantidad de tramas: se mide a escala en el paso 4.
 
+**Captura del tablero (`tablero-despues.png`):** la misma vista que `tablero-antes.png`: `Fuente` en All, un rango de 5 minutos (de 12:35:00 a 12:40:00) y el panel `temperatura`, con el mismo `telemetria.json`. Las diez series `modbus-01 / equipo-N` siguen desde el principio y, desde las 12:35:23, aparecen las diez `mqtt-01 / compresor-N`, todas en °C.
+
+### Paso 4, porcentaje persistido en 10 minutos (`2026-11-27_130339-persistido-10min`)
+
+**Condiciones:** las dos fuentes en operación normal. Configuración efectiva con 0 diferencias. El tablero se declaró abierto: había conexiones establecidas desde la estación al puerto 3000 de Grafana (`tablero-conexiones.txt`). El porcentaje no depende de eso; es la condición que importa en A13.
+
+**Ventana:** la captura del broker quedó lista a las 13:04:21,958 y la de la entrada del núcleo a las 13:04:23,082. Las dos duraron 600 s.
+
+**Resultado (`porcentaje.txt`):** 36.000 de 36.000 identidades esperadas, persistidas con la misma unidad, el mismo timestamp y el valor dentro de la tolerancia (100 %). Son 18.000 de `modbus-01`, desde la entrada del núcleo, y 18.000 de `mqtt-01`, desde los 6.000 mensajes del broker. Sin faltantes, conflictos, identidades anteriores al inicio, lecturas no válidas ni mensajes no interpretados.
+
+**Cierre (`cierre.csv`):**
+1. Los simuladores se detuvieron a las 13:14:41.
+2. Los dos adaptadores informaron `pendientes` en 0 en una muestra posterior.
+3. El piso de confirmación de `persistencia` alcanzó la secuencia objetivo, 262.773.
+
+**Cruce MQTT:** 90 identidades vistas solo en el broker y 90 solo a la entrada del núcleo. Caen en los bordes de las dos ventanas, porque la captura del broker empezó y terminó unos dos segundos antes que la del núcleo. Las "solo broker" son de los primeros 2 s (13:04:20,5 a 13:04:22,5) y las "solo núcleo", de los últimos 2 s (13:14:20,5 a 13:14:22,5). Las primeras están en el denominador y figuran persistidas.
+
+**Primera ejecución cortada:**
+- `corrida-10min.ps1` se cortó después de que las dos capturas quedaron listas (`salida-corrida-10min-primera-ejecucion.txt`). Su función `Lanzar` devolvía también la línea que anotaba en la bitácora, y la espera de los procesos falló.
+- Las capturas son procesos aparte y siguieron sus 600 s.
+- `corrida-10min-continuacion.ps1` retomó los pasos 3 a 5 sobre esos mismos procesos, identificados por el PID que había anotado la bitácora (46100 y 51348). Exigió `completa: si` en las dos capturas, detuvo los simuladores, calculó el porcentaje y tomó los contadores, sumando las líneas a la misma `bitacora.txt`.
+- `corrida-10min.ps1` queda como se ejecutó.
+
+### Paso 4, casos MQTT controlados (`2026-11-27_131606-casos-mqtt`)
+
+Se corrieron después del porcentaje, con los simuladores detenidos, para que no se mezclaran con la ventana medida (script `casos-mqtt.ps1`). Coinciden los siete controles de `casos-resumen.txt`.
+- **Ejemplo de A5:** el payload de A5, 5.6, tal cual, sin `temperatura_c`. `publicar-mqtt.ps1` comprobó que sus dos identidades no tenían puntos previos. Quedaron persistidas y correctas, con un solo punto cada una: 125 kPa y 1, en `1794830400250000000`.
+- **Repetido** (una reentrega QoS 1, con `-RepeticionDe ejemplo-a5`): el núcleo recibió cuatro lecturas, todas con el timestamp de A5. Publicó 2 y reconoció 2 como duplicadas por el `Nats-Msg-Id`. Siguen dos puntos.
+- **Timestamp inválido** (sin zona horaria): el adaptador no envió nada de ese payload. Sus rechazos locales subieron 5: tres por ese payload y uno por cada publicación de A5, por la falta de `temperatura_c` (`adaptador-mqtt-rechazos.txt`, con el motivo de cada uno).
+- **El conteo informativo:** `porcentaje.txt` informa 2 campos que el adaptador rechazaría, no 5. El script cuenta los campos presentes en un payload con timestamp inválido, no los campos declarados que faltan.
+- **Simuladores:** quedaron detenidos al terminar.
+
 ### Para el paso 3 (revisión de Codex del paso 2)
 
 **Comparación de contenedores:** va contra la foto tomada después del reinicio (`contenedores-despues-del-reinicio.csv`), no contra la primera. Tiene que mostrar que el núcleo, la persistencia y Grafana conservan los mismos IDs de contenedor e imagen, con un arranque nuevo solo en el núcleo y el mismo arranque en los otros dos. Que sigan siendo los mismos contenedores y la misma imagen es lo que sostiene que el núcleo que procesa MQTT es el compilado en la rama base. Las dos fotos muestran qué servicio volvió a arrancar entre una y otra, no cuántas veces arrancó el núcleo.

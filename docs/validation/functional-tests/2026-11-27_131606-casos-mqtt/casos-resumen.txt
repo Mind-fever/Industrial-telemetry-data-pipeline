@@ -1,0 +1,20 @@
+tres casos MQTT controlados, con los simuladores detenidos
+calculado: 2026-11-27T13:17:36.311-03:00
+diferencia de nucleo.recibidas: 4
+diferencia de nucleo.publicadas: 2
+diferencia de nucleo.duplicadas: 2
+diferencia de nucleo.rechazadas: 0
+diferencia de adaptador-mqtt-01.recibidos: 3
+diferencia de adaptador-mqtt-01.enviadas: 4
+diferencia de adaptador-mqtt-01.rechazadas: 5
+lecturas a la entrada del núcleo: 4 (planta/linea1/compresor-2:en_marcha@1794830400250000000, planta/linea1/compresor-2:presion_bar@1794830400250000000, planta/linea1/compresor-2:en_marcha@1794830400250000000, planta/linea1/compresor-2:presion_bar@1794830400250000000)
+puntos en 1794830400250000000: en_marcha=1 1, presion=125 kPa
+porcentaje: estado: observado; total: 2 de 2 identidades esperadas, 100 % (falta: 0, unidad distinta: 0, valor distinto: 0, conflicto: 0, anterior al inicio: 0)
+
+coincide: nucleo no se reinició entre las dos muestras de contadores
+coincide: adaptador-mqtt-01 no se reinició entre las dos muestras de contadores
+coincide: ejemplo de A5: sus dos identidades están persistidas y correctas
+coincide: ejemplo de A5: un solo punto por identidad, 125 kPa y 1
+coincide: repetido: el núcleo recibió 4 lecturas, todas con el timestamp de A5
+coincide: repetido: el núcleo publicó 2 y reconoció 2 como duplicadas (las dos de la repetición)
+coincide: timestamp inválido: el adaptador no envió nada de ese payload y rechazó localmente sus tres campos (más uno por cada A5, sin temperatura_c)

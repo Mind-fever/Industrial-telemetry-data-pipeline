@@ -1,0 +1,2 @@
+Captura de nucleo lista a las 2026-11-27T13:16:14.495-03:00
+Captura de nucleo en C:\Repos\Industrial-telemetry-data-pipeline\docs\validation\functional-tests\2026-11-27_131606-casos-mqtt, completa: si

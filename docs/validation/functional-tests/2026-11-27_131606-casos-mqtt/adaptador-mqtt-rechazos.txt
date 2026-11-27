@@ -1,0 +1,4 @@
+comando: docker logs -t ensayo-a11-adaptador-mqtt-1, líneas de los casos (16:16 UTC)
+2026-11-27T16:16:16.364336716Z 2026/11/27 16:16:16 planta/linea1/compresor-2: 1 campos rechazados [temperatura_c]: falta el campo
+2026-11-27T16:16:21.061418269Z 2026/11/27 16:16:21 planta/linea1/compresor-2: 1 campos rechazados [temperatura_c]: falta el campo
+2026-11-27T16:16:25.644740997Z 2026/11/27 16:16:25 planta/linea1/compresor-2: 3 campos rechazados [en_marcha presion_bar temperatura_c]: timestamp inválido en "ts": "2026-11-16 09:00:00" no es RFC 3339 con zona horaria y como máximo nueve decimales

@@ -1,0 +1,3 @@
+﻿"fuente","activo","variable","unidad","timestamp","hora","valor_esperado","unidad_encontrada","valor_encontrado","estado","procedencia","origen"
+"mqtt-01","compresor-2","presion","kPa","1794830400250000000","2026-11-16T09:00:00.250-03:00","125","kPa","125","correcta","publicación comprobada","planta/linea1/compresor-2:presion_bar"
+"mqtt-01","compresor-2","en_marcha","1","1794830400250000000","2026-11-16T09:00:00.250-03:00","1","1","1","correcta","publicación comprobada","planta/linea1/compresor-2:en_marcha"
