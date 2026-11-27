@@ -1,0 +1,1 @@
+﻿medido: 2026-11-27T12:38:33.895-03:00 imagen: a11-captura:tcpdump-4.99.6-r1-tshark-4.6.9-r0 arranque de un contenedor vacío de la misma imagen (docker run --rm, true): 0.784 s; la decodificación incluye uno traza-mqtt/captura-nucleo.pcap.gz: 67652 B comprimido, 2373 tramas, 2373 lecturas, Lecturas-De-Pcap 2.366 s

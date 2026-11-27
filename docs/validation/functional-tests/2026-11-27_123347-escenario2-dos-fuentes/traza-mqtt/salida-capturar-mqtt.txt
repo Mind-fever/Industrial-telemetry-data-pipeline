@@ -1,0 +1,2 @@
+Captura MQTT lista a las 2026-11-27T12:37:24.181-03:00
+Captura MQTT en C:\Repos\Industrial-telemetry-data-pipeline\docs\validation\functional-tests\2026-11-27_123347-escenario2-dos-fuentes\traza-mqtt, 401 mensajes, completa: si

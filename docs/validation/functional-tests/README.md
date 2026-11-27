@@ -27,6 +27,37 @@ README de trabajo de A11. Lo completa el paso 5 junto con el entregable (`functi
 - La línea está intacta en el archivo crudo, leído en solo lectura desde un contenedor (`nucleo-rearranque.txt`): "14:42:59 mapeo de modbus-01: 30 entradas".
 - Los logs de los demás contenedores pueden tener el mismo problema. Un script que lea un log entero con `docker logs` (por ejemplo, `hitos-corte.ps1` con el de la persistencia) tiene que tenerlo en cuenta en este proyecto.
 
+### Escenario 2, Modbus y MQTT (`2026-11-27_123347-escenario2-dos-fuentes`)
+
+**Procedimiento:** desde la carpeta principal, ya en `main` (`c928a77`), con `ensayo-a11` corriendo:
+1. `COMPOSE_PARALLEL_LIMIT=1 docker compose -p ensayo-a11 up -d --build --wait --no-recreate mosquitto simulador-mqtt adaptador-mqtt` (`compose-up-mqtt.txt`).
+2. `docker compose -p ensayo-a11 restart nucleo` (`compose-restart-nucleo.txt`).
+
+**Verificación previa (`verificacion-no-recreate.txt`):** el mismo `up` con `--dry-run` construye solo las imágenes de `adaptador-mqtt` y `simulador-mqtt`, y crea y arranca solo los tres servicios MQTT. Además, el hash de configuración de Compose de los siete servicios que corrían es igual al de su contenedor: aunque faltara `--no-recreate`, Compose no tenía nada que recrear.
+
+**Lo que costó sumar la fuente (`diff-base.txt`, `reutilizacion.txt`):**
+- `git diff b6853d8 a2ab5a2` toca 18 archivos: el adaptador y el simulador MQTT, la configuración del adaptador, el mapeo `mqtt-01.yaml`, `mosquitto.conf`, `docker-compose.yml`, `go.mod`, `go.sum` y `cmd/nucleo/mapeo_test.go`.
+- Fuera de `mapeo_test.go`, `cmd/nucleo`, `cmd/persistencia`, `internal` y `deployments/grafana` no tienen cambios, ni contra `a2ab5a2` ni contra `HEAD`. El diff de `mapeo_test.go` está aparte, en el mismo archivo.
+
+**Contenedores (`contenedores-despues-de-sumar-mqtt-comparacion.txt`):** comparados con `contenedores-despues-del-reinicio.csv`, el núcleo, la persistencia y Grafana conservan el mismo contenedor y la misma imagen. Solo el núcleo tiene un arranque nuevo (15:35:23 UTC); la persistencia y Grafana mantienen el suyo, igual que NATS, InfluxDB y los servicios Modbus. Los únicos nuevos son los tres servicios MQTT. El núcleo que procesa MQTT es el mismo contenedor, con la misma imagen, que se construyó en la rama base. Las dos fotos muestran qué servicio volvió a arrancar entre una y otra, no cuántas veces arrancó.
+
+**Arranque del núcleo nuevo (`nucleo-reinicio.txt`):**
+- Cargó `mapeo de modbus-01: 30 entradas` y `mapeo de mqtt-01: 30 entradas`, y en los 10 s siguientes recibió 638 lecturas, con las dos fuentes.
+- La muestra de cierre del núcleo anterior dice `rechazadas=0`: ninguna lectura MQTT llegó al núcleo antes de que tuviera el mapeo.
+- El log del adaptador MQTT lo explica (`adaptador-mqtt-arranque.txt`): se suscribió a las 15:35:23,61 y su primer envío, a las 15:35:23,68, cayó durante el reinicio del núcleo ("connection refused"). Quedó en el buffer y se entregó un segundo después.
+- Con el orden aprobado (`up` y después `restart`), una lectura que llegara antes del reinicio habría recibido un 422 y se habría contado como rechazada (A5, 5.4). Esta vez no pasó por cómo cayeron los tiempos.
+
+**Configuración efectiva:** 46 controles y 0 diferencias. En InfluxDB (`etiquetas.txt`) están las fuentes `modbus-01` y `mqtt-01`, `temperatura` tiene una sola unidad (°C) y aparecen los diez compresores.
+
+**Traza MQTT (`traza-mqtt/resumen.txt`, script `traza-mqtt.ps1`):** coinciden los 21 controles.
+- Se publicó en `planta/linea1/compresor-2` un payload con un timestamp con dígitos debajo del milisegundo (`2026-11-27T12:37:26.456123457-03:00`, es decir `1795793846456123457`) y valores que el simulador no produce (1,2345 bar y 33,3333 °C). El script lo eligió por ese contenido: hay uno solo en el broker.
+- Las tres lecturas, los tres eventos (`mqtt-01:compresor-2:<variable>:1795793846456123457`) y los tres puntos tienen el mismo timestamp, la fuente `mqtt-01` y el valor y la unidad del mapeo (123,45 kPa, 33,3333 °C y 1).
+- La temperatura MQTT usa el mismo nombre canónico y la misma unidad que la Modbus, con su propia fuente y activo.
+- El evento trae 123.44999999999999, que es 1,2345 × 100 en float64, y la respuesta cruda de InfluxDB (`influx-respuesta.json`) trae el mismo número. El 123.45 que muestra `resumen.txt` para el punto viene de cómo PowerShell 5.1 convierte el número del JSON (pasa por `[decimal]`). El control lo compara con tolerancia y la respuesta cruda confirma el valor exacto.
+- `nats sub` terminó por el plazo de 30 s, con código 143 (SIGTERM de `timeout`).
+
+**Tiempo de tshark (`tshark-tiempos.txt`):** 2,4 s para las 2.373 tramas de la captura de la traza, con 0,8 s de arranque del contenedor. En el escenario 1, 581 tramas tardaron 5,0 s, con un arranque de 1,4 s. El tiempo depende más del arranque y del estado de la estación que de la cantidad de tramas: se mide a escala en el paso 4.
+
 ### Para el paso 3 (revisión de Codex del paso 2)
 
 **Comparación de contenedores:** va contra la foto tomada después del reinicio (`contenedores-despues-del-reinicio.csv`), no contra la primera. Tiene que mostrar que el núcleo, la persistencia y Grafana conservan los mismos IDs de contenedor e imagen, con un arranque nuevo solo en el núcleo y el mismo arranque en los otros dos. Que sigan siendo los mismos contenedores y la misma imagen es lo que sostiene que el núcleo que procesa MQTT es el compilado en la rama base. Las dos fotos muestran qué servicio volvió a arrancar entre una y otra, no cuántas veces arrancó el núcleo.

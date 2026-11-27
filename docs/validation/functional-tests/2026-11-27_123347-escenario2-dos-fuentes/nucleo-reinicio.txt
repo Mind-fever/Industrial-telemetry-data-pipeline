@@ -1,0 +1,9 @@
+2026-11-27T15:35:19.464238221Z 2026/11/27 15:35:19 recibidas=94200 publicadas=94200 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=0
+2026-11-27T15:35:23.001388470Z 2026/11/27 15:35:23 recibidas=94290 publicadas=94290 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=0
+2026-11-27T15:35:23.001893349Z 2026/11/27 15:35:23 núcleo detenido
+2026-11-27T15:35:23.639962507Z 2026/11/27 15:35:23 mapeo de modbus-01: 30 entradas
+2026-11-27T15:35:23.639998251Z 2026/11/27 15:35:23 mapeo de mqtt-01: 30 entradas
+2026-11-27T15:35:23.685801525Z 2026/11/27 15:35:23 stream TELEMETRIA: subjects=[telemetria.>] retencion=WorkQueue almacenamiento=File descarte=DiscardNew max_bytes=67108864 duplicados=2m0s
+2026-11-27T15:35:23.685819935Z 2026/11/27 15:35:23 núcleo escuchando en :8080
+2026-11-27T15:35:23.686409975Z 2026/11/27 15:35:23 recibidas=0 publicadas=0 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=0
+2026-11-27T15:35:33.686628722Z 2026/11/27 15:35:33 recibidas=638 publicadas=638 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=0

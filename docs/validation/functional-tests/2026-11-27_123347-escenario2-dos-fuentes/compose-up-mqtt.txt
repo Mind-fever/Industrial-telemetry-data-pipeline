@@ -1,0 +1,63 @@
+comando: COMPOSE_PARALLEL_LIMIT=1 docker compose -p ensayo-a11 up -d --build --wait --no-recreate mosquitto simulador-mqtt adaptador-mqtt (desde C:\Repos\Industrial-telemetry-data-pipeline, main c928a77)
+inicio: 2026-11-27T12:34:26-03:00
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ adaptador-mqtt  Built
+ simulador-mqtt  Built
+ Container ensayo-a11-mosquitto-1  Creating
+ Container ensayo-a11-mosquitto-1  Created
+ Container ensayo-a11-adaptador-mqtt-1  Creating
+ Container ensayo-a11-simulador-mqtt-1  Creating
+ Container ensayo-a11-adaptador-mqtt-1  Created
+ Container ensayo-a11-simulador-mqtt-1  Created
+ Container ensayo-a11-mosquitto-1  Starting
+ Container ensayo-a11-mosquitto-1  Started
+ Container ensayo-a11-mosquitto-1  Waiting
+ Container ensayo-a11-mosquitto-1  Waiting
+ Container ensayo-a11-mosquitto-1  Healthy
+ Container ensayo-a11-simulador-mqtt-1  Starting
+ Container ensayo-a11-mosquitto-1  Healthy
+ Container ensayo-a11-adaptador-mqtt-1  Starting
+ Container ensayo-a11-adaptador-mqtt-1  Started
+ Container ensayo-a11-simulador-mqtt-1  Started
+ Container ensayo-a11-mosquitto-1  Waiting
+ Container ensayo-a11-simulador-mqtt-1  Waiting
+ Container ensayo-a11-adaptador-mqtt-1  Waiting
+ Container ensayo-a11-simulador-mqtt-1  Healthy
+ Container ensayo-a11-mosquitto-1  Healthy
+ Container ensayo-a11-adaptador-mqtt-1  Healthy
+código de salida: 0
+fin: 2026-11-27T12:35:22-03:00

@@ -1,0 +1,45 @@
+traza de un payload MQTT conocido, escenario 2 (Modbus y MQTT)
+calculada: 2026-11-27T12:38:08.465-03:00
+
+1. publicación: Publicado traza-mqtt en planta/linea1/compresor-2 a las 2026-11-27T12:37:27.693-03:00 (3 identidades sin puntos previos)
+   topic planta/linea1/compresor-2, payload {"ts":"2026-11-27T12:37:26.456123457-03:00","presion_bar":1.2345,"temperatura_c":33.3333,"en_marcha":true}
+   timestamp del payload 2026-11-27T12:37:26.456123457-03:00 = 1795793846456123457 ns (2026-11-27T12:37:26.456-03:00)
+2. mensaje en el broker, único con ese payload, recibido por el suscriptor a las 2026-11-27T12:37:27.777-03:00
+3. presion_bar
+   lectura que entra al núcleo: fuente mqtt-01, origen planta/linea1/compresor-2:presion_bar, valor 1.2345, timestamp 1795793846456123457, capturada a las 2026-11-27T12:37:27.779-03:00
+   mapeo: activo compresor-2, variable presion, unidad kPa, factor 100, desplazamiento 0; valor esperado 123.44999999999999
+   evento en el bus, Nats-Msg-Id mqtt-01:compresor-2:presion:1795793846456123457: {"fuente":"mqtt-01","activo":"compresor-2","variable":"presion","unidad":"kPa","valor":123.44999999999999,"timestamp":1795793846456123457}
+   punto en InfluxDB: variable presion, unidad kPa, valor 123.45, timestamp 1795793846456123457
+4. temperatura_c
+   lectura que entra al núcleo: fuente mqtt-01, origen planta/linea1/compresor-2:temperatura_c, valor 33.3333, timestamp 1795793846456123457, capturada a las 2026-11-27T12:37:27.780-03:00
+   mapeo: activo compresor-2, variable temperatura, unidad °C, factor 1, desplazamiento 0; valor esperado 33.3333
+   evento en el bus, Nats-Msg-Id mqtt-01:compresor-2:temperatura:1795793846456123457: {"fuente":"mqtt-01","activo":"compresor-2","variable":"temperatura","unidad":"°C","valor":33.3333,"timestamp":1795793846456123457}
+   punto en InfluxDB: variable temperatura, unidad °C, valor 33.3333, timestamp 1795793846456123457
+5. en_marcha
+   lectura que entra al núcleo: fuente mqtt-01, origen planta/linea1/compresor-2:en_marcha, valor 1, timestamp 1795793846456123457, capturada a las 2026-11-27T12:37:27.778-03:00
+   mapeo: activo compresor-2, variable en_marcha, unidad 1, factor 1, desplazamiento 0; valor esperado 1
+   evento en el bus, Nats-Msg-Id mqtt-01:compresor-2:en_marcha:1795793846456123457: {"fuente":"mqtt-01","activo":"compresor-2","variable":"en_marcha","unidad":"1","valor":1,"timestamp":1795793846456123457}
+   punto en InfluxDB: variable en_marcha, unidad 1, valor 1, timestamp 1795793846456123457
+6. temperatura de las dos fuentes: mqtt-01 compresor-2 -> temperatura en °C; modbus-01 equipo-1 -> temperatura en °C
+
+coincide: el broker tiene un solo mensaje con el payload publicado
+coincide: nats sub terminó por el plazo o por la cuenta (código 143)
+coincide: presion_bar: una sola lectura a la entrada del núcleo, con el valor del payload
+coincide: presion_bar: el evento está en el bus y su fuente es la de la lectura
+coincide: presion_bar: el evento tiene el activo, la variable y la unidad del mapeo
+coincide: presion_bar: el evento tiene el valor esperado
+coincide: presion_bar: el timestamp no cambia entre el payload, la lectura, el evento y el punto
+coincide: presion_bar: el punto tiene el valor y la unidad del evento
+coincide: temperatura_c: una sola lectura a la entrada del núcleo, con el valor del payload
+coincide: temperatura_c: el evento está en el bus y su fuente es la de la lectura
+coincide: temperatura_c: el evento tiene el activo, la variable y la unidad del mapeo
+coincide: temperatura_c: el evento tiene el valor esperado
+coincide: temperatura_c: el timestamp no cambia entre el payload, la lectura, el evento y el punto
+coincide: temperatura_c: el punto tiene el valor y la unidad del evento
+coincide: en_marcha: una sola lectura a la entrada del núcleo, con el valor del payload
+coincide: en_marcha: el evento está en el bus y su fuente es la de la lectura
+coincide: en_marcha: el evento tiene el activo, la variable y la unidad del mapeo
+coincide: en_marcha: el evento tiene el valor esperado
+coincide: en_marcha: el timestamp no cambia entre el payload, la lectura, el evento y el punto
+coincide: en_marcha: el punto tiene el valor y la unidad del evento
+coincide: la temperatura MQTT usa el mismo nombre canónico y la misma unidad que la Modbus, con su propia fuente y activo

@@ -1,0 +1,9 @@
+comparación de contenedores-antes-de-sumar-mqtt.csv con ..\2026-11-27_045859-escenario1-solo-modbus\contenedores-despues-del-reinicio.csv (2026-11-27T12:33:55.437-03:00)
+Muestra qué servicio volvió a arrancar entre las dos fotos, no cuántas veces arrancó.
+adaptador-modbus: contenedor mismo, imagen misma, arranque el mismo (2026-11-27T14:42:59.138693375Z)
+grafana: contenedor mismo, imagen misma, arranque el mismo (2026-11-27T14:42:59.413519041Z)
+influxdb: contenedor mismo, imagen misma, arranque el mismo (2026-11-27T14:42:48.30499161Z)
+nats: contenedor mismo, imagen misma, arranque el mismo (2026-11-27T14:42:48.313032412Z)
+nucleo: contenedor mismo, imagen misma, arranque el mismo (2026-11-27T14:42:59.412217026Z)
+persistencia: contenedor mismo, imagen misma, arranque el mismo (2026-11-27T14:43:10.228094279Z)
+simulador-modbus: contenedor mismo, imagen misma, arranque el mismo (2026-11-27T14:42:48.239130848Z)

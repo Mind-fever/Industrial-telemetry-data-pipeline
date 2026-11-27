@@ -1,0 +1,43 @@
+diff de la rama base reconstruida (a11-solo-modbus, b6853d8) a la base del diff de A11 (a2ab5a2): lo que costó sumar la segunda fuente
+generado: 2026-11-27T12:33:48-03:00, desde main en c928a773fb52ed51838c9e380deac3f723dbf70b
+
+== git diff --stat b6853d8 a2ab5a2
+ cmd/adaptador-mqtt/adaptador.go        |  56 +++++++++
+ cmd/adaptador-mqtt/adaptador_test.go   |  99 ++++++++++++++++
+ cmd/adaptador-mqtt/config.go           | 102 ++++++++++++++++
+ cmd/adaptador-mqtt/main.go             | 195 +++++++++++++++++++++++++++++++
+ cmd/adaptador-mqtt/payload.go          | 208 +++++++++++++++++++++++++++++++++
+ cmd/adaptador-mqtt/payload_test.go     | 199 +++++++++++++++++++++++++++++++
+ cmd/adaptador-mqtt/suscripcion.go      |  81 +++++++++++++
+ cmd/adaptador-mqtt/suscripcion_test.go | 120 +++++++++++++++++++
+ cmd/nucleo/mapeo_test.go               |  23 +++-
+ cmd/simulador-mqtt/main.go             | 109 +++++++++++++++++
+ cmd/simulador-mqtt/payload.go          |  67 +++++++++++
+ cmd/simulador-mqtt/payload_test.go     |  78 +++++++++++++
+ config/adaptadores/mqtt-01.yaml        |  25 ++++
+ config/mapeos/mqtt-01.yaml             |  47 ++++++++
+ deployments/mosquitto/mosquitto.conf   |   6 +
+ docker-compose.yml                     |  46 ++++++++
+ go.mod                                 |   3 +
+ go.sum                                 |  18 +++
+ 18 files changed, 1476 insertions(+), 6 deletions(-)
+
+== git diff --name-status b6853d8 a2ab5a2
+A	cmd/adaptador-mqtt/adaptador.go
+A	cmd/adaptador-mqtt/adaptador_test.go
+A	cmd/adaptador-mqtt/config.go
+A	cmd/adaptador-mqtt/main.go
+A	cmd/adaptador-mqtt/payload.go
+A	cmd/adaptador-mqtt/payload_test.go
+A	cmd/adaptador-mqtt/suscripcion.go
+A	cmd/adaptador-mqtt/suscripcion_test.go
+M	cmd/nucleo/mapeo_test.go
+A	cmd/simulador-mqtt/main.go
+A	cmd/simulador-mqtt/payload.go
+A	cmd/simulador-mqtt/payload_test.go
+A	config/adaptadores/mqtt-01.yaml
+A	config/mapeos/mqtt-01.yaml
+A	deployments/mosquitto/mosquitto.conf
+M	docker-compose.yml
+M	go.mod
+M	go.sum

@@ -1,0 +1,14 @@
+2026-11-27T15:35:23.560768358Z 2026/11/27 15:35:23 conectado a mqtt://mosquitto:1883
+2026-11-27T15:35:23.610714065Z 2026/11/27 15:35:23 suscripción: 10 con QoS 1, 0 con QoS 0, 0 rechazados
+2026-11-27T15:35:23.684244594Z 2026/11/27 15:35:23 núcleo no disponible, las lecturas quedan en el buffer: Post "http://nucleo:8080/lecturas": dial tcp 172.24.0.7:8080: connect: connection refused
+2026-11-27T15:35:24.691525047Z 2026/11/27 15:35:24 núcleo disponible otra vez
+2026-11-27T15:35:31.560673521Z 2026/11/27 15:35:31 recibidos=80 leidas=240 enviadas=240 rechazadas=0 descartadas=0 pendientes=0 metricas_no_publicadas=1
+2026-11-27T15:35:41.559202411Z 2026/11/27 15:35:41 recibidos=180 leidas=540 enviadas=540 rechazadas=0 descartadas=0 pendientes=0 metricas_no_publicadas=1
+2026-11-27T15:35:21.558341938Z 2026/11/27 15:35:21 adaptador mqtt-01: 10 topics, campos [presion_bar temperatura_c en_marcha], timestamp rfc3339, hacia http://nucleo:8080 (buffer de 10000)
+2026-11-27T15:35:21.558471748Z 2026/11/27 15:35:21 adaptador adaptador-mqtt-01: arranque=1795793721558312901
+2026-11-27T15:35:21.559192588Z 2026/11/27 15:35:21 recibidos=0 leidas=0 enviadas=0 rechazadas=0 descartadas=0 pendientes=0 metricas_no_publicadas=0
+2026-11-27T15:35:21.562094697Z 2026/11/27 15:35:21 NATS conectado a nats://nats:4222
+2026-11-27T15:35:23.560768358Z 2026/11/27 15:35:23 conectado a mqtt://mosquitto:1883
+2026-11-27T15:35:23.610714065Z 2026/11/27 15:35:23 suscripción: 10 con QoS 1, 0 con QoS 0, 0 rechazados
+2026-11-27T15:35:23.684244594Z 2026/11/27 15:35:23 núcleo no disponible, las lecturas quedan en el buffer: Post "http://nucleo:8080/lecturas": dial tcp 172.24.0.7:8080: connect: connection refused
+2026-11-27T15:35:24.691525047Z 2026/11/27 15:35:24 núcleo disponible otra vez

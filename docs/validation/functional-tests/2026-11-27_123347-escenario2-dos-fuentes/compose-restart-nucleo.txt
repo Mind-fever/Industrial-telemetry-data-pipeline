@@ -1,0 +1,6 @@
+comando: docker compose -p ensayo-a11 restart nucleo (el núcleo vuelve a leer config/mapeos, que ahora tiene mqtt-01.yaml)
+inicio: 2026-11-27T12:35:22-03:00
+ Container ensayo-a11-nucleo-1  Restarting
+ Container ensayo-a11-nucleo-1  Started
+código de salida: 0
+fin: 2026-11-27T12:35:23-03:00

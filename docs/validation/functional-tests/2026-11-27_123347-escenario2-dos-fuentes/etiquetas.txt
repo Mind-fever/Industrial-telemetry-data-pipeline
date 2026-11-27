@@ -1,0 +1,21 @@
+consultado: 2026-11-27T12:36:08.502-03:00
+SHOW TAG VALUES FROM telemetria WITH KEY = fuente
+  modbus-01
+  mqtt-01
+SHOW TAG VALUES FROM telemetria WITH KEY = unidad WHERE variable = 'temperatura'
+  °C
+SHOW TAG VALUES FROM telemetria WITH KEY = activo WHERE variable = 'temperatura' AND fuente = 'mqtt-01'
+  compresor-1
+  compresor-10
+  compresor-2
+  compresor-3
+  compresor-4
+  compresor-5
+  compresor-6
+  compresor-7
+  compresor-8
+  compresor-9
+SHOW TAG VALUES FROM telemetria WITH KEY = variable WHERE fuente = 'mqtt-01'
+  en_marcha
+  presion
+  temperatura

@@ -1,0 +1,44 @@
+verificación previa al up (generada: 2026-11-27T12:34:04-03:00, desde C:\Repos\Industrial-telemetry-data-pipeline en main c928a77)
+
+== docker compose version
+Docker Compose version v2.32.4-desktop.1
+
+== COMPOSE_PARALLEL_LIMIT=1 docker compose -p ensayo-a11 up -d --build --wait --no-recreate --dry-run mosquitto simulador-mqtt adaptador-mqtt
+ DRY-RUN MODE -  ==> ==> writing image dryRun-36a8de6edf90a9e77dcc86a2d795685e790dde51 
+ DRY-RUN MODE -  ==> ==> naming to ensayo-a11-adaptador-mqtt 
+ DRY-RUN MODE -  ==> ==> writing image dryRun-6f61c838f084fb3c6b164f6128f2366a8a297204 
+ DRY-RUN MODE -  ==> ==> naming to ensayo-a11-simulador-mqtt 
+ DRY-RUN MODE -  adaptador-mqtt  Built
+ DRY-RUN MODE -  simulador-mqtt  Built
+ DRY-RUN MODE -  Container ensayo-a11-mosquitto-1  Creating
+ DRY-RUN MODE -  Container ensayo-a11-mosquitto-1  Created
+ DRY-RUN MODE -  Container ensayo-a11-simulador-mqtt-1  Creating
+ DRY-RUN MODE -  Container ensayo-a11-adaptador-mqtt-1  Creating
+ DRY-RUN MODE -  Container ensayo-a11-simulador-mqtt-1  Created
+ DRY-RUN MODE -  Container ensayo-a11-adaptador-mqtt-1  Created
+ DRY-RUN MODE -  Container ensayo-a11-mosquitto-1  Starting
+ DRY-RUN MODE -  Container ensayo-a11-mosquitto-1  Started
+ DRY-RUN MODE -  Container ensayo-a11-mosquitto-1  Waiting
+ DRY-RUN MODE -  Container ensayo-a11-mosquitto-1  Waiting
+ DRY-RUN MODE -  Container ensayo-a11-mosquitto-1  Healthy
+ DRY-RUN MODE -  Container ensayo-a11-adaptador-mqtt-1  Starting
+ DRY-RUN MODE -  Container ensayo-a11-adaptador-mqtt-1  Started
+ DRY-RUN MODE -  Container ensayo-a11-mosquitto-1  Healthy
+ DRY-RUN MODE -  Container ensayo-a11-simulador-mqtt-1  Starting
+ DRY-RUN MODE -  Container ensayo-a11-simulador-mqtt-1  Started
+ DRY-RUN MODE -  Container ensayo-a11-mosquitto-1  Waiting
+ DRY-RUN MODE -  Container ensayo-a11-adaptador-mqtt-1  Waiting
+ DRY-RUN MODE -  Container ensayo-a11-simulador-mqtt-1  Waiting
+ DRY-RUN MODE -  Container ensayo-a11-adaptador-mqtt-1  Healthy
+ DRY-RUN MODE -  Container ensayo-a11-simulador-mqtt-1  Healthy
+ DRY-RUN MODE -  Container ensayo-a11-mosquitto-1  Healthy
+código de salida: 0
+
+== hash de configuración: compose (esta carpeta, en main) frente a la etiqueta del contenedor que corre
+nucleo: compose 9ed8389c48e9b8ed248d0b475ab549f910841515f9e36b390766e2b08a109ef8, contenedor 9ed8389c48e9b8ed248d0b475ab549f910841515f9e36b390766e2b08a109ef8, igual
+persistencia: compose f03f9063ad54eebb225230aaeb0d2f54d99b4e5042f69a8db87a3dca5ea6457e, contenedor f03f9063ad54eebb225230aaeb0d2f54d99b4e5042f69a8db87a3dca5ea6457e, igual
+grafana: compose 53a2966753c7e519bddcf85df14a2d88f1029ece8dad2ef89483b93029ed2579, contenedor 53a2966753c7e519bddcf85df14a2d88f1029ece8dad2ef89483b93029ed2579, igual
+nats: compose f26da900e916664fc1331ef0d72e4caa1e4da57711b6d6fea537094002b2d0e3, contenedor f26da900e916664fc1331ef0d72e4caa1e4da57711b6d6fea537094002b2d0e3, igual
+influxdb: compose 59ec5e938ee44baa5d9a4e4a1c86b3a1cb9c5a179011643d98713b2357a946d8, contenedor 59ec5e938ee44baa5d9a4e4a1c86b3a1cb9c5a179011643d98713b2357a946d8, igual
+adaptador-modbus: compose 95f165df2f649bd78cc365193af7c44e0aad1177d2f2d840d2f84ba7938f6fbf, contenedor 95f165df2f649bd78cc365193af7c44e0aad1177d2f2d840d2f84ba7938f6fbf, igual
+simulador-modbus: compose 313e42736baa5b816d176a79af3ed90473dc1ec78eb344186d17ec740b3b232a, contenedor 313e42736baa5b816d176a79af3ed90473dc1ec78eb344186d17ec740b3b232a, igual
