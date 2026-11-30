@@ -1,0 +1,2 @@
+consulta: SELECT valor FROM telemetria WHERE fuente='mqtt-01' AND activo='compresor-2' AND time = 1794830400250000000 GROUP BY variable, unidad
+hecha: 2026-11-27T14:03:20-03:00, con solo el contenedor de InfluxDB de ensayo-a11 arrancado (docker start) y vuelto a detener

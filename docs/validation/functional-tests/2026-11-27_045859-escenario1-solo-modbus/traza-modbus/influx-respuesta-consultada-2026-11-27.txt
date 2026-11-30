@@ -1,0 +1,2 @@
+consulta: SELECT valor FROM telemetria WHERE fuente='modbus-01' AND activo='equipo-1' AND variable='temperatura' AND time = 1795766863848689407 GROUP BY unidad
+hecha: 2026-11-27T14:03:20-03:00, con solo el contenedor de InfluxDB de ensayo-a11 arrancado (docker start) y vuelto a detener

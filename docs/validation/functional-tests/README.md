@@ -1,6 +1,42 @@
 # A11. Pruebas funcionales e integración: corridas y evidencia
 
-README de trabajo de A11. Lo completa el paso 5 junto con el entregable (`functional-tests.md`). Las herramientas están descritas en `scripts/README.md`, sección "A11, paso 1".
+Evidencia y detalle del entregable de A11, [`functional-tests.md`](functional-tests.md). Las herramientas (captura, decodificación, porcentaje persistido) están descritas en `scripts/README.md`, sección "A11, paso 1", con sus pruebas.
+
+## Corridas
+
+| Carpeta | Qué es | Commit en que corrió | Resultado |
+|---|---|---|---|
+| `2026-11-26_151209-prueba-herramientas` | Pruebas de la primera versión de las herramientas (decodificador propio) | `a2ab5a2`, con los scripts sin commitear | 57 casos, 0 fallas; reemplazada por la siguiente |
+| `2026-11-26_205633-prueba-herramientas-codex` | Pruebas de las herramientas con la revisión de Codex (tshark) | `a2ab5a2`, con los scripts que se commitearon después como `2c47235` | 75 casos, 0 fallas |
+| `2026-11-27_045859-escenario1-solo-modbus` | Escenario 1: pipeline desde la rama base, solo Modbus; traza Modbus | `b6853d8` (`a11-solo-modbus`) | 5 controles de traza coinciden |
+| `2026-11-27_123347-escenario2-dos-fuentes` | Escenario 2: MQTT sumado al pipeline en marcha; traza MQTT | `c928a77` (`main`) | 21 controles de traza coinciden; 0 diferencias de configuración |
+| `2026-11-27_130339-persistido-10min` | Porcentaje persistido, 10 minutos con las dos fuentes | `d251156` (`main`) | 36.000 de 36.000 identidades |
+| `2026-11-27_131606-casos-mqtt` | Tres casos MQTT controlados | `d251156` (`main`) | 7 controles coinciden |
+
+Cada corrida guarda los scripts que la armaron (`traza-modbus.ps1`, `foto-contenedores.ps1`, `traza-mqtt.ps1`, `corrida-10min.ps1`, `corrida-10min-continuacion.ps1`, `casos-mqtt.ps1`), que usan los de `scripts/`.
+
+**Respuestas crudas de InfluxDB consultadas el 27/11/2026, después de las corridas.** Los JSON de la traza Modbus y del ejemplo de A5 se consultaron el 27/11 a las 14:03:20 (-03:00), con solo el contenedor de InfluxDB de `ensayo-a11` arrancado, que después se volvió a detener:
+- `2026-11-27_045859-escenario1-solo-modbus/traza-modbus/influx-respuesta-consultada-2026-11-27.json`: -11.8 °C en `1795766863848689407`;
+- `2026-11-27_131606-casos-mqtt/influx-respuesta-a5-consultada-2026-11-27.json`: 125 kPa y 1 en `1794830400250000000`.
+
+Cada una tiene al lado un `.txt` con la consulta y la hora.
+
+## Reproducibilidad
+
+- **Imágenes de los componentes propios:** el núcleo, la persistencia y el adaptador Modbus corrieron en los dos escenarios y en la corrida de 10 minutos con imágenes construidas en `b6853d8`, la rama base. El ID de imagen es el mismo en los tres `contenedores*.csv`; por ejemplo, el del núcleo es `sha256:b210bec4bafa…`. El simulador Modbus también. Las imágenes de MQTT se construyeron en `c928a77` (escenario 2). Grafana, NATS, InfluxDB y Mosquitto usan las imágenes oficiales fijadas por digest.
+- **Los casos MQTT no tienen configuración efectiva propia.** Corrieron sobre el mismo despliegue que la corrida de 10 minutos: el campo `arranque` del núcleo y del adaptador MQTT es el mismo en `contadores-inicio.csv` de `2026-11-27_131606-casos-mqtt` y en los de `2026-11-27_130339-persistido-10min`.
+- **"Archivos con cambios sin commit: 1" en `corrida.txt`** (corrida de 10 minutos). `configuracion-efectiva.ps1` cuenta las líneas de `git status --porcelain`. En ese momento la única novedad era la carpeta de la propia corrida, recién creada y sin commitear: `git status` la muestra como una sola línea.
+- **La corrida de 10 minutos no guardó la respuesta cruda de InfluxDB.** El 100 % se contrasta contra `persistido.csv`, que tiene, por identidad, el valor esperado, el encontrado y la unidad encontrada.
+
+**Las 19 consultas fallidas del adaptador Modbus (11.5).** Las dos muestras de contadores de la corrida de 10 minutos son de las 13:04:19,050 y las 13:15:29,012.
+- Entre la primera muestra y la detención del simulador (13:14:41,809) pasaron 622,76 s. Con una consulta por segundo, eso da un máximo de 623 consultas.
+- Entre las dos muestras, `leidas` creció 18.690. Con 30 lecturas por consulta, son 623 consultas exitosas, tantas como el máximo posible antes de la detención. Es un dato a favor de que las fallas sean posteriores, no una prueba: los contadores abarcan los dos lados de la detención y no fechan la primera falla.
+- Después de la detención pasaron 47,2 s hasta la segunda muestra. Si las 19 fallas ocurrieron en esos 47,2 s, dan unas 0,40 por segundo, una cada 2,5 s aproximadamente.
+- Lo que se afirma es que las cifras son compatibles con que las 19 fallas sean posteriores a la detención. No hay una serie de contadores más fina que lo confirme por separado.
+
+## Límites de las herramientas
+
+**La lectura de JSON del script no es la de Go.** El conjunto esperado de MQTT se arma con las reglas del adaptador, pero el script lee el JSON con `ConvertFrom-Json` de PowerShell 5.1. Coinciden en los payloads del simulador y de los casos controlados. Un payload que el script no puede leer deja el resultado INCONCLUSO y se lista aparte; en las corridas de A11 hubo 0. Un JSON que `ConvertFrom-Json` aceptara y Go rechazara no se detectaría. Por eso este límite no va al entregable: no cambió ningún resultado.
 
 ## Notas de las corridas
 
@@ -10,20 +46,20 @@ README de trabajo de A11. Lo completa el paso 5 junto con el entregable (`functi
 
 **Traza Modbus (`traza-modbus/resumen.txt`):**
 - **Las dos marcas de tiempo:** difieren en 0,145 ms. La captura marca el paquete en la interfaz del simulador, y el adaptador toma la hora cuando vuelve `ReadRegisters` (`cmd/adaptador-modbus/consulta.go`, líneas 42 a 54). Son dos relojes de dos puntos distintos del camino. `resumen.txt` dice que el adaptador puso el timestamp 0,145 ms después de la respuesta: se deja como está, porque es evidencia, y vale esta lectura.
-- **La transacción elegida:** el registro 0 vale 65418 en las transacciones 190 a 193, así que ese control por sí solo no distingue si el script eligió otra. La 191 queda confirmada por la energía, en forma independiente. Sus registros 2 y 3 dan 1 × 65536 + 34666 = 100202, un valor único en la captura, y la lectura `holding:2` con 100202 tiene el mismo timestamp que la de `holding:0` (`1795766863848689407`).
+- **La transacción elegida:** el registro 0 vale 65418 en las transacciones 190 a 195 (seis consultas; la 196 ya da 65417), así que ese control por sí solo no distingue si el script eligió otra. Una versión anterior de este README y del entregable decía "190 a 193" (revisión del juez y de Codex). La 191 queda confirmada por la energía, en forma independiente. Sus registros 2 y 3 dan 1 × 65536 + 34666 = 100202, un valor único en la captura, y la lectura `holding:2` con 100202 tiene el mismo timestamp que la de `holding:0` (`1795766863848689407`).
 
 **Captura del tablero (`tablero-antes.png`):** es la segunda toma, con la barra de variables (`Fuente` en All), el rango de 05:05:00 a 05:10:00 y el panel `temperatura`, que solo tiene series de `modbus-01` en °C. La primera mostraba solo el panel `energia`, una variable que solo tiene Modbus y que no cambia al sumar MQTT. Se reemplazó por esta.
 
 **Primer `up --build` fallido:** el primer `docker compose -p ensayo-a11 up -d --build --wait` falló al compilar las imágenes en paralelo: BuildKit cortó la conexión con "EOF" (`compose-up.txt`). El segundo intento compiló de a una imagen (`COMPOSE_PARALLEL_LIMIT=1`) y levantó los siete servicios sanos (`compose-up-2.txt`).
 
 **Interrupción externa al ensayo, entre los dos escenarios:**
-- Después de registrar el escenario 1, los siete contenedores de `ensayo-a11` se detuvieron a la vez a las 05:20:27 (-03:00), con código 255 y sin terminación por memoria (`detencion-externa.csv`). Docker se cerró por debajo: no falló el middleware.
+- Después de registrar el escenario 1, los siete contenedores de `ensayo-a11` terminaron en el mismo segundo, a las 05:20:27 (-03:00), con código 255 y sin terminación por memoria (`detencion-externa.csv`). La causa no quedó registrada.
 - Se volvieron a arrancar a las 11:42:47 con `docker compose -p ensayo-a11 start` desde la carpeta principal, sin `up`, para no recrear contenedores (`compose-start.txt`).
 - Los siete conservaron el mismo contenedor y la misma imagen, con un arranque nuevo (`contenedores-despues-del-reinicio.csv` y su comparación).
 - Esa foto nueva es la base de comparación del paso 3.
 
-**Log del núcleo cortado por la caída:**
-- La caída dejó 577 bytes nulos en el archivo de log del núcleo, justo antes de la primera línea del arranque nuevo. `docker logs` no puede leer más allá de ese punto: leído desde el principio se detiene ahí, y desde el final no llega a la línea del mapeo.
+**Log del núcleo cortado por la detención:**
+- La detención dejó 577 bytes nulos en el archivo de log del núcleo, justo antes de la primera línea del arranque nuevo. `docker logs` no puede leer más allá de ese punto: leído desde el principio se detiene ahí, y desde el final no llega a la línea del mapeo.
 - La línea está intacta en el archivo crudo, leído en solo lectura desde un contenedor (`nucleo-rearranque.txt`): "14:42:59 mapeo de modbus-01: 30 entradas".
 - Los logs de los demás contenedores pueden tener el mismo problema. Un script que lea un log entero con `docker logs` (por ejemplo, `hitos-corte.ps1` con el de la persistencia) tiene que tenerlo en cuenta en este proyecto.
 
@@ -62,7 +98,7 @@ README de trabajo de A11. Lo completa el paso 5 junto con el entregable (`functi
 
 ### Paso 4, porcentaje persistido en 10 minutos (`2026-11-27_130339-persistido-10min`)
 
-**Condiciones:** las dos fuentes en operación normal. Configuración efectiva con 0 diferencias. El tablero se declaró abierto: había conexiones establecidas desde la estación al puerto 3000 de Grafana (`tablero-conexiones.txt`). El porcentaje no depende de eso; es la condición que importa en A13.
+**Condiciones:** las dos fuentes en operación normal. Configuración efectiva con 0 diferencias. El tablero se declaró abierto: había conexiones establecidas desde la estación al puerto 3000 de Grafana (`tablero-conexiones.txt`).
 
 **Ventana:** la captura del broker quedó lista a las 13:04:21,958 y la de la entrada del núcleo a las 13:04:23,082. Las dos duraron 600 s.
 
@@ -85,7 +121,7 @@ README de trabajo de A11. Lo completa el paso 5 junto con el entregable (`functi
 
 Se corrieron después del porcentaje, con los simuladores detenidos, para que no se mezclaran con la ventana medida (script `casos-mqtt.ps1`). Coinciden los siete controles de `casos-resumen.txt`.
 - **Ejemplo de A5:** el payload de A5, 5.6, tal cual, sin `temperatura_c`. `publicar-mqtt.ps1` comprobó que sus dos identidades no tenían puntos previos. Quedaron persistidas y correctas, con un solo punto cada una: 125 kPa y 1, en `1794830400250000000`.
-- **Repetido** (una reentrega QoS 1, con `-RepeticionDe ejemplo-a5`): el núcleo recibió cuatro lecturas, todas con el timestamp de A5. Publicó 2 y reconoció 2 como duplicadas por el `Nats-Msg-Id`. Siguen dos puntos.
+- **Repetido** (simula una reentrega QoS 1: dos publicaciones explícitas del mismo payload, con `-RepeticionDe ejemplo-a5`): el núcleo recibió cuatro lecturas, todas con el timestamp de A5. Publicó 2 y reconoció 2 como duplicadas por el `Nats-Msg-Id`. Siguen dos puntos.
 - **Timestamp inválido** (sin zona horaria): el adaptador no envió nada de ese payload. Sus rechazos locales subieron 5: tres por ese payload y uno por cada publicación de A5, por la falta de `temperatura_c` (`adaptador-mqtt-rechazos.txt`, con el motivo de cada uno).
 - **El conteo informativo:** `porcentaje.txt` informa 2 campos que el adaptador rechazaría, no 5. El script cuenta los campos presentes en un payload con timestamp inválido, no los campos declarados que faltan.
 - **Simuladores:** quedaron detenidos al terminar.
