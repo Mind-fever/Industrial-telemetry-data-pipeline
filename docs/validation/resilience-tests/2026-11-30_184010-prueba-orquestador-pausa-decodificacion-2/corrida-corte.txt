@@ -1,0 +1,10 @@
+﻿proyecto: prueba-a12-orquestador
+modo: pausar
+corte: 60 s; antes 120 s; después 120 s desde la orden de restablecimiento; drenaje máximo 120 s
+capturas: 540 s cada una
+revision: 90d52e134a97122d160e791737f986d27a2c3eda (archivos con cambios sin commit: 15)
+inicio: 2026-11-30T18:40:24.639-03:00
+fin: 2026-11-30T18:50:32.849-03:00
+resultado: INCONCLUSO: decodificación pendiente de captura-nucleo.txt; porcentaje y análisis del corte sin calcular
+observación: captura-nucleo.txt: completa: no (decodificación pendiente: tshark terminó por falta de memoria: Docker informó OOMKilled=true, con el límite de 6m sin swap; código de salida de tshark 137)
+observación: captura-nucleo.txt: decodificacion: pendiente (tshark terminó por falta de memoria: Docker informó OOMKilled=true, con el límite de 6m sin swap; código de salida de tshark 137). El pcap queda guardado: decodificar con decodificar-captura.ps1, con el ensayo detenido

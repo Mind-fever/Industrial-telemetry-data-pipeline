@@ -1,0 +1,170 @@
+﻿[
+    {
+        "name":  "METRICAS",
+        "created":  "2026-11-30T20:57:17.586420503Z",
+        "cluster":  {
+                        "leader":  "NDO52BNLRMDSDXR63ZKIF7H225EZ2SPRMWB2JQCWEQLY5FE7P64DVTV5"
+                    },
+        "config":  {
+                       "name":  "METRICAS",
+                       "subjects":  [
+                                        "metricas.\u003e"
+                                    ],
+                       "retention":  "workqueue",
+                       "max_consumers":  -1,
+                       "max_msgs":  -1,
+                       "max_bytes":  16777216,
+                       "max_age":  0,
+                       "max_msgs_per_subject":  -1,
+                       "max_msg_size":  -1,
+                       "discard":  "new",
+                       "storage":  "file",
+                       "num_replicas":  1,
+                       "duplicate_window":  120000000000,
+                       "compression":  "none",
+                       "allow_direct":  false,
+                       "mirror_direct":  false,
+                       "sealed":  false,
+                       "deny_delete":  false,
+                       "deny_purge":  false,
+                       "allow_rollup_hdrs":  false,
+                       "consumer_limits":  {
+
+                                           },
+                       "allow_msg_ttl":  false,
+                       "metadata":  {
+                                        "_nats.req.level":  "0"
+                                    }
+                   },
+        "state":  {
+                      "messages":  0,
+                      "bytes":  0,
+                      "first_seq":  1142,
+                      "first_ts":  "0001-01-01T00:00:00Z",
+                      "last_seq":  1141,
+                      "last_ts":  "2026-11-30T21:14:57.668658661Z",
+                      "consumer_count":  1
+                  },
+        "consumer_detail":  [
+                                {
+                                    "stream_name":  "METRICAS",
+                                    "name":  "persistencia-metricas",
+                                    "created":  "2026-11-30T20:57:17.597134305Z",
+                                    "config":  {
+                                                   "durable_name":  "persistencia-metricas",
+                                                   "name":  "persistencia-metricas",
+                                                   "deliver_policy":  "all",
+                                                   "ack_policy":  "explicit",
+                                                   "ack_wait":  30000000000,
+                                                   "max_deliver":  -1,
+                                                   "replay_policy":  "instant",
+                                                   "max_waiting":  512,
+                                                   "max_ack_pending":  500,
+                                                   "num_replicas":  0,
+                                                   "metadata":  {
+                                                                    "_nats.req.level":  "0"
+                                                                }
+                                               },
+                                    "delivered":  {
+                                                      "consumer_seq":  1948,
+                                                      "stream_seq":  1141,
+                                                      "last_active":  "2026-11-30T21:14:57.668930357Z"
+                                                  },
+                                    "ack_floor":  {
+                                                      "consumer_seq":  1948,
+                                                      "stream_seq":  1141,
+                                                      "last_active":  "2026-11-30T21:14:57.76967422Z"
+                                                  },
+                                    "num_ack_pending":  0,
+                                    "num_redelivered":  0,
+                                    "num_waiting":  1,
+                                    "num_pending":  0,
+                                    "ts":  "2026-11-30T21:14:59.940894928Z"
+                                }
+                            ]
+    },
+    {
+        "name":  "TELEMETRIA",
+        "created":  "2026-11-30T20:57:06.276537696Z",
+        "cluster":  {
+                        "leader":  "NDO52BNLRMDSDXR63ZKIF7H225EZ2SPRMWB2JQCWEQLY5FE7P64DVTV5"
+                    },
+        "config":  {
+                       "name":  "TELEMETRIA",
+                       "subjects":  [
+                                        "telemetria.\u003e"
+                                    ],
+                       "retention":  "workqueue",
+                       "max_consumers":  -1,
+                       "max_msgs":  -1,
+                       "max_bytes":  67108864,
+                       "max_age":  0,
+                       "max_msgs_per_subject":  -1,
+                       "max_msg_size":  -1,
+                       "discard":  "new",
+                       "storage":  "file",
+                       "num_replicas":  1,
+                       "duplicate_window":  120000000000,
+                       "compression":  "none",
+                       "allow_direct":  false,
+                       "mirror_direct":  false,
+                       "sealed":  false,
+                       "deny_delete":  false,
+                       "deny_purge":  false,
+                       "allow_rollup_hdrs":  false,
+                       "consumer_limits":  {
+
+                                           },
+                       "allow_msg_ttl":  false,
+                       "metadata":  {
+                                        "_nats.req.level":  "0"
+                                    }
+                   },
+        "state":  {
+                      "messages":  0,
+                      "bytes":  0,
+                      "first_seq":  29311,
+                      "first_ts":  "0001-01-01T00:00:00Z",
+                      "last_seq":  29310,
+                      "last_ts":  "2026-11-30T21:14:59.753469546Z",
+                      "consumer_count":  1
+                  },
+        "consumer_detail":  [
+                                {
+                                    "stream_name":  "TELEMETRIA",
+                                    "name":  "persistencia",
+                                    "created":  "2026-11-30T20:57:17.592231588Z",
+                                    "config":  {
+                                                   "durable_name":  "persistencia",
+                                                   "name":  "persistencia",
+                                                   "deliver_policy":  "all",
+                                                   "ack_policy":  "explicit",
+                                                   "ack_wait":  30000000000,
+                                                   "max_deliver":  -1,
+                                                   "replay_policy":  "instant",
+                                                   "max_waiting":  512,
+                                                   "max_ack_pending":  500,
+                                                   "num_replicas":  0,
+                                                   "metadata":  {
+                                                                    "_nats.req.level":  "0"
+                                                                }
+                                               },
+                                    "delivered":  {
+                                                      "consumer_seq":  34837,
+                                                      "stream_seq":  29310,
+                                                      "last_active":  "2026-11-30T21:14:59.753679787Z"
+                                                  },
+                                    "ack_floor":  {
+                                                      "consumer_seq":  34837,
+                                                      "stream_seq":  29310,
+                                                      "last_active":  "2026-11-30T21:14:59.777790618Z"
+                                                  },
+                                    "num_ack_pending":  0,
+                                    "num_redelivered":  0,
+                                    "num_waiting":  1,
+                                    "num_pending":  0,
+                                    "ts":  "2026-11-30T21:14:59.940912025Z"
+                                }
+                            ]
+    }
+]

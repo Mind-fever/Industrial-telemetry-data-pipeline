@@ -1,0 +1,6 @@
+﻿"fuente","activo","variable","unidad","timestamp","estado"
+"modbus-01","equipo-1","temperatura","°C","1796028446211000000","correcta"
+"modbus-01","equipo-1","temperatura","°C","1796028546211000000","correcta"
+"modbus-01","equipo-2","temperatura","°C","1796028546211000000","correcta"
+"mqtt-01","compresor-1","presion","kPa","1796028646211000000","correcta"
+"mqtt-01","compresor-2","presion","kPa","1796028646211000000","falta"

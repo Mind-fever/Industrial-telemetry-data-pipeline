@@ -1,0 +1,25 @@
+Prueba de escala: datos inventados para la prueba (pcap sintético y puntos escritos a mano). No es un ensayo.
+
+Tres CSV de esta carpeta no están en el repositorio: pesan 99 MB entre los tres y son datos sintéticos que
+se regeneran. Se movieron fuera del repositorio el 30/11/2026. Lo que identifica a cada uno:
+
+  archivo               bytes       filas de datos  SHA-256
+  lecturas-nucleo.csv   28864984    240000          060d048653252783adf25c20d63113cd05be78ae4a8046fe3511f09de0acbda1
+  esperadas.csv         28545710    240000          e27302d918c5e455c66d522af98e7d0af9c59c395a12026ce864f1d56b9bd5ac
+  persistido.csv        41803349    240000          34b943742d5abb6d4b290c1f6894a394eda4db96902d35b25bf5381e078d44d5
+
+(filas de datos: sin contar el encabezado)
+
+Resultado verificado con esos archivos (porcentaje.txt y analisis-corte.txt de esta carpeta):
+  total: 240000 de 240000 identidades esperadas, 100 % (falta 0, unidad distinta 0, valor distinto 0,
+  conflicto 0, anterior al inicio 0); puntos sobrantes en la ventana: 0.
+
+Cómo regenerarlos, desde la raíz del repositorio, con el entorno principal bajado (usa 8086 y 8222):
+
+  $e = .\scripts\nueva-corrida.ps1 -Base docs\validation\resilience-tests -Escenario prueba-escala
+  .\scripts\probar-herramientas-a12.ps1 -Carpeta $e -Parte escala
+
+Los archivos regenerados no van a tener el mismo SHA-256: los timestamps de las lecturas salen de la hora
+de la corrida (se arman hacia atrás desde el momento en que empieza la prueba), y de ellos dependen las
+columnas timestamp, hora y captura_ns. La cantidad de filas, los orígenes, los valores y el resultado son
+los mismos. El hash identifica los archivos de esta corrida, no de cualquier corrida.

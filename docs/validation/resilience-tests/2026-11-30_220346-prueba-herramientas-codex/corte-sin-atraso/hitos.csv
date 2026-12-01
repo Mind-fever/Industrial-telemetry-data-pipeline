@@ -1,0 +1,7 @@
+﻿"instante","desde_orden_ms","hito","evidencia","detalle"
+"2026-11-30T22:05:30.905-03:00","-323","Se leyó la secuencia objetivo","/jsz, última secuencia de TELEMETRIA","objetivo 6; piso de confirmación 6"
+"2026-11-30T22:05:31.228-03:00","0","Orden de restablecimiento","reloj de la estación","docker compose start influxdb"
+"2026-11-30T22:05:32.167-03:00","939","Arrancó el contenedor de InfluxDB","docker inspect, State.StartedAt (reloj de Docker)","2026-12-01T01:05:32.167254365Z"
+"2026-11-30T22:05:33.007-03:00","1779","Volvió docker compose start","reloj de la estación","Status=running"
+"2026-11-30T22:05:33.743-03:00","2515","Telemetría volvió a escribirse","log de la persistencia (instante de Docker)","primer 204 de telemetría desde el último fallo"
+"2026-11-30T22:05:34.179-03:00","2951","La base volvió a responder","primer 204 de /ping","1172 ms después del retorno de start"

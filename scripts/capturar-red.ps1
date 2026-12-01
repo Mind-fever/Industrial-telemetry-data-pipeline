@@ -3,13 +3,16 @@
 # núcleo por POST /lecturas, tal como la mandó el adaptador (A4, 4.4; A5, 5.2).
 # Con -Servicio simulador-modbus guarda cada registro de las respuestas Modbus
 # que recibe el adaptador: el dato crudo antes de cualquier decodificación.
+# Con -Servicio adaptador-modbus guarda lo mismo, visto desde la red del
+# adaptador (A12): la captura sigue aunque el simulador se detenga, porque el
+# contenedor de captura comparte la red del contenedor observado.
 #
 # tcpdump y tshark corren en contenedores aparte (scripts/captura/Dockerfile),
 # fuera del middleware y sin límite. El de tcpdump comparte la red del
 # contenedor observado: no cambia el camino del dato ni los contenedores del
 # ensayo. Solo se guardan los segmentos TCP con datos.
 #
-# Archivos (<servicio> es nucleo o simulador-modbus):
+# Archivos (<servicio> es nucleo, simulador-modbus o adaptador-modbus):
 #   captura-<servicio>-lista.txt la hora en que tcpdump empezó a escuchar. Lo
 #                               anterior no queda capturado: un ensayo espera
 #                               este archivo antes de generar datos
@@ -17,8 +20,18 @@
 #   captura-<servicio>.txt      herramienta, versiones, filtro, horas, estadísticas
 #                               de tcpdump, resumen y "completa: si" o "completa: no"
 #   lecturas-nucleo.csv         (nucleo) una fila por lectura, con su hora de captura
-#   registros-modbus.csv        (simulador-modbus) una fila por registro de cada respuesta
+#   registros-modbus.csv        (simulador-modbus o adaptador-modbus) una fila por
+#                               registro de cada respuesta
 #   problemas-<servicio>.csv    (si hay) lo que impide afirmar que se vio todo
+#
+# tshark corre con un límite de memoria propio (-LimiteTshark, 1g por defecto,
+# sin swap). Antes de decodificar se registra la memoria libre de la estación
+# y de la máquina de Docker. Si tshark falla, por ejemplo porque Docker lo
+# detuvo por falta de memoria, cae solo la decodificación: el pcap queda
+# guardado, el archivo de la captura dice "decodificacion: pendiente (motivo)"
+# y "completa: no", y el script termina con código 0 para no cortar el
+# ensayo. Se decodifica después con decodificar-captura.ps1, con el ensayo
+# detenido.
 #
 # Bloquea durante la captura: para usarlo en paralelo con otra cosa, lanzarlo
 # con Start-Process -PassThru y esperar o detener ese PID.
@@ -27,8 +40,9 @@
 param(
     [Parameter(Mandatory)] [string]$Carpeta,
     [Parameter(Mandatory)] [string]$Proyecto,
-    [Parameter(Mandatory)] [ValidateSet('nucleo', 'simulador-modbus')] [string]$Servicio,
-    [Parameter(Mandatory)] [ValidateRange(1, 86400)] [int]$DuracionSegundos
+    [Parameter(Mandatory)] [ValidateSet('nucleo', 'simulador-modbus', 'adaptador-modbus')] [string]$Servicio,
+    [Parameter(Mandatory)] [ValidateRange(1, 86400)] [int]$DuracionSegundos,
+    [ValidatePattern('\A\d+[mg]\z')] [string]$LimiteTshark = '1g'
 )
 . $PSScriptRoot\comun.ps1
 Comprobar-Carpeta $Carpeta
@@ -38,7 +52,8 @@ if (-not $c.State.Running) { throw "El servicio $Servicio del proyecto $Proyecto
 
 # El núcleo escucha en 8080 dentro de la red y el simulador Modbus en 5020
 # (docker-compose.yml). En el núcleo alcanza con lo que entra; en el simulador
-# hacen falta los dos sentidos, para unir cada respuesta con su pedido.
+# o en el adaptador hacen falta los dos sentidos, para unir cada respuesta con
+# su pedido.
 if ($Servicio -eq 'nucleo') { $puerto = 8080; $sentido = "tcp dst port $puerto"; $salida = 'lecturas-nucleo.csv' }
 else { $puerto = 5020; $sentido = "tcp port $puerto"; $salida = 'registros-modbus.csv' }
 $filtro = "$sentido and (((ip[2:2] - ((ip[0]&0xf)<<2)) - ((tcp[12]&0xf0)>>2)) != 0)"
@@ -48,8 +63,10 @@ $rutaPcap = Archivo $Carpeta "$nombre.pcap"
 [void](Archivo $Carpeta "$nombre.pcap.gz")
 $rutaLista = Archivo $Carpeta "$nombre-lista.txt"
 $rutaInfo = Archivo $Carpeta "$nombre.txt"
-$rutaSalida = Archivo $Carpeta $salida
-$rutaProblemas = Archivo $Carpeta "problemas-$Servicio.csv"
+# Los archivos de la decodificación se comprueban al empezar: si ya existen,
+# el script se detiene antes de capturar.
+[void](Archivo $Carpeta $salida)
+[void](Archivo $Carpeta "problemas-$Servicio.csv")
 
 $imagen = Preparar-Captura
 $idImagen = (docker image inspect -f '{{.Id}}' $imagen)
@@ -112,22 +129,18 @@ if ($estadistica.Count -ne 3) { $problemas.Add('sin observación de las estadís
 elseif ($estadistica.descartados -ne 0) { $problemas.Add("el kernel descartó $($estadistica.descartados) paquetes") }
 if (-not (Test-Path -LiteralPath $rutaPcap)) { throw "tcpdump no dejó el archivo $rutaPcap (código $codigo): $($tcpdump -join ' | ')" }
 
-if ($Servicio -eq 'nucleo') {
-    $d = Lecturas-De-Pcap $rutaPcap $puerto
-    $d.lecturas | Export-Csv -LiteralPath $rutaSalida -NoTypeInformation -Encoding UTF8
-    if ($d.lecturas.Count -eq 0) { $problemas.Add('ninguna lectura capturada') }
-    $decodificado = "tramas: $($d.tramas)`r`nlecturas: $($d.lecturas.Count)`r`nproblemas de decodificación: $($d.problemas.Count)"
-} else {
-    $d = Registros-Modbus-De-Pcap $rutaPcap $puerto
-    $d.registros | Export-Csv -LiteralPath $rutaSalida -NoTypeInformation -Encoding UTF8
-    if ($d.registros.Count -eq 0) { $problemas.Add('ningún registro capturado') }
-    # El último pedido puede quedar sin respuesta si la captura terminó en el
-    # medio: se informa, no invalida la captura.
-    $decodificado = "tramas: $($d.tramas)`r`nregistros: $($d.registros.Count)`r`nproblemas de decodificación: $($d.problemas.Count)`r`npedidos sin respuesta al terminar: $($d.pedidos_sin_respuesta)"
-}
-if ($d.problemas.Count -gt 0) {
-    $d.problemas | Export-Csv -LiteralPath $rutaProblemas -NoTypeInformation -Encoding UTF8
-    $problemas.Add("$($d.problemas.Count) problemas de decodificación ($(@($d.problemas | ForEach-Object { $_.motivo } | Sort-Object -Unique) -join '; '))")
+$problemasCaptura = 'ninguno'
+if ($problemas.Count -gt 0) { $problemasCaptura = $problemas -join '; ' }
+$memoria = Memoria-Libre
+$horaDecodificacion = Hora
+try {
+    $d = Decodificar-Pcap $Carpeta $Servicio $rutaPcap
+    $decodificado = "decodificacion: hecha al terminar la captura`r`n$($d.resumen)"
+    foreach ($p in $d.problemas) { $problemas.Add($p) }
+} catch {
+    $motivo = $_.Exception.Message -replace '\s+', ' '
+    $decodificado = "decodificacion: pendiente ($motivo). El pcap queda guardado: decodificar con decodificar-captura.ps1, con el ensayo detenido"
+    $problemas.Add("decodificación pendiente: $motivo")
 }
 $rutaGz = Comprimir $rutaPcap
 
@@ -153,6 +166,8 @@ if ($problemas.Count -gt 0) { $completa = 'no (' + ($problemas -join '; ') + ')'
     "paquetes capturados: $($estadistica.capturados)"
     "paquetes recibidos por el filtro: $($estadistica.recibidos)"
     "paquetes descartados por el kernel: $($estadistica.descartados)"
+    "problemas de la captura: $problemasCaptura"
+    "memoria libre antes de decodificar: $memoria ($horaDecodificacion)"
     $decodificado
     "pcap: $(Split-Path -Leaf $rutaGz)"
     "completa: $completa"

@@ -1,0 +1,7 @@
+La captura durante ya tiene su apertura en tablero.csv
+En C:\Repos\Industrial-telemetry-data-pipeline\scripts\registrar-tablero.ps1: 25 Carácter: 74
++ ... nt -gt 0) { throw "La captura $Captura ya tiene su $Evento en tablero ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (La captura dura... en tablero.csv:String) [], RuntimeException
+    + FullyQualifiedErrorId : La captura durante ya tiene su apertura en tablero.csv
+ 

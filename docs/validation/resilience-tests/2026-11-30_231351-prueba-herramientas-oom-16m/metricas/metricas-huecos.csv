@@ -1,0 +1,7 @@
+﻿"serie","tramo","desde","hasta","separacion_s","ausentes","ausentes_durante_el_corte"
+"adaptador-modbus-01|","entre muestras","2026-11-30T22:45:05.980-03:00","2026-11-30T22:45:35.980-03:00","30","2","1"
+"adaptador-mqtt-01|","ventana sin muestras","2026-11-30T22:44:44.980-03:00","2026-11-30T22:45:48.980-03:00","64","6","2"
+"nucleo|","principio de la ventana","2026-11-30T22:44:44.980-03:00","2026-11-30T22:45:08.980-03:00","24","1","0"
+"nucleo|","final de la ventana","2026-11-30T22:45:08.980-03:00","2026-11-30T22:45:48.980-03:00","40","3","1"
+"persistencia|metricas","ventana sin muestras","2026-11-30T22:44:44.980-03:00","2026-11-30T22:45:48.980-03:00","64","6","2"
+"persistencia|telemetria","final de la ventana","2026-11-30T22:44:48.980-03:00","2026-11-30T22:45:48.980-03:00","60","5","3"

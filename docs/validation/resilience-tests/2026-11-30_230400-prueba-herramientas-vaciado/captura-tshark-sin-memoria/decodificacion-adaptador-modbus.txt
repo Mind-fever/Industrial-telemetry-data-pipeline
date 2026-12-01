@@ -1,0 +1,12 @@
+﻿servicio: adaptador-modbus
+pcap: captura-adaptador-modbus.pcap.gz
+decodificacion: posterior a la captura, con decodificar-captura.ps1
+memoria libre antes de decodificar: estación (Windows, memoria física libre) 3195 MiB; máquina de Docker (MemAvailable) 6424 MiB (2026-11-30T23:07:19.868-03:00)
+inicio: 2026-11-30T23:07:19.868-03:00
+fin: 2026-11-30T23:07:23.198-03:00
+tshark: límite de memoria 1g sin swap, código de salida de tshark 0, OOMKilled=false
+tramas: 2
+registros: 4
+problemas de decodificación: 0
+pedidos sin respuesta al terminar: 0
+completa: si

@@ -1,0 +1,11 @@
+﻿proyecto: prueba-a12-orquestador
+contenedor de NATS: 999ed7b7df17c82e7d8b842b2757b08526368a8ec0105f027ac1b899c2cd0e93
+herramienta: nats sub 'metricas.>' --raw en natsio/nats-box:0.20.1@sha256:dd57687c32199867bfc42823e935174f37754a4281de957d6717469948b5b18b, contenedor aparte en la red del de NATS, fuera del middleware
+inicio: 2026-11-30T18:15:25.320-03:00 (orden de arranque de la suscripción)
+lista: 2026-11-30T18:15:28.083-03:00 (primera muestra recibida; lo anterior no está en la captura)
+fin: 2026-11-30T18:25:27.456-03:00
+duracion pedida: 600 s
+codigo de salida de nats sub: 130
+muestras: 650
+lineas que no son una muestra: 0
+completa: si

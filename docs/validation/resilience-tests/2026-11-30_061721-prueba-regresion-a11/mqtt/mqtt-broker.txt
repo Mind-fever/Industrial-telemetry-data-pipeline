@@ -1,0 +1,4 @@
+1796030303.197455305 planta/linea1/testigo-captura-a11 testigo 8239d3883f9949afac1809fe7fdf6a20 1
+1796030305.934522505 planta/linea1/compresor-2 {"ts":"2026-11-16T09:00:00.250-03:00","presion_bar":1.25,"en_marcha":true}
+1796030307.386267075 planta/linea1/compresor-2 {"ts":"2026-11-16T09:00:00.250-03:00","presion_bar":1.25,"en_marcha":true}
+1796030308.822697799 planta/linea1/compresor-2 {"ts":"2026-11-16 09:00:00","presion_bar":1.25,"en_marcha":true}

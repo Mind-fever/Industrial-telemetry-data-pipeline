@@ -1,0 +1,10 @@
+Prueba del orquestador (corrida-corte.ps1) sobre el stack real, proyecto descartable prueba-a12-orquestador.
+No es un escenario de A12: 2 min de operación normal, 2 min con InfluxDB detenida y 2 min después.
+
+Llegó al cierre con código 0: porcentaje por fuente, tramos, sobrantes y métricas del corte.
+Una comprobación falló: el vaciado de adaptador-modbus-01 dice "vació ... (-112032 ms desde la orden de
+restablecimiento)". El máximo de 30 pendientes fue una muestra tomada con una consulta en curso, a mitad
+del corte, y la regla tomaba como vaciado el primer 0 posterior a cualquier valor mayor que 0. Se corrigió
+en analizar-corte.ps1 (hay vaciado solo si la última muestra anterior a la orden de restablecimiento tiene
+pendientes mayor que 0) y la corrida se repitió en 2026-11-30_*-prueba-orquestador-detener-2.
+Esta carpeta queda como evidencia de la falla.

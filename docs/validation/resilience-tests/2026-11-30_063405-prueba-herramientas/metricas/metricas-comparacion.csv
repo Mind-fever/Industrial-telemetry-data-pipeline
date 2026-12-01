@@ -1,0 +1,4 @@
+﻿"clave","hora","diferencia","detalle"
+"contadores|componente=nucleo|1796029414700000000","2026-11-30T06:03:34.700-03:00","solo en el bus",""
+"contadores|componente=nucleo|1796029424700000000","2026-11-30T06:03:44.700-03:00","solo en InfluxDB",""
+"contadores|componente=persistencia,stream=telemetria|1796029404700000000","2026-11-30T06:03:24.700-03:00","campos distintos","escritos bus 10 InfluxDB 11"

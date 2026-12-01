@@ -1,0 +1,7 @@
+InfluxDB ya está corriendo: con -Modo detener, este script empieza con la base detenida
+En C:\Repos\Industrial-telemetry-data-pipeline\scripts\hitos-corte.ps1: 58 Carácter: 60
++ ... .Running) { throw 'InfluxDB ya está corriendo: con -Modo detener, est ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (InfluxDB ya est...a base detenida:String) [], RuntimeException
+    + FullyQualifiedErrorId : InfluxDB ya está corriendo: con -Modo detener, este script empieza con la base detenida
+ 

@@ -1,0 +1,2 @@
+Captura MQTT lista a las 2026-11-30T17:58:48.264-03:00
+Captura MQTT en C:\Repos\Industrial-telemetry-data-pipeline\docs\validation\resilience-tests\2026-11-30_175751-prueba-orquestador-detener, 3800 mensajes, completa: si

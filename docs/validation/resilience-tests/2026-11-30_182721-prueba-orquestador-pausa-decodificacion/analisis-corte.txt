@@ -1,0 +1,22 @@
+﻿estado: observado
+calculado: 2026-11-30T18:39:06.289-03:00
+ventana: de 2026-11-30T18:28:05.806-03:00 a 2026-11-30T18:38:30.591-03:00; orden del corte 2026-11-30T18:30:20.926-03:00; orden de restablecimiento 2026-11-30T18:31:29.890-03:00
+porcentaje-persistido.ps1: estado: observado
+consulta completa: 3 consultas, 19110 puntos en 60 series
+comprobación cruzada con persistido.csv: 0 identidades con otro estado
+identidades con puntos en más de una serie: 0
+puntos sobrantes (en la ventana y fuera del conjunto esperado): 0
+tramo antes del corte, modbus-01: 3900 de 3900 correctas (100 %), falta 0, otros estados 0
+tramo durante el corte, modbus-01: 2070 de 2070 correctas (100 %), falta 0, otros estados 0
+tramo después del restablecimiento, modbus-01: 3630 de 3630 correctas (100 %), falta 0, otros estados 0
+tramo antes del corte, mqtt-01: 3810 de 3810 correctas (100 %), falta 0, otros estados 0
+tramo durante el corte, mqtt-01: 2070 de 2070 correctas (100 %), falta 0, otros estados 0
+tramo después del restablecimiento, mqtt-01: 3630 de 3630 correctas (100 %), falta 0, otros estados 0
+tramo antes del corte, total: 7710 de 7710 correctas (100 %), falta 0, otros estados 0
+tramo durante el corte, total: 4140 de 4140 correctas (100 %), falta 0, otros estados 0
+tramo después del restablecimiento, total: 7260 de 7260 correctas (100 %), falta 0, otros estados 0
+vaciado de adaptador-modbus-01: sin pendientes al ordenar el restablecimiento (última muestra anterior en 0); máximo de pendientes 30
+vaciado de adaptador-mqtt-01: sin pendientes al ordenar el restablecimiento (última muestra anterior en 0); máximo de pendientes 0
+MQTT: 0 identidades faltantes; incremento de descartadas del adaptador: 0 (las cantidades coinciden; el contador no dice cuáles)
+Modbus: sin captura del adaptador (balance no calculado)
+primer fallo de escritura después del corte: 2026-11-30T18:30:31.619-03:00 (10694 ms desde la orden del corte): escritura fallida, 15 mensajes quedan para reentrega (se registra solo el primer fallo hasta el próximo 204): escritura en InfluxDB: Post "http://influxdb:8086/write?db=middleware&precision=ns": context deadline exceeded (Client.Timeout exceeded while awaiting headers)

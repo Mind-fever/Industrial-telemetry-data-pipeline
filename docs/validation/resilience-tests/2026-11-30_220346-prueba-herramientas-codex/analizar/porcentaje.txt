@@ -1,0 +1,2 @@
+estado: observado
+(datos inventados para la prueba)

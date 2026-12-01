@@ -14,8 +14,13 @@
 #   - las demás fuentes (Modbus): lecturas-nucleo.csv (capturar-red.ps1), lo
 #     que entró al núcleo. En Modbus la identidad nace en el adaptador, que
 #     pone el timestamp al leer: no hay un conjunto anterior que observar.
-# Si no hay captura del broker, lecturas-nucleo.csv da lo esperado de todas las
-# fuentes. Cada captura tiene que decir "completa: si".
+# Lo esperado de la fuente MQTT sale solo del broker: nunca de la entrada del
+# núcleo, que es posterior al adaptador. Si faltan mqtt-broker.txt o su
+# informe y hay lecturas MQTT a la entrada del núcleo, el script se detiene
+# sin calcular (revisión de Codex del paso 1 de A12; en A11 el núcleo hacía de
+# respaldo). Con -FuentesEsperadas, cada fuente nombrada tiene que tener su
+# captura y sus identidades: si falta una, no se calcula ningún porcentaje,
+# tampoco el total con la otra sola. Cada captura tiene que decir "completa: si".
 #
 # El resultado queda INCONCLUSO, con el motivo, si:
 #   - hay identidades en conflicto (la misma identidad con dos valores);
@@ -56,14 +61,20 @@ param(
     [string]$FuenteMqtt = 'mqtt-01',
     [string]$CampoTimestamp = 'ts',
     [double]$Tolerancia = 1e-9,
-    [int]$EsperaMaximaSegundos = 120
+    [int]$EsperaMaximaSegundos = 120,
+    # Archivo de la carpeta escrito por guardar-cierre.ps1 (cierre-guardado.csv).
+    [string]$CierreGuardado = '',
+    # Fuentes que la corrida tiene que tener, separadas por coma (por ejemplo
+    # modbus-01,mqtt-01, como las pasa corrida-corte.ps1). Vacío: las que haya.
+    [string]$FuentesEsperadas = ''
 )
 . $PSScriptRoot\comun.ps1
 # En PowerShell 5.1, $PSScriptRoot está vacío en los valores por defecto de
 # param: el valor se completa acá.
 if (-not $Mapeos) { $Mapeos = Join-Path $PSScriptRoot '..\config\mapeos' }
 Comprobar-Carpeta $Carpeta
-Comprobar-Puertos $Proyecto
+# Con el cierre guardado no hace falta NATS: solo se consulta InfluxDB.
+if ($CierreGuardado) { Comprobar-Puertos $Proyecto 'influxdb' } else { Comprobar-Puertos $Proyecto }
 
 $salidas = @{}
 foreach ($n in 'esperadas.csv', 'persistido.csv', 'faltantes.csv', 'no-validas.csv', 'no-interpretados.csv', 'cruce-mqtt.csv', 'cierre.csv', 'porcentaje.txt') {
@@ -79,8 +90,11 @@ function Leer-Linea([string]$Info, [string]$Clave) {
     if ($l.Count -ne 1) { throw "$Info no tiene una línea '${Clave}:'" }
     $l[0].Substring($Clave.Length + 2)
 }
+# En una captura de red vale el estado efectivo (Estado-Captura, comun.ps1):
+# si la decodificación quedó pendiente y después se hizo con
+# decodificar-captura.ps1, el de decodificacion-<servicio>.txt.
 function Exigir-Completa([string]$Info) {
-    $v = Leer-Linea $Info 'completa'
+    if ($Info.StartsWith('captura-')) { $v = Estado-Captura $Carpeta $Info } else { $v = Leer-Linea $Info 'completa' }
     if ($v -cne 'si') { throw "La captura de $Info no está completa ($v): el conjunto esperado no se puede armar" }
 }
 # Inicio de una captura: la hora en que se ordenó arrancarla, que es anterior a
@@ -92,8 +106,24 @@ $esperado = Nuevo-Esperado
 $rutaLecturas = Join-Path $Carpeta 'lecturas-nucleo.csv'
 $rutaBroker = Join-Path $Carpeta 'mqtt-broker.txt'
 $hayLecturas = Test-Path -LiteralPath $rutaLecturas
+# Una captura del núcleo sin lecturas decodificadas (decodificación pendiente)
+# no se puede tomar como "sin captura": el conjunto esperado quedaría solo con
+# MQTT sin avisar.
+if (-not $hayLecturas -and (Test-Path -LiteralPath (Join-Path $Carpeta 'captura-nucleo.txt'))) {
+    throw 'Hay captura-nucleo.txt pero no lecturas-nucleo.csv: la decodificación está pendiente (decodificar-captura.ps1)'
+}
 $hayBroker = Test-Path -LiteralPath $rutaBroker
+$hayInfoBroker = Test-Path -LiteralPath (Join-Path $Carpeta 'mqtt-broker-info.txt')
+if ($hayInfoBroker -and -not $hayBroker) { throw 'Hay mqtt-broker-info.txt pero no mqtt-broker.txt: falta la captura del broker' }
+if ($hayBroker -and -not $hayInfoBroker) { throw 'Hay mqtt-broker.txt pero no mqtt-broker-info.txt: sin el informe no se sabe si la captura está completa' }
 if (-not $hayLecturas -and -not $hayBroker) { throw "No hay lecturas-nucleo.csv ni mqtt-broker.txt en $Carpeta" }
+# Cada fuente esperada, con la captura de la que sale: MQTT del broker, las
+# demás de la entrada del núcleo.
+$fuentesPedidas = @($FuentesEsperadas -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+foreach ($f in $fuentesPedidas) {
+    if ($f -ceq $FuenteMqtt -and -not $hayBroker) { throw "Falta la captura del broker (mqtt-broker.txt): sin ella no hay conjunto esperado de $f, y no se calcula ningún porcentaje" }
+    if ($f -cne $FuenteMqtt -and -not $hayLecturas) { throw "Falta la captura del núcleo (lecturas-nucleo.csv): sin ella no hay conjunto esperado de $f, y no se calcula ningún porcentaje" }
+}
 $inicios = @()
 
 # Identidades MQTT a la entrada del núcleo, para el cruce con el broker.
@@ -106,7 +136,8 @@ if ($hayLecturas) {
         $lecturasNucleo += 1
         $valor = Leer-Numero $l.valor "lecturas-nucleo.csv, valor"
         $ts = [int64]::Parse($l.timestamp, $Invariante)
-        if ($hayBroker -and $l.fuente -ceq $FuenteMqtt) {
+        if ($l.fuente -ceq $FuenteMqtt) {
+            if (-not $hayBroker) { throw "Hay lecturas de $FuenteMqtt a la entrada del núcleo y falta la captura del broker: MQTT no se toma de la entrada del núcleo" }
             [void]$mqttEnNucleo.Add("$($l.origen)|$ts")
             continue
         }
@@ -157,95 +188,64 @@ if ($hayBroker) {
 }
 $inicioNs = ($inicios | Measure-Object -Minimum).Minimum
 
-# Cierre. Cada paso deja una fila en cierre.csv.
-function Anotar-Cierre([string]$Paso, [string]$Detalle) {
-    [pscustomobject]@{ hora = Hora; paso = $Paso; detalle = $Detalle } |
-        Export-Csv -LiteralPath $salidas['cierre.csv'] -Append -NoTypeInformation -Encoding UTF8
+# Cierre (Observar-Cierre, comun.ps1). Con -CierreGuardado se usa el que
+# guardó guardar-cierre.ps1 al terminar la corrida, con el ensayo todavía
+# levantado: sirve para calcular después de una decodificación pendiente, con
+# solo InfluxDB arrancada. Cada paso queda en cierre.csv.
+if ($CierreGuardado) {
+    $c = Leer-Cierre-Guardado (Join-Path $Carpeta $CierreGuardado)
+    $filasCierre = @($c.filas)
+    $filasCierre += [pscustomobject]@{ hora = Hora; paso = 'procedencia'; detalle = "cierre guardado en $CierreGuardado (observado a las $($c.observado)), no observado por este script" }
+} else {
+    $c = Observar-Cierre $Proyecto $EsperaMaximaSegundos
+    $filasCierre = @($c.filas)
 }
-$cierre = 'alcanzado'
-$contenedores = @(Contenedores $Proyecto)
-$detenidoNs = $null
-foreach ($s in 'simulador-modbus', 'simulador-mqtt') {
-    $sim = @($contenedores | Where-Object { $_.Config.Labels.'com.docker.compose.service' -eq $s })
-    if ($sim.Count -eq 0) { continue }
-    if ($sim[0].State.Running) {
-        Anotar-Cierre 'simulador' "$s sigue corriendo"
-        $cierre = 'no alcanzado'
-        $inconcluso.Add("el $s sigue corriendo: puede quedar telemetría sin entregar")
-        continue
-    }
-    $finNs = Rfc3339-A-Ns $sim[0].State.FinishedAt
-    if ($null -eq $finNs) { throw "No se pudo leer la hora en que se detuvo ${s}: $($sim[0].State.FinishedAt)" }
-    Anotar-Cierre 'simulador' "$s detenido a las $(Hora-De-Ns $finNs)"
-    if ($null -eq $detenidoNs -or $finNs -gt $detenidoNs) { $detenidoNs = $finNs }
-}
-$adaptadores = @{ 'adaptador-modbus' = 'adaptador-modbus-01'; 'adaptador-mqtt' = 'adaptador-mqtt-01' }
-if ($cierre -eq 'alcanzado') {
-    foreach ($s in $adaptadores.Keys) {
-        if (@($contenedores | Where-Object { $_.Config.Labels.'com.docker.compose.service' -eq $s }).Count -eq 0) { continue }
-        $componente = $adaptadores[$s]
-        $desde = $detenidoNs
-        if ($null -eq $desde) { $desde = Ns-De-Hora (Hora) }
-        $limite = (Get-Date).AddSeconds($EsperaMaximaSegundos)
-        $ultimo = $null
-        do {
-            $serie = @(Consultar-Influx "SELECT pendientes FROM contadores WHERE componente='$componente' AND time > $desde ORDER BY time DESC LIMIT 1")
-            if ($serie.Count -gt 0 -and $serie[0]) { $ultimo = [int64]$serie[0].values[0][1] }
-            if ($ultimo -eq 0) { break }
-            Start-Sleep -Seconds 2
-        } while ((Get-Date) -lt $limite)
-        if ($ultimo -eq 0) { Anotar-Cierre 'adaptador' "$componente con pendientes en 0 después de detener los simuladores" }
-        else {
-            $texto = 'sin muestra posterior'
-            if ($null -ne $ultimo) { $texto = "pendientes $ultimo en la última muestra" }
-            Anotar-Cierre 'adaptador' "${componente}: $texto"
-            $cierre = 'no alcanzado'
-            $inconcluso.Add("$componente no informó pendientes en 0 después de detener los simuladores ($texto)")
-        }
-    }
-}
-$objetivo = $null
-if ($cierre -eq 'alcanzado') {
-    $limite = (Get-Date).AddSeconds($EsperaMaximaSegundos)
-    $piso = $null
-    do {
-        $t = @(Leer-Jsz | Where-Object { $_.name -ceq 'TELEMETRIA' })
-        $piso = $null
-        if ($t.Count -eq 1) {
-            if ($null -eq $objetivo) { $objetivo = [int64]$t[0].state.last_seq }
-            $cons = @($t[0].consumer_detail | Where-Object { $_.name -ceq 'persistencia' })
-            if ($cons.Count -eq 1 -and $null -ne $cons[0].ack_floor.stream_seq) { $piso = [int64]$cons[0].ack_floor.stream_seq }
-        }
-        Anotar-Cierre 'piso de confirmación' "objetivo $objetivo, piso $piso"
-        if ($null -ne $objetivo -and $null -ne $piso -and $piso -ge $objetivo) { break }
-        Start-Sleep -Milliseconds 500
-    } while ((Get-Date) -lt $limite)
-    if ($null -eq $objetivo) { $cierre = 'no alcanzado'; $inconcluso.Add('sin observación del stream TELEMETRIA') }
-    elseif ($null -eq $piso) { $cierre = 'no alcanzado'; $inconcluso.Add('sin observación del consumidor persistencia') }
-    elseif ($piso -lt $objetivo) { $cierre = 'no alcanzado'; $inconcluso.Add("la persistencia no confirmó hasta la secuencia $objetivo en $EsperaMaximaSegundos s") }
-}
+$filasCierre | Export-Csv -LiteralPath $salidas['cierre.csv'] -NoTypeInformation -Encoding UTF8
+$cierre = $c.cierre
+$objetivo = $c.objetivo
+foreach ($m in $c.inconcluso) { $inconcluso.Add($m) }
 
 $puntos = Consultar-Puntos $esperado
 $resultado = @(Comparar-Identidades $esperado $puntos $Tolerancia $inicioNs)
 
-@($esperado.identidades.Values | ForEach-Object {
-    [pscustomobject]@{
-        fuente = $_.fuente; activo = $_.activo; variable = $_.variable; unidad = $_.unidad
-        timestamp = [string]$_.timestamp; valor_esperado = Texto-Real $_.valor_esperado
-        origen = $_.origen; valor_lectura = Texto-Real $_.valor_lectura; procedencia = $_.procedencia
-    }
-}) | Export-Csv -LiteralPath $salidas['esperadas.csv'] -NoTypeInformation -Encoding UTF8
+# Recorridos con foreach y una sola pasada para los resúmenes: en PowerShell
+# 5.1 cada Where-Object o ForEach-Object sobre 240.000 filas (el corte de 1 h
+# de A12) cuesta segundos, y el resumen hacía una docena.
+$filasEsperadas = New-Object 'System.Collections.Generic.List[object]'
+foreach ($e in $esperado.identidades.Values) {
+    $filasEsperadas.Add([pscustomobject]@{
+        fuente = $e.fuente; activo = $e.activo; variable = $e.variable; unidad = $e.unidad
+        timestamp = [string]$e.timestamp; valor_esperado = Texto-Real $e.valor_esperado
+        origen = $e.origen; valor_lectura = Texto-Real $e.valor_lectura; procedencia = $e.procedencia
+    })
+}
+$filasEsperadas | Export-Csv -LiteralPath $salidas['esperadas.csv'] -NoTypeInformation -Encoding UTF8
 $resultado | Export-Csv -LiteralPath $salidas['persistido.csv'] -NoTypeInformation -Encoding UTF8
-$faltantes = @($resultado | Where-Object { $_.estado -cne 'correcta' })
+# Cuentas por fuente y estado, y primer y último timestamp por fuente.
+$cuentas = Nuevo-Diccionario
+$primero = Nuevo-Diccionario
+$ultimo = Nuevo-Diccionario
+$faltantes = New-Object 'System.Collections.Generic.List[object]'
+foreach ($r in $resultado) {
+    if ($r.estado -cne 'correcta') { $faltantes.Add($r) }
+    # El total va con la clave "*", que no puede ser el nombre de una fuente.
+    foreach ($k in @("$($r.fuente)|$($r.estado)", "$($r.fuente)|", "*|$($r.estado)", '*|')) {
+        if ($cuentas.ContainsKey($k)) { $cuentas[$k] += 1 } else { $cuentas[$k] = 1 }
+    }
+    $ts = [int64]$r.timestamp
+    if (-not $primero.ContainsKey($r.fuente) -or $ts -lt $primero[$r.fuente]) { $primero[$r.fuente] = $ts }
+    if (-not $ultimo.ContainsKey($r.fuente) -or $ts -gt $ultimo[$r.fuente]) { $ultimo[$r.fuente] = $ts }
+}
+function Cuenta([string]$Clave) { if ($cuentas.ContainsKey($Clave)) { [int]$cuentas[$Clave] } else { 0 } }
 if ($faltantes.Count -gt 0) { $faltantes | Export-Csv -LiteralPath $salidas['faltantes.csv'] -NoTypeInformation -Encoding UTF8 }
 if ($esperado.no_validas.Count -gt 0) { $esperado.no_validas | Export-Csv -LiteralPath $salidas['no-validas.csv'] -NoTypeInformation -Encoding UTF8 }
 if ($noInterpretados.Count -gt 0) {
     $noInterpretados | Export-Csv -LiteralPath $salidas['no-interpretados.csv'] -NoTypeInformation -Encoding UTF8
     $inconcluso.Add("$($noInterpretados.Count) mensajes del broker que el script no pudo interpretar")
 }
-$nConflictos = @($resultado | Where-Object { $_.estado -ceq 'conflicto' }).Count
+$nConflictos = Cuenta '*|conflicto'
 if ($nConflictos -gt 0) { $inconcluso.Add("$nConflictos identidades en conflicto (la misma identidad con dos valores)") }
-$nAnteriores = @($resultado | Where-Object { $_.estado -ceq 'anterior al inicio' }).Count
+$nAnteriores = Cuenta '*|anterior al inicio'
 if ($nAnteriores -gt 0) { $inconcluso.Add("$nAnteriores identidades con timestamp anterior al inicio de la corrida ($(Hora-De-Ns $inicioNs))") }
 
 # Cruce de las dos observaciones de la fuente MQTT: muestra si algo publicado
@@ -258,15 +258,16 @@ if ($hayBroker -and $hayLecturas) {
     if ($cruce.Count -gt 0) { $cruce | Export-Csv -LiteralPath $salidas['cruce-mqtt.csv'] -NoTypeInformation -Encoding UTF8 }
 }
 
-function Linea-Resumen([string]$Nombre, $Filas) {
-    $total = @($Filas).Count
-    $correctas = @($Filas | Where-Object { $_.estado -ceq 'correcta' }).Count
+function Linea-Resumen([string]$Nombre, [string]$Clave) {
+    $total = Cuenta "$Clave|"
+    $correctas = Cuenta "$Clave|correcta"
     $porcentaje = 'sin denominador (no hay identidades esperadas)'
     if ($total -gt 0) { $porcentaje = ([Math]::Round(100.0 * $correctas / $total, 3)).ToString($Invariante) + ' %' }
-    $estados = (@('falta', 'unidad distinta', 'valor distinto', 'conflicto', 'anterior al inicio') | ForEach-Object { $e = $_; "${e}: $(@($Filas | Where-Object { $_.estado -ceq $e }).Count)" }) -join ', '
+    $estados = (@('falta', 'unidad distinta', 'valor distinto', 'conflicto', 'anterior al inicio') | ForEach-Object { "${_}: $(Cuenta "$Clave|$_")" }) -join ', '
     "${Nombre}: $correctas de $total identidades esperadas, $porcentaje ($estados)"
 }
 
+foreach ($f in $fuentesPedidas) { if (-not $primero.ContainsKey($f)) { $inconcluso.Add("la fuente esperada $f no tiene identidades esperadas") } }
 $estado = 'observado'
 if ($inconcluso.Count -gt 0) { $estado = 'INCONCLUSO: ' + ($inconcluso -join '; ') }
 $texto = New-Object 'System.Collections.Generic.List[string]'
@@ -276,12 +277,12 @@ $texto.Add("inicio de la corrida: $(Hora-De-Ns $inicioNs)")
 $texto.Add("cierre: $cierre, secuencia objetivo $objetivo")
 $texto.Add("tolerancia relativa del valor: $(Texto-Real $Tolerancia)")
 $texto.Add("mapeos: $((Resolve-Path -LiteralPath $Mapeos).Path)")
-foreach ($f in @($resultado | ForEach-Object { $_.fuente } | Sort-Object -Unique)) {
-    $filas = @($resultado | Where-Object { $_.fuente -ceq $f })
-    $ts = @($filas | ForEach-Object { [int64]$_.timestamp } | Sort-Object)
-    $texto.Add((Linea-Resumen $f $filas) + ", timestamps de $(Hora-De-Ns $ts[0]) a $(Hora-De-Ns $ts[-1])")
+foreach ($f in @($primero.Keys | Sort-Object -Unique)) {
+    $texto.Add((Linea-Resumen $f $f) + ", timestamps de $(Hora-De-Ns $primero[$f]) a $(Hora-De-Ns $ultimo[$f])")
 }
-$texto.Add((Linea-Resumen 'total' $resultado))
+$sinIdentidades = @($fuentesPedidas | Where-Object { -not $primero.ContainsKey($_) })
+if ($sinIdentidades.Count -gt 0) { $texto.Add("total: sin calcular (sin identidades esperadas de $($sinIdentidades -join ', '))") }
+else { $texto.Add((Linea-Resumen 'total' '*')) }
 $texto.Add("procedencia: lecturas a la entrada del núcleo $lecturasNucleo; mensajes del broker $mensajes (más $testigos testigos de la captura, apartados)")
 $texto.Add("fuera del denominador: no válidas $($esperado.no_validas.Count)")
 $texto.Add("informativo: lecturas repetidas con el mismo valor $($esperado.repetidas); mensajes del broker sin lecturas $sinLecturas; campos que el adaptador MQTT rechazaría $rechazosLocales; mensajes no interpretados $($noInterpretados.Count)")

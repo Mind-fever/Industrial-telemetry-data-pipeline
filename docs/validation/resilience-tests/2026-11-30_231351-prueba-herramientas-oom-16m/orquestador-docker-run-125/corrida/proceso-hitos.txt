@@ -1,0 +1,10 @@
+﻿modo: detener (docker compose start influxdb)
+2026-11-30T23:20:10.587-03:00  [-49 ms]  Se ley├│ la secuencia objetivo (/jsz, ├║ltima secuencia de TELEMETRIA) objetivo 3810; piso de confirmaci├│n 2970
+2026-11-30T23:20:10.636-03:00  [0 ms]  Orden de restablecimiento (reloj de la estaci├│n) docker compose start influxdb
+2026-11-30T23:20:11.019-03:00  [383 ms]  Arranc├│ el contenedor de InfluxDB (docker inspect, State.StartedAt (reloj de Docker)) 2026-12-01T02:20:11.019509237Z
+2026-11-30T23:20:11.529-03:00  [893 ms]  Volvi├│ docker compose start (reloj de la estaci├│n) Status=running
+2026-11-30T23:20:11.734-03:00  [1098 ms]  Telemetr├¡a volvi├│ a escribirse (log de la persistencia (instante de Docker)) primer 204 de telemetr├¡a desde el ├║ltimo fallo
+2026-11-30T23:20:12.078-03:00  [1442 ms]  La base volvi├│ a responder (primer 204 de /ping) 549 ms despu├®s del retorno de start
+2026-11-30T23:20:12.084-03:00  [1448 ms]  Primer avance del piso de confirmaci├│n (/jsz, consumidor persistencia) de 2970 a 3030, al fin de esta lectura; la anterior empez├│ a las 2026-11-30T23:20:10.587-03:00 (-49 ms desde la orden)
+2026-11-30T23:20:14.196-03:00  [3560 ms]  El consumidor alcanz├│ la secuencia objetivo (/jsz, piso de confirmaci├│n) piso 4020 >= objetivo 3810; el cruce cae entre el inicio de la ├║ltima lectura por debajo del objetivo, a las 2026-11-30T23:20:13.672-03:00 (3036 ms desde la orden, piso 3030), y el fin de la primera que lo alcanza, a las 2026-11-30T23:20:14.196-03:00 (3560 ms desde la orden)
+Que se persisti├│ todo el conjunto no lo afirma este script: lo comprueba A12 por identidades.

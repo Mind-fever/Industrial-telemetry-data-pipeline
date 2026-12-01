@@ -1,0 +1,1 @@
+﻿cobertura OOM completa: el observador de eventos corrió desde 2026-11-30T22:20:11.317-03:00 hasta el final. Eventos oom: 0 (del proyecto: 0).

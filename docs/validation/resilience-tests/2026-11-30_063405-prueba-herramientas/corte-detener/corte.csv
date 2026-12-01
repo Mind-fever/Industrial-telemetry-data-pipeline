@@ -1,0 +1,5 @@
+﻿"instante","instante_ns","paso","detalle"
+"2026-11-30T06:34:23.464-03:00","1796031263464000000","Estado antes del corte","Status=running; arranque del contenedor 2026-11-30T06:34:08.007-03:00 (State.StartedAt 2026-11-30T09:34:08.007545989Z)"
+"2026-11-30T06:34:23.519-03:00","1796031263519000000","Orden del corte","docker compose stop influxdb"
+"2026-11-30T06:34:24.356-03:00","1796031264356000000","Retorno del comando","código 0; salida:  Container prueba-a12-herramientas-influxdb-1  Stopping |  Container prueba-a12-herramientas-influxdb-1  Stopped"
+"2026-11-30T06:34:24.748-03:00","1796031264748000000","Estado observado","Status=exited, Running=False, Paused=False, FinishedAt 2026-11-30T09:34:23.716718658Z, código de salida 0"

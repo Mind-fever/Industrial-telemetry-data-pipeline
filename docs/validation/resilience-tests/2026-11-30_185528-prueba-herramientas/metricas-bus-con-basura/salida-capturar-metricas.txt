@@ -1,0 +1,2 @@
+Captura de m‚tricas lista a las 2026-11-30T18:57:28.941-03:00
+Captura de m‚tricas en C:\Repos\Industrial-telemetry-data-pipeline\docs\validation\resilience-tests\2026-11-30_185528-prueba-herramientas\metricas-bus-con-basura, 17 muestras, completa: no (1 l¡neas que no son una muestra)

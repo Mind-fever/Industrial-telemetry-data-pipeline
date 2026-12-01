@@ -1,0 +1,8 @@
+InfluxDB no está en pausa (Status=running): con -Modo pausar, este script empieza con la base pausada
+En C:\Repos\Industrial-telemetry-data-pipeline\scripts\hitos-corte.ps1: 54 Carácter: 63
++ ... e.Paused) { throw "InfluxDB no está en pausa (Status=$($influxAntes.S ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (InfluxDB no est...la base pausada:String) [], RuntimeException
+    + FullyQualifiedErrorId : InfluxDB no está en pausa (Status=running): con -Modo pausar, este script empieza con la 
+    base pausada
+ 

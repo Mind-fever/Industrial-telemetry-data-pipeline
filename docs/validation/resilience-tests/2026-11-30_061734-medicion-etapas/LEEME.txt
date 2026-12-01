@@ -1,0 +1,26 @@
+Medición por etapa del procesamiento de la prueba de escala de A12 (240.000 lecturas, el tamaño del corte de 1 h). Datos inventados para la prueba: no es un ensayo.
+
+Antes de la corrección (la escala lenta, 30/11/2026, carpeta de trabajo fuera del repositorio):
+  escala-lenta-resultados.txt  las líneas MIDE de esa corrida (totales por script)
+  escala-lenta-archivos.txt    la hora de modificación de cada archivo que escribió. Cada script escribe sus
+                               archivos al terminar cada etapa, así que la diferencia entre dos archivos da
+                               el tiempo de un grupo de etapas. No se volvió a correr la versión lenta.
+  La versión que corrió es la de HEAD (90d52e1) en Bytes-De-Hex, Consultar-Puntos y Comparar-Identidades,
+  más los cambios de A12 sin commit de ese momento, que no tocaban esas funciones (comprobado contra el
+  historial de ediciones de la sesión). porcentaje-persistido.ps1 era igual a HEAD.
+
+Después de la corrección:
+  perfilar.ps1          réplica de las etapas de Lecturas-De-Pcap, porcentaje-persistido y analizar-corte,
+                        cada una con un cronómetro, sobre los datos de la escala lenta y un InfluxDB del
+                        docker-compose.yml (proyecto perfil-a12, borrado al terminar) con los mismos 240.000
+                        puntos. Suma dos etapas que la escala no tiene: 36.000 mensajes MQTT sintéticos (1 h de
+                        diez compresores) y 144.000 registros Modbus sintéticos agrupados por respuesta (1 h
+                        de la captura del adaptador en la saturación). La rama "antes" del script se empezó a
+                        correr y se detuvo: descartaba cada lectura después de armarla y no era fiel a la
+                        escala lenta. Sus tiempos no se usan.
+  tiempos-intermedio.csv  sin tuberías ni Group-Object, todavía con New-Object y llamadas a funciones por
+                          identidad. Comparar-Identidades tardó 337 s y 610 s (más de 10 minutos).
+  tiempos-final.csv       la versión que quedó en el repositorio.
+  banco-comparar.ps1 y banco-comparar-salida.txt
+                          Comparar-Identidades intermedia contra la final, con 240.000 identidades
+                          sintéticas: 314,4 s contra 12,7 s, y las 240.000 filas iguales campo por campo.

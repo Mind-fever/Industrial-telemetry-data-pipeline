@@ -1,0 +1,11 @@
+﻿proyecto: prueba-a12-herramientas
+contenedor de NATS: 564fd46f0ee50e7f493fc7e19c43f633727e7191808a8593709011c3cafbf31d
+herramienta: nats sub 'metricas.>' --raw en natsio/nats-box:0.20.1@sha256:dd57687c32199867bfc42823e935174f37754a4281de957d6717469948b5b18b, contenedor aparte en la red del de NATS, fuera del middleware
+inicio: 2026-11-30T19:06:07.061-03:00 (orden de arranque de la suscripción)
+lista: 2026-11-30T19:06:07.955-03:00 (primera muestra recibida; lo anterior no está en la captura)
+fin: 2026-11-30T19:06:32.714-03:00
+duracion pedida: 25 s
+codigo de salida de nats sub: 130
+muestras: 21
+lineas que no son una muestra: 1
+completa: no (1 líneas que no son una muestra)

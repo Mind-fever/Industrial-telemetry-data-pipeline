@@ -1,0 +1,4 @@
+datos inventados para la prueba
+servicio: nucleo
+decodificacion: pendiente (inventada)
+completa: no (decodificación pendiente: inventada)

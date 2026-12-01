@@ -1,0 +1,2 @@
+ Container prueba-a12-orquestador-influxdb-1  Starting
+ Container prueba-a12-orquestador-influxdb-1  Started

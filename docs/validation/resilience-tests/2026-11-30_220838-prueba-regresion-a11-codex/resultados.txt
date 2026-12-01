@@ -1,0 +1,75 @@
+﻿PASA  Leer-Mapeo lee los mapeos desplegados: 30 entradas por fuente y escalas exactas
+PASA  Leer-Mapeo corta con línea desconocida
+PASA  Leer-Mapeo corta con comentario al final de entrada
+PASA  Leer-Mapeo corta con origen sin comillas
+PASA  Leer-Mapeo corta con comillas simples
+PASA  Leer-Mapeo corta con secuencia de escape
+PASA  Leer-Mapeo corta con campos en otro orden
+PASA  Leer-Mapeo corta con falta desplazamiento
+PASA  Leer-Mapeo corta con factor hexadecimal
+PASA  Leer-Mapeo corta con factor infinito
+PASA  Leer-Mapeo corta con factor con cero inicial
+PASA  Leer-Mapeo corta con desplazamiento con cero inicial
+PASA  Leer-Mapeo corta con origen repetido
+PASA  Leer-Mapeo corta con fuente repetida en el archivo
+PASA  Leer-Mapeo corta con fuente con mayúscula
+PASA  Leer-Mapeo corta con entrada antes de entradas
+PASA  Leer-Mapeo corta con sin fuente
+PASA  Leer-Mapeo corta con sin entradas
+PASA  Leer-Mapeo corta con sangría con tabulación
+PASA  Leer-Mapeo corta con guion sin espacio
+PASA  Leer-Mapeo corta con dos entradas en una línea
+PASA  Leer-Mapeo admite 0 y 0.5 (el cero inicial solo se rechaza seguido de otra cifra)
+PASA  Leer-Mapeo corta con la misma fuente en dos archivos
+PASA  Leer-Mapeo corta sin archivos
+PASA  Rfc3339-A-Ns de 2026-11-16T09:00:00.250-03:00 da lo mismo que Go (1794830400250000000)
+PASA  Rfc3339-A-Ns de 2026-11-16T12:00:00Z da lo mismo que Go (1794830400000000000)
+PASA  Rfc3339-A-Ns de 2026-11-16T12:00:00.000000001Z da lo mismo que Go (1794830400000000001)
+PASA  Rfc3339-A-Ns de 2026-11-16T12:00:00.123456789+23:59 da lo mismo que Go (1794744060123456789)
+PASA  Rfc3339-A-Ns de 2026-11-16T12:00:00.5-23:59 da lo mismo que Go (1794916740500000000)
+PASA  Rfc3339-A-Ns de 1970-01-01T00:00:00Z da lo mismo que Go (0)
+PASA  Rfc3339-A-Ns de 1969-12-31T23:59:59.999999999Z da lo mismo que Go (-1)
+PASA  Rfc3339-A-Ns de 2262-04-11T23:47:16.854775807Z da lo mismo que Go (9223372036854775807)
+PASA  Rfc3339-A-Ns de 2262-04-11T23:47:16.854775808Z da lo mismo que Go (invalido)
+PASA  Rfc3339-A-Ns de 1677-09-21T00:12:43.145224192Z da lo mismo que Go (-9223372036854775808)
+PASA  Rfc3339-A-Ns de 1677-09-21T00:12:43.145224191Z da lo mismo que Go (invalido)
+PASA  Rfc3339-A-Ns de 2026-11-16T12:00:00,250Z da lo mismo que Go (invalido)
+PASA  Rfc3339-A-Ns de 2026-11-16T12:00:00.1234567890Z da lo mismo que Go (invalido)
+PASA  Rfc3339-A-Ns de 2026-11-16T12:00:00+24:00 da lo mismo que Go (invalido)
+PASA  Rfc3339-A-Ns de 2026-11-16T12:00:00 da lo mismo que Go (invalido)
+PASA  Rfc3339-A-Ns de 2026-02-30T12:00:00Z da lo mismo que Go (invalido)
+PASA  Rfc3339-A-Ns de 2026-11-16t12:00:00Z da lo mismo que Go (invalido)
+PASA  Rfc3339-A-Ns de 2026-11-16T24:00:00Z da lo mismo que Go (invalido)
+PASA  Rfc3339-A-Ns de 2026-11-16T12:00:00Z\n da lo mismo que Go (invalido)
+PASA  Lecturas-De-Payload con el payload del simulador: tres lecturas, booleano falso como 0 y decimales exactos
+PASA  Lecturas-De-Payload con el ejemplo de A5
+PASA  Lecturas-De-Payload con timestamp inválido: ninguna lectura y un rechazo por campo (interpretado)
+PASA  Lecturas-De-Payload con salto de línea al final del timestamp: inválido, como en Go
+PASA  Lecturas-De-Payload sin timestamp o con TS en mayúsculas: ninguna lectura
+PASA  Lecturas-De-Payload con timestamp numérico: el formato es RFC 3339, se rechaza
+PASA  Lecturas-De-Payload con un campo de texto, uno nulo y un número entero
+PASA  Lecturas-De-Payload con un arreglo: no es un objeto, ninguna lectura (interpretado)
+PASA  Lecturas-De-Payload con claves que solo difieren en mayúsculas: no interpretado (Go las acepta, ConvertFrom-Json no)
+PASA  Lecturas-De-Payload con JSON ilegible: no interpretado
+PASA  Lecturas-De-Payload sin poder leer el texto de un número: no interpretado, sin lecturas a medias
+PASA  Agregar-Lectura y Comparar-Identidades: cada estado, repetidas, conflicto en el denominador y no válidas
+PASA  Comparar-Identidades con inicio de corrida: un timestamp anterior va a su propio estado aunque haya punto, salvo una publicación comprobada
+PASA  Modbus con tshark: dos conexiones con el mismo número de transacción no se cruzan
+PASA  HTTP con tshark: una lectura completa, y una conexión tomada por la mitad y un segmento perdido van a problemas
+FALLA capturar-red (nucleo) con un servidor de juguete: captura completa y cuatro lecturas exactas (lecturas: se obtuvo 'modbus-01|holding:0|235|1794830400000000000 mqtt-01|planta/linea1/compresor-2:presion_bar|1.25|1794830400250000000 modbus-01|holding:2|-1.5e-7|-1', se esperaba 'modbus-01|holding:0|235|1794830400000000000 mqtt-01|planta/linea1/compresor-2:presion_bar|1.25|1794830400250000000 modbus-01|holding:0|235|1794830400000000000 modbus-01|holding:2|-1.5e-7|-1')
+PASA  capturar-red (nucleo) con el cuerpo cortado después de {"fu: tshark rearma la lectura y la captura queda completa
+PASA  capturar-red (simulador-modbus) con un servidor de juguete: cuatro registros unidos a su pedido y la excepción informada
+PASA  capturar-mqtt lista por el testigo y publicar-mqtt: tres payloads recibidos byte por byte, testigos apartados
+PASA  publicar-mqtt no publica si una identidad del payload ya tiene puntos en InfluxDB
+PASA  publicar-mqtt no acepta como repetición un payload distinto
+PASA  publicar-mqtt no sobrescribe un payload de la misma corrida
+PASA  porcentaje-persistido con puntos inventados: numerador, denominador, estados, testigo apartado, publicación comprobada y cruce
+PASA  porcentaje-persistido con dos valores para la misma identidad: el conflicto queda en el denominador y el resultado INCONCLUSO
+PASA  porcentaje-persistido con un timestamp anterior al inicio de la corrida: INCONCLUSO aunque el punto exista
+PASA  porcentaje-persistido con el ejemplo de A5 sin publicación comprobada: sus dos identidades son anteriores al inicio
+PASA  porcentaje-persistido con un payload que el script no puede leer: lo informa y queda INCONCLUSO
+PASA  porcentaje-persistido corta si la captura del núcleo no está completa
+PASA  porcentaje-persistido con un simulador corriendo: INCONCLUSO
+PASA  porcentaje-persistido con lecturas pendientes en el adaptador después de detener los simuladores: INCONCLUSO
+PASA  porcentaje-persistido queda INCONCLUSO si la persistencia no confirmó todo el stream
+PASA  contadores guarda la última muestra en formato largo

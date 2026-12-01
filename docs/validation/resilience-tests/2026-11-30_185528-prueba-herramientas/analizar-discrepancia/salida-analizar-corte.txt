@@ -1,0 +1,22 @@
+estado: INCONCLUSO: 1 identidades con otro estado en la consulta completa
+calculado: 2026-11-30T18:59:25.053-03:00
+ventana: de 2026-11-30T18:09:14.972-03:00 a 2026-11-30T18:59:24.304-03:00; orden del corte 2026-11-30T18:10:54.972-03:00; orden de restablecimiento 2026-11-30T18:12:34.972-03:00
+porcentaje-persistido.ps1: estado: observado
+consulta completa: 11 consultas, 6 puntos en 4 series
+comprobación cruzada con persistido.csv: 1 identidades con otro estado
+identidades con puntos en más de una serie: 1
+puntos sobrantes (en la ventana y fuera del conjunto esperado): 2
+tramo antes del corte, modbus-01: 1 de 1 correctas (100 %), falta 0, otros estados 0
+tramo durante el corte, modbus-01: 2 de 2 correctas (100 %), falta 0, otros estados 0
+tramo después del restablecimiento, modbus-01: 0 de 0 correctas (sin denominador), falta 0, otros estados 0
+tramo antes del corte, mqtt-01: 0 de 0 correctas (sin denominador), falta 0, otros estados 0
+tramo durante el corte, mqtt-01: 0 de 0 correctas (sin denominador), falta 0, otros estados 0
+tramo después del restablecimiento, mqtt-01: 1 de 2 correctas (50 %), falta 1, otros estados 0
+tramo antes del corte, total: 1 de 1 correctas (100 %), falta 0, otros estados 0
+tramo durante el corte, total: 2 de 2 correctas (100 %), falta 0, otros estados 0
+tramo después del restablecimiento, total: 1 de 2 correctas (50 %), falta 1, otros estados 0
+vaciado de adaptador-modbus-01: sin pendientes al ordenar el restablecimiento (última muestra anterior en 0); máximo de pendientes 30
+vaciado de adaptador-mqtt-01: vació (última muestra anterior al restablecimiento: 3); máximo de pendientes 5; primera en 0 2026-11-30T18:12:44.972-03:00 (10000 ms desde la orden de restablecimiento)
+MQTT: 1 identidades faltantes; incremento de descartadas del adaptador: 1 (las cantidades coinciden; el contador no dice cuáles)
+Modbus: 1 respuestas completas y exitosas en la red del adaptador (1 otras), 30 lecturas (30 por respuesta); identidades correctas 3 + descartadas 0 + rechazadas 1 = 4 (no coincide con las lecturas de la red); incremento de leidas del adaptador 29
+primer fallo de escritura después del corte: 2026-11-30T18:10:55.972-03:00 (1000 ms desde la orden del corte): escritura fallida, 3 mensajes quedan para reentrega: error inventado posterior al corte

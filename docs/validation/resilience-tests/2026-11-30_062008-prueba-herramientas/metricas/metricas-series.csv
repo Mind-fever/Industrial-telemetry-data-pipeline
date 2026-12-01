@@ -1,0 +1,4 @@
+﻿"serie","muestras","primera","ultima","huecos","ausentes","reinicios","muestras_durante_el_corte","ausentes_durante_el_corte"
+"adaptador-modbus-01|","5","2026-11-30T05:51:02.584-03:00","2026-11-30T05:52:02.584-03:00","1","2","0","2","2"
+"nucleo|","1","2026-11-30T05:51:25.584-03:00","2026-11-30T05:51:25.584-03:00","0","0","0","1","0"
+"persistencia|telemetria","1","2026-11-30T05:51:05.584-03:00","2026-11-30T05:51:05.584-03:00","0","0","0","0","0"

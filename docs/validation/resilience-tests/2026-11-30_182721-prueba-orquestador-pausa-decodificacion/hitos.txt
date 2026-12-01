@@ -1,0 +1,9 @@
+﻿modo: pausar (docker compose unpause influxdb)
+2026-11-30T18:31:29.724-03:00  [-166 ms]  Se leyó la secuencia objetivo (/jsz, última secuencia de TELEMETRIA) objetivo 65760; piso de confirmación 61650
+2026-11-30T18:31:29.890-03:00  [0 ms]  Orden de restablecimiento (reloj de la estación) docker compose unpause influxdb
+2026-11-30T18:31:30.342-03:00  [452 ms]  Telemetría volvió a escribirse (log de la persistencia (instante de Docker)) primer 204 de telemetría desde el último fallo
+2026-11-30T18:31:30.575-03:00  [685 ms]  Volvió docker compose unpause (reloj de la estación) Status=running; el proceso siguió con el mismo arranque (2026-11-30T21:19:55.11734868Z)
+2026-11-30T18:31:31.909-03:00  [2019 ms]  La base volvió a responder (primer 204 de /ping) 1334 ms después del retorno de unpause
+2026-11-30T18:31:31.918-03:00  [2028 ms]  El consumidor alcanzó la secuencia objetivo (/jsz, piso de confirmación) ya se había alcanzado en esta lectura, la primera después del restablecimiento (piso 65880, objetivo 65760)
+2026-11-30T18:31:31.918-03:00  [2028 ms]  Primer avance del piso de confirmación (/jsz, consumidor persistencia) de 61650 a 65880; la lectura anterior fue a las 2026-11-30T18:31:29.724-03:00 (-166 ms desde la orden)
+Que se persistió todo el conjunto no lo afirma este script: lo comprueba A12 por identidades.

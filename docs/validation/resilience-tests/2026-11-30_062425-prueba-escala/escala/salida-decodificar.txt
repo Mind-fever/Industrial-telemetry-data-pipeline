@@ -1,0 +1,1 @@
+lecturas 240000, problemas 0, tramas 240000, tshark: l¡mite de memoria 1g sin swap, c¢digo 0, detenido por falta de memoria: no

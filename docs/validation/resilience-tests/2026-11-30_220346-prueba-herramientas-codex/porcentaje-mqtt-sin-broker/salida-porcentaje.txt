@@ -1,0 +1,8 @@
+Hay lecturas de mqtt-01 a la entrada del núcleo y falta la captura del broker: MQTT no se toma de la entrada del núcleo
+En C:\Repos\Industrial-telemetry-data-pipeline\scripts\porcentaje-persistido.ps1: 140 Carácter: 36
++ ... ayBroker) { throw "Hay lecturas de $FuenteMqtt a la entrada del núcle ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Hay lecturas de...rada del núcleo:String) [], RuntimeException
+    + FullyQualifiedErrorId : Hay lecturas de mqtt-01 a la entrada del núcleo y falta la captura del broker: MQTT no s 
+   e toma de la entrada del núcleo
+ 

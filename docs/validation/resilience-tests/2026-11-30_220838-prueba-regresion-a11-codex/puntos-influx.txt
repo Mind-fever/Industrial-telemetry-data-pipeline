@@ -1,0 +1,16 @@
+﻿telemetria,activo=compresor-5,fuente=mqtt-01,unidad=kPa,variable=presion valor=110 1796087458890345678
+contadores,componente=adaptador-modbus-01 leidas=100i,pendientes=0i,arranque=17i 1796087480393000000
+telemetria,activo=equipo-1,fuente=modbus-01,unidad=°C,variable=temperatura valor=23.5 1796087480476123457
+telemetria,activo=equipo-1,fuente=modbus-01,unidad=rad/s,variable=velocidad valor=125.66370614359174 1796087480476123457
+telemetria,activo=equipo-2,fuente=modbus-01,unidad=K,variable=temperatura valor=30 1796087480476123457
+telemetria,activo=equipo-3,fuente=modbus-01,unidad=°C,variable=temperatura valor=40.1 1796087480476123457
+telemetria,activo=equipo-4,fuente=modbus-01,unidad=°C,variable=temperatura valor=50.00000000001 1796087480476123457
+telemetria,activo=equipo-5,fuente=modbus-01,unidad=°C,variable=temperatura valor=60 1796087480476123457
+telemetria,activo=equipo-6,fuente=modbus-01,unidad=°C,variable=temperatura valor=70 1796087470476123457
+telemetria,activo=compresor-2,fuente=mqtt-01,unidad=kPa,variable=presion valor=125 1796087480476124457
+telemetria,activo=compresor-2,fuente=mqtt-01,unidad=1,variable=en_marcha valor=1 1796087480476124457
+telemetria,activo=compresor-2,fuente=mqtt-01,unidad=kPa,variable=presion valor=125 1794830400250000000
+telemetria,activo=compresor-2,fuente=mqtt-01,unidad=1,variable=en_marcha valor=1 1794830400250000000
+contadores,componente=adaptador-modbus-01 leidas=100i,pendientes=3i,arranque=17i 1796087545778000000
+contadores,componente=adaptador-modbus-01 leidas=100i,pendientes=0i,arranque=17i 1796087558162000000
+contadores,componente=nucleo recibidas=5i,publicadas=4i,rechazadas=1i,arranque=17i 1796087571362000000

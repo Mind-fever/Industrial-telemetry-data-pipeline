@@ -1,0 +1,3 @@
+﻿"stream","observaciones","primera","ultima","bytes_iniciales","mensajes_iniciales","bytes_maximos","hora_del_maximo","capacidad","maximo_sobre_capacidad_pct"
+"TELEMETRIA","119","2026-11-30T17:58:46.021-03:00","2026-11-30T18:08:48.638-03:00","0","0","2086844","2026-11-30T18:03:21.975-03:00","67108864","3.11"
+"METRICAS","119","2026-11-30T17:58:46.021-03:00","2026-11-30T18:08:48.638-03:00","0","0","39704","2026-11-30T18:03:16.837-03:00","16777216","0.237"

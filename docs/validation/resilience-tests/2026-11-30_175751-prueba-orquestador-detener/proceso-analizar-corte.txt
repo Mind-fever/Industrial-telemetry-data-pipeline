@@ -1,0 +1,22 @@
+﻿estado: observado
+calculado: 2026-11-30T18:12:57.813-03:00
+ventana: de 2026-11-30T17:58:51.629-03:00 a 2026-11-30T18:12:09.379-03:00; orden del corte 2026-11-30T18:01:05.762-03:00; orden de restablecimiento 2026-11-30T18:03:17.730-03:00
+porcentaje-persistido.ps1: estado: observado
+consulta completa: 3 consultas, 22860 puntos en 60 series
+comprobación cruzada con persistido.csv: 0 identidades con otro estado
+identidades con puntos en más de una serie: 0
+puntos sobrantes (en la ventana y fuera del conjunto esperado): 0
+tramo antes del corte, modbus-01: 3870 de 3870 correctas (100 %), falta 0, otros estados 0
+tramo durante el corte, modbus-01: 3960 de 3960 correctas (100 %), falta 0, otros estados 0
+tramo después del restablecimiento, modbus-01: 3630 de 3630 correctas (100 %), falta 0, otros estados 0
+tramo antes del corte, mqtt-01: 3810 de 3810 correctas (100 %), falta 0, otros estados 0
+tramo durante el corte, mqtt-01: 3960 de 3960 correctas (100 %), falta 0, otros estados 0
+tramo después del restablecimiento, mqtt-01: 3630 de 3630 correctas (100 %), falta 0, otros estados 0
+tramo antes del corte, total: 7680 de 7680 correctas (100 %), falta 0, otros estados 0
+tramo durante el corte, total: 7920 de 7920 correctas (100 %), falta 0, otros estados 0
+tramo después del restablecimiento, total: 7260 de 7260 correctas (100 %), falta 0, otros estados 0
+vaciado de adaptador-modbus-01: vació; máximo de pendientes 30; primera en 0 2026-11-30T18:01:25.698-03:00 (-112032 ms desde la orden de restablecimiento)
+vaciado de adaptador-mqtt-01: no hubo pendientes mayores que 0 desde la orden del corte; máximo de pendientes 0
+MQTT: 0 identidades faltantes; incremento de descartadas del adaptador: 0 (las cantidades coinciden; el contador no dice cuáles)
+Modbus: sin captura del adaptador (balance no calculado)
+primer fallo de escritura después del corte: 2026-11-30T18:01:06.918-03:00 (1156 ms desde la orden del corte): escritura fallida, 6 mensajes quedan para reentrega (se registra solo el primer fallo hasta el próximo 204): escritura en InfluxDB: Post "http://influxdb:8086/write?db=middleware&precision=ns": dial tcp 172.25.0.4:8086: connect: connection refused

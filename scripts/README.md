@@ -302,3 +302,253 @@ Resultado: 75 casos, 0 fallas, en la carpeta `2026-11-26_205633-prueba-herramien
 - Revisión de Codex: la prueba de `contadores` escribía su muestra más de un minuto antes de consultar, y el script solo mira el último minuto.
 
 Las corridas con fallas fueron en el scratchpad. Una corrida de la primera versión quedó, por un error de escape de Git Bash, en una carpeta mal ubicada en la raíz del repositorio (`docsvalidationfunctional-tests`) y se borró sin usarla.
+
+# A12, paso 1. Herramientas de los ensayos de resiliencia
+
+Scripts para correr, en cada ensayo de A12, un corte de InfluxDB con las dos fuentes activas y comprobar después qué se persistió, cuándo se recuperó cada parte y qué pasó con las métricas. Los ensayos se limitan a "fallas lógicas y cortes temporales del servicio de base de datos" (anteproyecto, VIII.A). La evidencia va a `docs/validation/resilience-tests/`, con la misma regla de una carpeta por corrida y ningún archivo sobrescrito.
+
+## Qué se decidió
+
+**Dos formas de cortar (`cortar-base.ps1`):**
+- `-Modo detener`: `docker compose stop influxdb`. Es el corte temporal del servicio.
+- `-Modo pausar`: `docker compose pause influxdb`. InfluxDB sigue desplegado, pero su proceso queda suspendido. Es una interpretación experimental propia de "fallas lógicas" (aprobada el 30/11/2026). Lo que haga el middleware ante eso (un timeout, una reentrega, una escritura que se completa al reanudar) es un resultado que el ensayo tiene que distinguir: el script no supone nada.
+
+El script registra la orden, el retorno del comando y el estado observado del contenedor (`corte.csv`, con la hora de la estación y en nanosegundos). Si el comando falla o el contenedor no queda detenido o en pausa, termina con código 1 y ese intento no sirve. `hitos-corte.ps1` restablece con el mismo `-Modo` (`start` o `unpause`).
+
+**Conjunto cerrado (`corrida-corte.ps1`):** la corrida arranca y termina con las fuentes quietas. Así todo lo que entra en la ventana está capturado, y todo punto de la ventana tiene que ser una identidad esperada.
+1. Configuración efectiva, con 0 diferencias exigidas.
+2. Se detienen `simulador-modbus` y `simulador-mqtt` y se espera el drenaje: una muestra de cada adaptador con `pendientes` en 0 y el piso de confirmación en la última secuencia de `TELEMETRIA`.
+3. Se lanzan las capturas y los observadores y se espera el archivo de lista de cada uno: núcleo, broker, bus de métricas, `/jsz`, recursos y OOM y, en la saturación, la red del adaptador Modbus. Con todo listo empieza la ventana de la corrida.
+4. Contadores base (`contadores.ps1 -Momento inicio`), y recién ahí se arrancan los simuladores.
+5. Operación normal, corte, tiempo de corte y restablecimiento con sus hitos.
+6. Tiempo posterior, contado desde la orden de restablecimiento, y se detienen los simuladores. Las capturas siguen hasta el drenaje, con plazo máximo.
+7. Fin de las capturas y comprobación de las capturas obligatorias (los informes de núcleo, broker y bus de métricas, y en la saturación el de Modbus, con sus datos). Logs de la ventana de cinco servicios, contadores de fin, cierre guardado (`guardar-cierre.ps1`, siempre, con el ensayo levantado), `porcentaje-persistido.ps1 -CierreGuardado cierre-guardado.csv -FuentesEsperadas modbus-01,mqtt-01`, `analizar-corte.ps1` y `metricas-del-corte.ps1`. Si falta una captura obligatoria o sus datos (por ejemplo, porque falló su `docker cp`), el porcentaje y el análisis no se calculan y la corrida queda INCONCLUSO, con código 2.
+
+Cada espera tiene plazo máximo. Los procesos en paralelo se lanzan con `Start-Process -PassThru` y se detienen por su PID. Ninguna función del orquestador escribe en la salida más que lo que devuelve: en A11, `Lanzar` devolvía también la línea de la bitácora, y eso cortó la corrida. Si algo falla, el orquestador detiene lo lanzado, restablece InfluxDB si quedó cortada, lo registra como "restablecimiento de emergencia" y termina con código 1. Al final comprueba que el drenaje se observó antes de que terminara cada captura.
+
+**Plazos y restablecimiento de emergencia (revisión de Codex del paso 1):** todas las llamadas HTTP llevan `-TimeoutSec` (10 s para `/jsz`, 120 s para InfluxDB, en `comun.ps1`). Cada `docker compose` del orquestador, de `cortar-base.ps1` y de `hitos-corte.ps1` corre con `Nativo-Con-Plazo` (120 s por defecto, `-PlazoComposeSegundos`), y cada script hijo del orquestador con `Script-Con-Plazo`: si no termina, se lo detiene por su PID. En el `finally`, si la base se cortó, el orquestador mira el contenedor y, si sigue detenido o en pausa, lo restablece (`Restablecer-Si-Cortada`) y lo registra. Corre también si `hitos-corte.ps1` se colgó antes de restablecer, o si el orquestador se corta con Ctrl+C: InfluxDB no queda cortada indefinidamente. No cubre que se mate el proceso del orquestador desde afuera.
+
+**Tiempos, todos desde la orden de restablecimiento (`hitos-corte.ps1`):** cada hito lleva `desde_orden_ms` en `hitos.csv`.
+
+| Hito | Evidencia |
+|---|---|
+| Orden de restablecimiento y retorno del comando | Reloj de la estación |
+| Arrancó el contenedor de InfluxDB (solo `detener`) | `State.StartedAt` de `docker inspect`, reloj de Docker. Con `unpause` el proceso sigue con el mismo arranque, y el script lo comprueba |
+| La base volvió a responder | Primer 204 de `/ping` |
+| Telemetría volvió a escribirse | Primer 204 de telemetría posterior al fallo, en el log de la persistencia |
+| El consumidor alcanzó la secuencia objetivo | Cada lectura de `/jsz` se fecha con el inicio y el fin de su petición (`sondeo.csv`). El cruce cae entre el inicio de la última lectura por debajo del objetivo y el fin de la primera que lo alcanza, cada uno con sus ms desde la orden. Si el piso ya estaba en el objetivo antes de la orden, no hay cruce que atribuir a la recuperación y el hito no se emite |
+
+No se informa ningún tiempo entre `/ping` y la primera escritura: el 204 de telemetría puede verse antes que el de `/ping` (en la prueba de la pausa, `2026-11-30_063405-prueba-herramientas`, la persistencia de juguete lo mostró a los 279 ms y `/ping` respondió a los 840 ms). El primer avance del piso de confirmación se registra, pero no define ningún tiempo. El vaciado de los adaptadores sigue la misma regla en Modbus y en MQTT (`analizar-corte.ps1`, ajuste de Santiago del 30/11/2026). Las dos últimas muestras de contadores tomadas durante el corte, antes de la orden de restablecimiento, tienen que tener `pendientes` mayor que 0, el mismo `arranque` y una separación de hasta 15 s (la regla de huecos de A12). Si se cumple, el vaciado es la primera muestra posterior a la orden con `pendientes` en 0, con el mismo `arranque` y sin huecos de más de 15 s desde la última muestra anterior, y se informan los ms desde la orden hasta esa muestra (resolución de 10 s). Con una sola muestra positiva, con observaciones faltantes o con un reinicio antes de observar el 0, el tiempo queda vacío y se dice el motivo. Una sola muestra positiva puede ser una consulta en curso cuando se tomó la muestra. **Corrida histórica `2026-11-30_221846-prueba-orquestador-detener-codex`:** con la regla anterior, de una sola muestra, informó "vació" a los 2.554 ms para Modbus. La última muestra antes de la orden tenía 30 pendientes, las 30 lecturas de una consulta, y la anterior, 0. Con la regla nueva, ese caso es "sin tiempo: una sola muestra positiva": el 2.554 ms no es un tiempo de vaciado. La carpeta no se rehízo; su `analisis-corte.txt` conserva lo que dio la regla de entonces.
+
+**Duración del corte:** se informan las dos, la pedida (`-SegundosCorte`) y la efectiva, de la orden del corte a la orden de restablecimiento, en `corrida-corte.txt` y en `analisis-corte.txt`. La efectiva es mayor por lo que tardan los comandos y los scripts entre las dos órdenes: en la prueba de 60 s fue de 68,5 s.
+
+**Qué se persistió (`analizar-corte.ps1`):** el porcentaje lo calcula `porcentaje-persistido.ps1`, igual que en A11, y lo establece solo esa comparación final, no el piso de confirmación. `analizar-corte.ps1` agrega:
+- **Ventana:** desde el "Inicio de la ventana" de `linea-de-tiempo.csv` hasta la hora del cierre guardado (`cierre-guardado.txt`). La fija la corrida, no el momento en que se corre el análisis: un punto escrito después, por ejemplo al repetir el análisis más tarde, no entra.
+- **Consulta completa:** toda la medición `telemetria` en la ventana de la corrida, sin filtrar por fuente ni activo, en tramos de 5 minutos. Las respuestas quedan comprimidas en `influx-telemetria/`, con su índice.
+- **Comprobación cruzada:** con esa consulta se recalcula el estado de cada identidad y se compara con `persistido.csv`. Una diferencia deja el análisis INCONCLUSO.
+- **Puntos sobrantes:** puntos de la ventana que no son ninguna identidad esperada (por ejemplo, otro activo, o un timestamp que cambió en una reentrega). Con el conjunto cerrado, se esperan cero.
+- **Un punto por identidad:** una identidad con puntos en más de una serie (otra unidad) se informa. Para la recomendación 1 de Román, `reentregas` mayor que 0 en la persistencia, cero sobrantes y un punto correcto por identidad sostienen un resultado del conjunto. No se afirma, por la duración de un `/write` en el log de InfluxDB, que hubo dos escrituras superpuestas del mismo evento.
+- **Escritura tardía en la pausa** (decisión de Santiago, 30/11/2026): una escritura que InfluxDB completa al reanudarse, después del timeout del cliente, queda indeterminada con esta instrumentación, porque no se activa el log HTTP de InfluxDB. En una pausa, `analizar-corte.ps1` lo dice así y deja lo que sí se acredita: el timeout (el primer fallo de escritura, con su texto), el aumento de `reentregas` de la persistencia, el primer 204 posterior (de `hitos.csv`) y cuántas identidades correctas tienen un solo punto, cuántas más de uno y los sobrantes.
+- **Tramos:** por el timestamp de la medición. Cuenta las tomadas antes del corte, durante y después del restablecimiento, y qué proporción apareció correctamente al cierre. El tramo no dice cuándo se escribió la medición: una lectura tomada antes del corte puede haber quedado pendiente y escribirse al volver la base.
+- **Saturación, MQTT:** las faltantes se cuentan y se comparan con el incremento de `descartadas`. El contador no lleva identidades, así que no se atribuye cada faltante a un descarte.
+- **Saturación, Modbus:** el factor 30 se aplica a las respuestas completas y exitosas del conjunto observado en la red del adaptador (40 registros, el bloque de `config/adaptadores/modbus-01.yaml`). Ese número se compara con las identidades correctas más los incrementos de `descartadas` y `rechazadas`.
+- **Primer fallo de escritura** después de la orden del corte, con el texto que escribió la persistencia. No se clasifica: el texto queda a la vista.
+
+**Captura Modbus desde el adaptador:** `capturar-red.ps1 -Servicio adaptador-modbus` captura en la red del adaptador. Capturar en la del simulador no sirve en A12: el simulador se detiene durante la corrida, y el contenedor de captura comparte su red.
+
+**Métricas durante el corte (punto 4 de Román al aprobar A4):**
+- `capturar-metricas.ps1` se suscribe a `metricas.>` con nats-box (la imagen del perfil `verificacion`), en un contenedor aparte en la red del de NATS. Es una suscripción simple: no consume del stream `METRICAS` y recibe cada publicación, aunque el stream la rechace. Queda lista al recibir la primera muestra. La captura está completa si `nats sub` terminó por el tiempo pedido (código 130), no escribió nada en su salida de errores y cada línea es una muestra.
+- `metricas-del-corte.ps1` compara cada muestra del bus con InfluxDB por medición, etiquetas y timestamp, campo por campo. Informa lo que está solo en el bus, lo que está solo en InfluxDB (entre la lista más 1 s y el fin de la captura menos 5 s) y los campos distintos.
+- **Cierre de `METRICAS`:** antes de consultar InfluxDB, `metricas-del-corte.ps1` lee la última secuencia de `METRICAS` (después de terminada la captura) y espera hasta 60 s a que el piso de confirmación de `persistencia-metricas` la alcance. Si no la alcanza, lo que está solo en el bus queda "pendiente", no "ausente en InfluxDB", y el resultado queda INCONCLUSO.
+- **Muestras esperadas:** cada componente publica sus contadores cada 10 s, más una al arrancar y otra en un cierre ordenado, que en un ensayo no hay. Salen de la ventana de la comparación (de la lista más 1 s al fin menos 5 s) para cada serie esperada: los dos adaptadores, el núcleo y la persistencia por stream, estén o no en InfluxDB. Dentro del mismo arranque, dos muestras separadas por más de 15 s marcan un hueco, con redondeo(separación / 10 s) − 1 ausentes en los instantes anterior + 10 s, + 20 s… Los bordes de la ventana cuentan como una muestra: una serie que deja de publicar a mitad del ensayo tiene ausentes hasta el final, y una serie sin muestras, redondeo(ventana / 10 s). Al corte se le atribuyen solo los instantes esperados que caen entre la orden del corte y la de restablecimiento. Las demás mediciones de métricas no tienen una muestra garantizada cada 10 s: solo entran en la comparación con el bus.
+- **`METRICAS` no se llena:** la ocupación inicial y la máxima de los dos streams frente a su capacidad, de `streams.csv` (una observación cada 5 s), y el incremento de `metricas_no_publicadas` de cada componente. Tienen que estar los dos streams en `streams.csv`: si falta uno, el resumen no dice "observado".
+
+**Tablero:** `configuracion-efectiva.ps1` registra la corrida con `-Tablero cerrado`, y `registrar-tablero.ps1` anota la hora de apertura y la de cierre de cada una de las tres capturas (antes, durante y después) en `tablero.csv`. Rechaza una apertura repetida y un cierre sin apertura.
+
+**Memoria de tshark (`Correr-Tshark`, `capturar-red.ps1`, `decodificar-captura.ps1`):** tshark corre con un límite propio, 1 GiB sin swap (`--memory 1g --memory-swap 1g`, `-LimiteTshark` para cambiarlo). La prueba de escala midió 757 MiB de memoria residente máxima con `-2` sobre 240.000 lecturas, el tamaño del corte de 1 h. El contenedor no se borra solo: al terminar se lee `State.OOMKilled` y recién después se borra. Antes de decodificar se registra la memoria libre de la estación (Windows) y de la máquina de Docker (`MemAvailable`), que es donde corre tshark.
+- Tres fallos distintos, cada uno con su diagnóstico en la línea `decodificacion:` de `captura-<servicio>.txt`:
+  - **OOM confirmado:** Docker informa `OOMKilled=true` (tshark corrió y el kernel lo mató por el límite; código 137).
+  - **`docker run` no arrancó el contenedor:** códigos 125, 126 o 127 de `docker run`, y tshark no llegó a ejecutarse. Si Docker rechazó el contenedor antes de crearlo, no hay nada que inspeccionar y se dice así.
+  - **tshark terminó con otro código.**
+- Si tshark falla, por ejemplo porque Docker lo detuvo por falta de memoria, cae solo la decodificación. El pcap queda guardado, `captura-<servicio>.txt` dice `decodificacion: pendiente (motivo)` y `completa: no`, y `capturar-red.ps1` termina con código 0 para no cortar el ensayo.
+- `corrida-corte.ps1` no corre `porcentaje-persistido.ps1` ni `analizar-corte.ps1`, que necesitan las lecturas. El cierre ya quedó guardado con el ensayo levantado (`guardar-cierre.ps1`, que corre siempre: simuladores detenidos, los dos adaptadores con `pendientes` en 0 y el piso de confirmación en la secuencia objetivo), y corre `metricas-del-corte.ps1`. El resultado queda `INCONCLUSO: decodificación pendiente` y el script termina con código 2, distinto del 1 de una corrida que no sirve.
+- Se completa con el ensayo detenido, en la misma carpeta:
+  1. `docker compose -p <proyecto> stop`, con los volúmenes intactos.
+  2. `decodificar-captura.ps1 -Carpeta $c -Servicio nucleo` (y `adaptador-modbus` si hubo captura Modbus). Escribe las lecturas o los registros y `decodificacion-<servicio>.txt`, sin tocar `captura-<servicio>.txt`.
+  3. `docker compose -p <proyecto> start influxdb` (solo ese servicio: sin núcleo ni persistencia no entra telemetría nueva), `porcentaje-persistido.ps1 -CierreGuardado cierre-guardado.csv` y `analizar-corte.ps1`. Toman el estado de `decodificacion-<servicio>.txt` (`Estado-Captura`, en `comun.ps1`). Con `-CierreGuardado`, el porcentaje no observa el cierre: copia el guardado a `cierre.csv` y anota de dónde salió, y solo exige el puerto de InfluxDB.
+- `porcentaje-persistido.ps1` se detiene sin calcular si hay `captura-nucleo.txt` sin `lecturas-nucleo.csv`. Tampoco calcula si hay lecturas MQTT a la entrada del núcleo y falta la captura del broker, si está `mqtt-broker-info.txt` sin `mqtt-broker.txt` (o al revés), ni, con `-FuentesEsperadas`, si a una fuente esperada le falta su captura. Lo esperado de MQTT sale solo del broker: en A11 la entrada del núcleo hacía de respaldo, y ya no (revisión de Codex del paso 1). Una fuente esperada sin identidades deja el resultado INCONCLUSO y el total "sin calcular". `analizar-corte.ps1` deja INCONCLUSO el balance Modbus si la captura del adaptador no tiene registros decodificados.
+
+**Respuestas crudas:** `Consultar-Influx-Guardando` (`comun.ps1`) guarda cada respuesta de InfluxDB tal como llegó, comprimida. La usan `analizar-corte.ps1` y `metricas-del-corte.ps1`. `Consultar-Influx` no cambió por fuera: solo se separó la lectura de la respuesta en `Series-De-Respuesta`.
+
+| Script | Qué hace | Archivos |
+|---|---|---|
+| `comun.ps1` (A12) | `Escribir-Gz`, `Consultar-Influx-Guardando`, `Ns-De-Docker`, `Fila-Unica`, `Leer-Contadores`, `Incremento`, `Leer-Bloque-Modbus`, `Memoria-Libre`, `Decodificar-Pcap`, `Estado-Captura`, `Observar-Cierre`, `Leer-Cierre-Guardado`, `Nativo-Con-Plazo`, `Script-Con-Plazo`, `Restablecer-Si-Cortada`; plazos HTTP; límite de memoria de tshark; recorridos que escalan (abajo) | |
+| `cortar-base.ps1` | Corta InfluxDB (`detener` o `pausar`) | `corte.csv`, `corte.txt` |
+| `hitos-corte.ps1` (A12) | Suma `-Modo pausar`, la orden de restablecimiento, el arranque del contenedor los ms desde la orden, el cruce acotado por inicio y fin de cada lectura y el plazo de `docker compose` | `hitos.csv`, `sondeo.csv`, `persistencia.log`, `hitos.txt` |
+| `capturar-red.ps1` (A12) | Suma `-Servicio adaptador-modbus`, `-LimiteTshark` y la decodificación pendiente | `captura-adaptador-modbus.*`, `registros-modbus.csv` |
+| `decodificar-captura.ps1` | Decodifica después una captura pendiente | `lecturas-nucleo.csv` o `registros-modbus.csv`, `decodificacion-<servicio>.txt` |
+| `guardar-cierre.ps1` | Observa y guarda el cierre (`Observar-Cierre`, `comun.ps1`, el mismo de `porcentaje-persistido.ps1`) | `cierre-guardado.csv`, `cierre-guardado.txt` |
+| `porcentaje-persistido.ps1` (A12) | Suma `-CierreGuardado` y `-FuentesEsperadas`; MQTT solo del broker; el cierre pasó a `Observar-Cierre` sin cambiar sus reglas, salvo que sin `state.last_seq` o sin `ack_floor.stream_seq` no hay cierre | |
+| `capturar-metricas.ps1` | `nats sub 'metricas.>'` durante la corrida | `metricas-bus-lista.txt`, `metricas-bus.txt`, `metricas-bus-info.txt` |
+| `corrida-corte.ps1` | La corrida completa | `linea-de-tiempo.csv`, `procesos.csv`, `proceso-*.txt`, `<servicio>-corrida.log`, `corrida-corte.txt` |
+| `analizar-corte.ps1` | Consulta completa, sobrantes, tramos, vaciado, balances y primer fallo | `influx-telemetria/`, `influx-telemetria.csv`, `tramos.csv`, `vaciado-adaptadores.csv`, `analisis-corte.txt`, y si hay, `sobrantes.csv`, `identidades-varios-puntos.csv`, `discrepancias-persistido.csv` |
+| `metricas-del-corte.ps1` | Bus contra InfluxDB, huecos y ocupación de los streams | `influx-metricas/`, `influx-metricas.csv`, `metricas-series.csv`, `metricas-streams.csv`, `metricas-corte.txt`, y si hay, `metricas-comparacion.csv`, `metricas-huecos.csv` |
+| `registrar-tablero.ps1` | Apertura y cierre del tablero | `tablero.csv` |
+| `probar-herramientas-a12.ps1` | Las pruebas de esta sección | `resultados.txt` y una subcarpeta por caso |
+
+## Rendimiento: lo que no escalaba y cómo se corrigió
+
+La primera prueba de escala (240.000 lecturas, el tamaño del corte de 1 h) tardó casi dos horas en procesar: 16 min para decodificar, 49 min para el porcentaje y 45 min para `analizar-corte`. En A11, 36.000 lecturas tardaban menos de un minuto: el tiempo crecía mucho más rápido que los datos. Se corrigió cómo se calcula, no qué se calcula, siempre en PowerShell.
+
+| Dónde | Qué no escalaba | Corrección |
+|---|---|---|
+| `Comparar-Identidades` (`comun.ps1`), usada por el porcentaje y por `analizar-corte` | Cinco tuberías (`ForEach-Object`, `Where-Object`) por identidad; después, dos `New-Object` y dos llamadas a funciones por identidad | Un bucle `foreach` sin tuberías, sin `New-Object` y con las conversiones de `Texto-Real` y `Hora-De-Ns` escritas en el bucle, con las mismas operaciones |
+| `Consultar-Puntos` (`comun.ps1`) | `Group-Object` y un `Sort-Object` por grupo para el primer y el último timestamp; un `New-Object` por punto | Una pasada con un diccionario (primero y último por fuente y activo) y `::new()` |
+| `Bytes-De-Hex` (`comun.ps1`) | Un bucle de PowerShell por byte de cada cuerpo | `SoapHexBinary` de .NET Framework, con la misma validación previa |
+| Final de `porcentaje-persistido.ps1` | Una docena de `Where-Object` sobre todas las filas para el resumen | Una pasada que cuenta por fuente y estado; el total con la clave `*`, que no puede ser el nombre de una fuente |
+| `analizar-corte.ps1` | `Where-Object` y `ForEach-Object` sobre todas las filas; `Group-Object` de los registros Modbus por respuesta | Bucles `foreach`, una sola pasada para los balances y un diccionario por respuesta |
+
+**Tiempos por grupo de etapas, antes y después** (prueba de escala, mismos datos sintéticos). El "antes" no se volvió a correr. Sale de la hora de modificación de los archivos que la corrida lenta fue escribiendo al terminar cada grupo (`escala-lenta-archivos.txt`, en `2026-11-30_061734-medicion-etapas`). Esa versión era la de HEAD en las funciones corregidas, más los cambios de A12 sin commit de ese momento, que no las tocaban. El "después" sale de la misma forma, de la carpeta `2026-11-30_062425-prueba-escala`.
+
+| Grupo de etapas | Antes | Después |
+|---|---|---|
+| Decodificación (`Lecturas-De-Pcap`: tshark y PowerShell) | 16 min 19 s | 2 min 17 s |
+| Porcentaje: conjunto esperado y cierre | 6 min 54 s | 1 min 14 s |
+| Porcentaje: consulta a InfluxDB, comparación y `esperadas.csv` | 37 min 47 s | 2 min 1 s |
+| Porcentaje: `persistido.csv` | 6 s | 3 s |
+| Porcentaje: faltantes, cuentas y resumen | 4 min 27 s | 9 s |
+| `analizar-corte`: carga de los CSV y consulta completa | 15 min 0 s | 1 min 2 s |
+| `analizar-corte`: comparación, sobrantes, tramos | 30 min 3 s | 28 s |
+| Total de los tres scripts (líneas MIDE de cada corrida) | 1 h 50 min | 7 min 16 s |
+
+**Etapa por etapa, después de la corrección:** medidas con un cronómetro por etapa (`perfilar.ps1`, sobre los mismos datos), en `2026-11-30_061734-medicion-etapas`. La más larga es la consulta completa de `analizar-corte` (169 s); ninguna pasa de 3 minutos. Suma dos etapas que la escala no tiene: 36.000 mensajes MQTT sintéticos, una hora de los diez compresores, en 119 s, y 144.000 registros Modbus agrupados por respuesta, una hora de captura en la saturación, en 6 s. Una versión intermedia, sin tuberías pero con `New-Object`, dejaba `Comparar-Identidades` en 337 s y 610 s. `Group-Object` de los registros Modbus no se midió antes de cambiarlo: se reemplazó como los demás recorridos, y la etapa tarda 6 s. Con el mismo banco de 240.000 identidades, la final tardó 12,7 s contra 314,4 s, con las 240.000 filas iguales campo por campo (`banco-comparar-salida.txt`).
+
+## Cómo se verifica
+
+Pruebas de las herramientas, sin el middleware ni un proyecto de ensayo, con el entorno principal bajado (la parte con contenedores usa 8086 y 8222). Corridas el 30/11/2026 en Windows PowerShell 5.1:
+
+```powershell
+$c = .\scripts\nueva-corrida.ps1 -Base docs\validation\resilience-tests -Escenario prueba-herramientas
+.\scripts\probar-herramientas-a12.ps1 -Carpeta $c
+$e = .\scripts\nueva-corrida.ps1 -Base docs\validation\resilience-tests -Escenario prueba-escala
+.\scripts\probar-herramientas-a12.ps1 -Carpeta $e -Parte escala
+$a = .\scripts\nueva-corrida.ps1 -Base docs\validation\resilience-tests -Escenario prueba-regresion-a11
+.\scripts\probar-herramientas-a11.ps1 -Carpeta $a
+```
+
+- **Sin contenedores:** `Leer-Bloque-Modbus` con la configuración del repositorio (40 registros desde 0, 30 variables) y ante una línea inesperada, e `Incremento` con el mismo arranque, con un reinicio y con un componente o un campo faltante.
+- **Con contenedores** (proyecto `prueba-a12-herramientas`, NATS e InfluxDB del `docker-compose.yml`, juguetes con datos inventados):
+  - `Consultar-Influx-Guardando`: la respuesta comprimida, byte por byte, con °C en UTF-8, y sin sobrescribir.
+  - `cortar-base` en los dos modos y con la base ya detenida.
+  - `hitos-corte` en los dos modos, y con el modo que no corresponde al estado de la base. En la pausa, la persistencia de juguete mostró el 204 de telemetría antes que el de `/ping`.
+  - `capturar-metricas`, con una captura completa y con una línea que no es una muestra.
+  - `capturar-red -Servicio adaptador-modbus`.
+  - **tshark con límite chico:** `capturar-red` con `-LimiteTshark 6m` (el mínimo que acepta Docker) en estas corridas; desde `2026-11-30_231351-prueba-herramientas-oom-16m`, con 16m (abajo).
+    - Docker detuvo a tshark: `OOMKilled`, código 137.
+    - La decodificación quedó pendiente, con el pcap guardado, `completa: no` y código 0.
+    - `decodificar-captura.ps1` la completó después con 1g y los mismos registros, sin tocar `captura-adaptador-modbus.txt`. No decodifica dos veces sobre los mismos archivos.
+  - `porcentaje-persistido` se detiene con la captura del núcleo pendiente.
+  - `registrar-tablero`.
+  - `analizar-corte`, con sobrantes de otro activo y fuera del rango esperado, una identidad en dos series, tramos, vaciado, balances y primer fallo, y con una discrepancia frente a `persistido.csv`, que lo deja INCONCLUSO.
+  - `metricas-del-corte`.
+- **Escala:**
+  - **Datos:** un pcap sintético de 240.000 `POST /lecturas`, 71,1 MiB y 2,4 MiB comprimido.
+  - **tshark con `-2` y el límite de 1g sin swap:** 757 MiB de memoria residente máxima, 804 MiB de uso máximo del cgroup (con la caché de páginas), código 0, sin OOM.
+  - **Memoria libre antes de decodificar:** 3.853 MiB en la estación y 6.632 MiB en la máquina de Docker, con el proyecto de prueba levantado.
+  - **Decodificación completa:** 137,5 s, con 1.170 MiB de memoria pico de PowerShell.
+  - **Porcentaje:** 240.000 de 240.000, en 207 s, con 1.972 MiB.
+  - **`analizar-corte`:** 0 sobrantes, en 92 s, con 2.332 MiB.
+  - **Respuestas crudas de la consulta completa:** 7,9 MiB, 0,8 MiB comprimidas, la mayor de 0,6 MiB.
+  - **Los tres CSV de 240.000 filas** (`lecturas-nucleo.csv`, `esperadas.csv` y `persistido.csv`, 99 MB) no están en el repositorio. El `LEEME.txt` de la carpeta tiene el tamaño en bytes, las filas y el SHA-256 de cada uno, el comando para regenerarlos y el resultado verificado. Regenerados no dan el mismo hash, porque los timestamps salen de la hora de la corrida.
+- **Regresión de A11:** los cambios tocan `comun.ps1`, `capturar-red.ps1` y `porcentaje-persistido.ps1`, que usa A11. `probar-herramientas-a11.ps1` completo dio 75 casos y 0 fallas, igual que en A11.
+
+Resultado antes de la revisión de Codex (las pruebas se repitieron después de los cambios de la prueba del orquestador, abajo; las corridas posteriores a la revisión están en «Revisión de Codex del paso 1»):
+- **A12:** 21 casos y 0 fallas, en `2026-11-30_190400-prueba-herramientas`. Antes, en `2026-11-30_063405-prueba-herramientas`, también 21 y 0.
+- **Escala:** 11 líneas, sin fallas, en `2026-11-30_062425-prueba-escala`. No se repitió: los cambios posteriores no tocan lo que mide.
+- **Regresión de A11:** 75 casos y 0 fallas, en `2026-11-30_185934-prueba-regresion-a11`. Antes, en `2026-11-30_061721-prueba-regresion-a11`, también 75 y 0.
+
+Los archivos de entrada de los casos son datos de prueba, no resultados de un ensayo.
+
+**Fallas encontradas al probar, corregidas antes de la corrida final:**
+- Compose ignora `stop`, `pause`, `start` y `unpause` sobre contenedores que no creó: la base de prueba tiene que salir del `docker-compose.yml`.
+- `nats sub` tiene abierto el archivo de la captura de métricas: se lee en modo compartido.
+- En la prueba, el script del publicador de métricas quedó sin salto de línea final y no publicaba nada.
+- El tamaño de la respuesta cruda se comparaba en caracteres, y °C ocupa dos bytes.
+- La escala leía la salida de un proceso que todavía la tenía abierta.
+- **Corrida `2026-11-30_062008-prueba-herramientas` (queda como evidencia, 3 fallas):**
+  - Dos casos de `hitos-corte`: la persistencia de juguete, al arrancar, se quedaba hasta 5 s esperando mensajes. Si la prueba cortaba y restablecía la base en ese tiempo, el juguete no veía el fallo. Ahora consume solo al volver de un fallo, y la prueba espera su primera línea antes de cortar.
+  - Un caso de `analizar-corte` (999 ms en lugar de 1000): la prueba armaba las horas de Docker dividiendo nanosegundos en `double`, que cerca de 1,8·10¹⁸ tiene 256 ns de resolución, y `Floor` restaba un milisegundo según el instante. Ahora divide en `decimal`. La misma cuenta estaba en `hitos-corte.ps1`, en la hora del arranque del contenedor, y en el `--since` de los logs de `corrida-corte.ps1`: se corrigió igual.
+- **Corrida `2026-11-30_185528-prueba-herramientas` (queda como evidencia, 1 falla):** `capturar-metricas` capturó las muestras 13 a 29, todas seguidas, y la prueba pedía al menos 20. El publicador de juguete arranca antes que la suscripción, y cuántas muestras se pierden al principio depende de lo que tarde en lanzarse PowerShell. Ahora la prueba exige al menos 5 y todas seguidas desde la primera capturada, que es lo que asegura la lista.
+
+## Prueba del orquestador sobre el stack real
+
+`corrida-corte.ps1` de punta a punta, con el `docker-compose.yml` del repositorio, en el proyecto descartable `prueba-a12-orquestador` (volúmenes propios, `COMPOSE_PARALLEL_LIMIT=1`, sin otro entorno en los puertos). No son escenarios de A12: los tiempos son cortos y solo prueban el orquestador. Corridas el 30/11/2026:
+
+```powershell
+.\scripts\corrida-corte.ps1 -Carpeta $c -Proyecto prueba-a12-orquestador -Modo detener -SegundosAntes 120 -SegundosCorte 120 -SegundosDespues 120 -PlazoHitosSegundos 120 -DrenajeMaximoSegundos 120
+.\scripts\corrida-corte.ps1 -Carpeta $c -Proyecto prueba-a12-orquestador -Modo pausar -SegundosAntes 120 -SegundosCorte 60 -SegundosDespues 120 -PlazoHitosSegundos 120 -DrenajeMaximoSegundos 120 -LimiteTshark 6m
+```
+
+| Carpeta | Qué probó | Resultado |
+|---|---|---|
+| `2026-11-30_175751-prueba-orquestador-detener` | Detención de 2 min | Llegó al cierre con código 0, pero el vaciado de Modbus decía "vació" a −112 s del restablecimiento. Se corrigió la regla (arriba, en los tiempos). Queda como evidencia de la falla |
+| `2026-11-30_181437-prueba-orquestador-detener-2` | La misma, repetida | Código 0, "completa". Modbus 11.310 de 11.310, MQTT 11.280 de 11.280, 0 sobrantes, tramos al 100 %, 650 muestras del bus iguales en InfluxDB, `TELEMETRIA` al 3,02 % y `METRICAS` al 0,24 % de su capacidad |
+| `2026-11-30_182721-prueba-orquestador-pausa-decodificacion` | Pausa de 1 min con `-LimiteTshark 6m` | Terminó "completa" y decodificó con 1g: el límite no llegó a tshark. `corrida-corte.ps1` carga `comun.ps1` después de leer sus parámetros, y `comun.ps1` pisaba `$LimiteTshark` con `'1g'`. Ahora `comun.ps1` lo pone solo si no está definido. Queda como evidencia de la falla |
+| `2026-11-30_184010-prueba-orquestador-pausa-decodificacion-2` | La misma, repetida, y su cierre posterior | Ver abajo |
+
+**Pausa con decodificación postergada (`2026-11-30_184010-...-2`, con su `LEEME.txt`):**
+- **Primer resultado:** código 2 y `INCONCLUSO: decodificación pendiente`. tshark salió con código 137 y Docker informó `OOMKilled=true`. El pcap quedó guardado, y no hubo `porcentaje.txt` ni `lecturas-nucleo.csv`: no se publicó un porcentaje calculado solo con MQTT. El cierre quedó guardado con el ensayo levantado: alcanzado, con piso y objetivo en 93.900.
+- **Sin telemetría nueva:** `docker compose stop` de los diez servicios, `decodificar-captura.ps1` con 1g (18.990 lecturas, 0 problemas, `OOMKilled=false`) y `docker compose start influxdb`. La base tenía 47.100 puntos de `modbus-01` y 46.800 de `mqtt-01` antes de detener el ensayo, y los mismos con solo InfluxDB arrancada.
+- **Resultado posterior** (`-CierreGuardado`): Modbus 9.510 de 9.510, MQTT 9.480 de 9.480, total 18.990 de 18.990, 0 sobrantes y tramos al 100 %.
+- **Por otro camino** (`verificar-por-fuente.ps1`, herramienta de la carpeta):
+  - Modbus: 9.510 lecturas a la entrada del núcleo, 9.510 identidades, 9.510 correctas y 9.510 puntos en la ventana.
+  - MQTT: 3.160 mensajes del broker por 3 campos dan 9.480 identidades, con 9.480 correctas y 9.480 puntos.
+
+Al terminar se borraron los contenedores y los volúmenes de `prueba-a12-orquestador` (`docker compose down -v`), y nada más.
+
+## Revisión de Codex del paso 1
+
+Once hallazgos, verificados por Santiago contra el código y aplicados todos, cada uno con un caso de prueba (30/11/2026):
+
+| Hallazgo | Qué cambió | Caso que lo reproduce |
+|---|---|---|
+| 1. Captura ausente | El orquestador exige los informes y los datos de las capturas obligatorias; si falta uno, no calcula el porcentaje y queda INCONCLUSO. `porcentaje-persistido.ps1` nunca toma MQTT de la entrada del núcleo, y con `-FuentesEsperadas` no calcula si a una fuente le falta su captura | `porcentaje-mqtt-sin-broker`, `porcentaje-sin-captura-broker`, `porcentaje-sin-mqtt-broker` |
+| 2. `last_seq` ausente | `Observar-Cierre` y el drenaje inicial comprueban `state.last_seq` y `ack_floor.stream_seq` antes de convertirlos | `Observar-Cierre` con `/jsz` inventado, sin cada campo y con los dos |
+| 3. Plazos | `-TimeoutSec` en `/jsz` y en las consultas; `docker compose` y scripts hijos con plazo; restablecimiento de emergencia en el `finally`, por el estado del contenedor | `Script-Con-Plazo` con un script colgado; `emergencia`: consulta con la base en pausa (falla a los 2 s), script colgado cortado y base reanudada una sola vez |
+| 4. Escritura tardía | En una pausa, `analizar-corte.ps1` la declara indeterminada y deja lo que sí se acredita | `analizar-vaciado-pausa` |
+| 5. Cruce del piso | Cada lectura con inicio y fin; el cruce entre el inicio de la última por debajo y el fin de la primera que alcanza; sin hito si el piso ya estaba en el objetivo | `corte-detener` (cotas) y `corte-sin-atraso` |
+| 6. Duración del corte | La pedida y la efectiva | `analizar` (100 s) y la corrida del orquestador (120 s pedidos, 128,2 s efectivos) |
+| 7. Ventana del análisis | El fin es la hora del cierre guardado | `analizar`: un punto de otro activo después del cierre no es sobrante |
+| 8. Vaciado | Muestras a los dos lados y el mismo `arranque`; un reinicio no es vaciado; sin muestras posteriores, "sin observación". Después, por ajuste de Santiago: dos muestras positivas antes de la orden, separadas hasta 15 s | `analizar-vaciado-pausa`, `analizar-vaciado-dos-muestras` |
+| 9. Métricas ausentes en el corte | Solo los instantes esperados dentro del corte; la prueba pasó de exigir dos a uno | `metricas` |
+| 10. Cobertura de métricas | Ausentes en toda la ventana para las cinco series esperadas, con los bordes; `TELEMETRIA` y `METRICAS` obligatorios en `/jsz` | `metricas` (una serie que deja de publicar y dos sin muestras) y `metricas-pendiente` (sin `TELEMETRIA`) |
+| 11. Cierre de `METRICAS` | Antes de comparar, el piso de `persistencia-metricas` hasta la última secuencia; si no llega, "pendiente" | `metricas` (alcanzado) y `metricas-pendiente` (un mensaje sin confirmar) |
+
+**Resultados:**
+- **A12:** 30 casos y 0 fallas, en `2026-11-30_220346-prueba-herramientas-codex`.
+- **A12, con la regla de vaciado de dos muestras:** 33 casos, 32 pasan y 1 falla, en `2026-11-30_230400-prueba-herramientas-vaciado`. Pasan los dos casos nuevos:
+  - `0 → 30 | 0`: el 30 aislado deja el tiempo vacío.
+  - `8 → 15 | 4 → 0`: da 15.000 ms.
+
+  Los casos existentes de vaciado se ajustaron para tener dos muestras antes de la orden: el positivo, el reinicio y el que no tiene muestras posteriores. La falla es el caso de tshark con 6m, no la regla de vaciado: esta vez Docker no llegó a crear el contenedor. runc no pudo aplicar el límite de 6m sin swap ("device or resource busy" al escribir `memory.memsw.limit_in_bytes`), y `docker run` salió con código 125 en lugar de que Docker detuviera a tshark por falta de memoria (137). En las tres corridas anteriores dio 137. La carpeta queda intacta.
+  - **Qué acredita:** en `capturar-red.ps1`, con el 125 la decodificación quedó pendiente, el pcap comprimido se conservó y `decodificar-captura.ps1` lo completó después (ese caso pasó).
+  - **Qué no acredita:**
+    - El diagnóstico decía "tshark falló (código 125)", cuando tshark no llegó a ejecutarse.
+    - Si Docker rechazaba el contenedor antes de crearlo, `docker inspect` fallaba y tapaba el 125.
+    - `corrida-corte.ps1` nunca se había probado con un 125: su decodificación pendiente solo se había visto con un OOM real (`2026-11-30_184010-...-2`).
+- **A12, OOM a 16m y `docker run` fallido:** 34 casos y 0 fallas, en `2026-11-30_231351-prueba-herramientas-oom-16m`.
+  - **El caso del OOM pasó a 16m:** Docker informó `OOMKilled=true` y código 137, la decodificación quedó pendiente, el pcap comprimido se conservó y `decodificar-captura.ps1` lo decodificó con 1g.
+  - **`Correr-Tshark` distingue el 125 del OOM** y no exige `docker inspect` para diagnosticarlo. Dos casos nuevos lo prueban con `-LimiteTshark 1m`, que Docker rechaza siempre con 125 ("Minimum memory limit allowed is 6MB"), sin crear el contenedor:
+    - `captura-docker-run-125`: `capturar-red` deja la decodificación pendiente con el diagnóstico del 125 (sin OOM), conserva el pcap, y se decodifica después.
+    - `orquestador-docker-run-125`: parte nueva `-Parte orquestador`, incluida en `todo`. Usa el stack real en el proyecto descartable `prueba-a12-orquestador-125`, con 15 s antes, 10 s de corte y 15 s después. `corrida-corte.ps1` llega al cierre, conserva `captura-nucleo.pcap.gz`, deja la decodificación pendiente con el diagnóstico del 125, guarda el cierre (alcanzado) y termina INCONCLUSO con código 2, sin `porcentaje.txt`, `persistido.csv` ni `analisis-corte.txt`. Después `decodificar-captura.ps1` decodifica el pcap. El proyecto se baja con sus volúmenes al terminar.
+- **Regresión de A11:** 75 casos y 0 fallas, en `2026-11-30_221432-prueba-regresion-a11-codex`. La corrida anterior, `2026-11-30_220838-prueba-regresion-a11-codex`, queda como evidencia de una falla del juguete de A11: `capturar-red` vio y decodificó bien 3 paquetes, pero la cuarta petición nunca salió. El servidor de juguete vuelve a lanzar `nc -l` después de cada conexión, y si el cliente llega antes, la conexión se rechaza. El cliente ahora reintenta (`probar-herramientas-a11.ps1`, solo la prueba).
+- **Orquestador:** detención de 2 + 2 + 2 min, `2026-11-30_221846-prueba-orquestador-detener-codex`, con su `LEEME.txt`. Código 0, "completa". Pasa por los cambios 1, 2, 3, 6 y 7: modbus-01 11.220 de 11.220, mqtt-01 11.190 de 11.190, ventana hasta el cierre guardado, 120 s pedidos y 128,2 s efectivos, cierre de `METRICAS` alcanzado, las cinco series con 0 ausentes y 0 sobrantes. Volúmenes de `prueba-a12-orquestador` borrados al terminar.
+
+**Límites de esta verificación:**
+- El vaciado con una sola muestra no distinguía una consulta en curso de una cola: lo resolvió la regla de dos muestras (arriba). Con resolución de 10 s, una cola que se vacía en menos que el intervalo entre dos muestras queda "sin tiempo".
+- El caso del OOM usa 16m, un valor verificado en esta estación: alcanza para que el contenedor arranque y tshark muera al leer el pcap. Con 6m, una vez runc no pudo ni crear el contenedor (código 125).
+- El restablecimiento de emergencia no cubre que el proceso del orquestador se mate desde afuera: cubre los plazos vencidos, las excepciones y Ctrl+C.
+- La prueba del orquestador no usó `-CapturarModbus` ni capacidades reducidas: el balance Modbus de la saturación y el vaciado con pendientes al restablecer se probaron solo con datos inventados (`analizar-corte`, en las pruebas con contenedores).
+- Las corridas del orquestador duraron unos 13 a 15 minutos cada una. El escenario de 1 h no se probó entero: su procesamiento sí, con la prueba de escala.
+- La escala usa una sola fuente (Modbus por el pcap). Los mensajes MQTT a esa escala se midieron solo en `perfilar.ps1`.
+- `metricas-del-corte.ps1` no se midió a la escala de 1 h. Se esperan unas 6.000 muestras, con pocos grupos.

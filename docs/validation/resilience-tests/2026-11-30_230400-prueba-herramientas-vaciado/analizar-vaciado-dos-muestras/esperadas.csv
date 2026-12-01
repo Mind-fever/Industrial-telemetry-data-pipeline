@@ -1,0 +1,6 @@
+﻿"fuente","activo","variable","unidad","timestamp","valor_esperado","origen","valor_lectura","procedencia"
+"modbus-01","equipo-1","temperatura","°C","1796080719145000000","23.5","","","inventada"
+"modbus-01","equipo-1","temperatura","°C","1796080819145000000","23.6","","","inventada"
+"modbus-01","equipo-2","temperatura","°C","1796080819145000000","30","","","inventada"
+"mqtt-01","compresor-1","presion","kPa","1796080919145000000","125","","","inventada"
+"mqtt-01","compresor-2","presion","kPa","1796080919145000000","125","","","inventada"

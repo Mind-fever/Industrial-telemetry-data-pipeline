@@ -1,0 +1,30 @@
+﻿PASA  Leer-Bloque-Modbus con la configuración del repositorio: bloque de 40 registros desde 0 y 30 variables
+PASA  Leer-Bloque-Modbus corta ante una línea que no espera
+PASA  Incremento: mismo arranque da la diferencia; reinicio, componente o campo faltante dan sin observación
+PASA  Observar-Cierre: sin state.last_seq o sin ack_floor.stream_seq no hay cierre; con los dos, sí
+PASA  Script-Con-Plazo: un script que no termina se detiene al vencer el plazo
+PASA  Consultar-Influx-Guardando guarda la respuesta comprimida y no la sobrescribe
+PASA  cortar-base -Modo detener: orden, retorno y estado observado; InfluxDB queda detenida
+PASA  cortar-base no corta una base que ya está detenida
+PASA  hitos-corte -Modo detener: orden de restablecimiento, arranque del contenedor, /ping, 204 de telemetría y alcance, con ms desde la orden
+PASA  cortar-base -Modo pausar: InfluxDB queda en pausa
+PASA  hitos-corte -Modo detener con la base en pausa: no restablece
+PASA  hitos-corte -Modo pausar: unpause con el mismo arranque, sin hito de arranque, /ping y alcance
+PASA  hitos-corte -Modo pausar con la base sin pausa: no restablece
+PASA  hitos-corte con el piso ya en el objetivo antes de la orden: no hay cruce que atribuir y no se emite el hito de alcance
+PASA  con la base en pausa, una consulta vence su plazo; un script colgado se corta y Restablecer-Si-Cortada reanuda la base, una sola vez
+PASA  capturar-metricas: lista con la primera muestra, todas las muestras byte por byte y la captura completa
+PASA  capturar-metricas con una línea que no es una muestra: la captura queda incompleta
+PASA  capturar-red -Servicio adaptador-modbus: los registros de la respuesta, vistos desde la red del adaptador
+PASA  capturar-red con tshark limitado a 6m: Docker lo detiene por falta de memoria, la decodificación queda pendiente y el pcap guardado
+PASA  decodificar-captura completa la decodificación pendiente con el límite normal y no sobrescribe
+PASA  porcentaje-persistido no calcula solo con MQTT si la decodificación de la captura del núcleo está pendiente
+PASA  porcentaje-persistido no calcula: porcentaje-mqtt-sin-broker
+PASA  porcentaje-persistido no calcula: porcentaje-sin-captura-broker
+PASA  porcentaje-persistido no calcula: porcentaje-sin-mqtt-broker
+PASA  registrar-tablero: apertura y cierre con su hora; rechaza una apertura repetida y un cierre sin apertura
+PASA  analizar-corte: sobrantes de otro activo y fuera del rango esperado, identidad en dos series, tramos, vaciado, balances y primer fallo
+PASA  analizar-corte: un reinicio del adaptador no es vaciado, sin muestras posteriores es sin observación, y en una pausa la escritura tardía queda indeterminada con lo que sí se acredita
+PASA  analizar-corte: una identidad que persistido.csv da correcta y la consulta completa no encuentra deja el resultado INCONCLUSO
+PASA  metricas-del-corte: coincidencias, solo en el bus, campos distintos, solo en InfluxDB, ausentes por serie en toda la ventana, ausentes del corte por su instante, ocupación de los dos streams y no publicadas
+PASA  metricas-del-corte: sin el cierre de METRICAS, lo que está solo en el bus queda pendiente; sin TELEMETRIA en /jsz, no es observado

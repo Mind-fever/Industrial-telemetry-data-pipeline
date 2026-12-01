@@ -1,0 +1,6 @@
+﻿2026-12-01T01:24:37.470686149Z 2026/12/01 01:24:37 metricas: InfluxDB respondió 204 (primera escritura desde el arranque o desde el último fallo): se confirman 71 mensajes
+2026-12-01T01:24:37.477414097Z 2026/12/01 01:24:37 telemetria: InfluxDB respondió 204 (primera escritura desde el arranque o desde el último fallo): se confirman 470 mensajes
+2026-12-01T01:24:37.745264345Z 2026/12/01 01:24:37 telemetria: ts=1796088277736731506 arranque=1796087967753035871 errores_confirmacion=0 escritos=11460 escrituras_204=619 escrituras_fallidas=25 metricas_no_publicadas=0 monitoreo_fallido=0 rechazos_genericos=0 rechazos_influx=0 recibidos=17020 reentregas=5530 terminados=0
+2026-12-01T01:24:37.745343735Z 2026/12/01 01:24:37 metricas: ts=1796088277736731506 arranque=1796087967753035871 errores_confirmacion=0 escritos=281 escrituras_204=57 escrituras_fallidas=24 rechazos_genericos=0 rechazos_influx=0 recibidos=1070 reentregas=726 terminados=0
+2026-12-01T01:24:37.745356656Z 2026/12/01 01:24:37 latencia modbus-01: ts=1796088277736731506 eventos=720 excluidas=0 media=1m59.249s p50=1m58.751s p95=2m9.629s max=2m10.628s
+2026-12-01T01:24:37.745365449Z 2026/12/01 01:24:37 latencia mqtt-01: ts=1796088277736731506 eventos=690 excluidas=0 media=1m58.301s p50=1m58.294s p95=2m8.171s max=2m9.171s

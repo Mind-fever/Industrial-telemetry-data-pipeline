@@ -1,0 +1,3 @@
+﻿"componente","muestras","maximo_pendientes","pendientes_antes_del_restablecimiento","primera_en_0_desde_el_restablecimiento","desde_orden_de_restablecimiento_ms","resultado"
+"adaptador-modbus-01","1","6","6","","","sin observación (ninguna muestra posterior a la orden de restablecimiento; última muestra anterior: 6)"
+"adaptador-mqtt-01","2","4","4","","","no es vaciado: el adaptador se reinició (arranque 7 antes, otro en la muestra de las 2026-11-30T20:21:30.281-03:00); última muestra anterior: 4"

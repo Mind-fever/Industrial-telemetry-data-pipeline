@@ -1,0 +1,15 @@
+﻿proyecto: prueba-a11-herramientas
+contenedor: 9256d39741f57c1d7c7ad114502885fb9178fa92ff3da4d9a295ef01a73fd476
+herramienta: mosquitto_sub dentro del contenedor de Mosquitto (entorno simulado, fuera del middleware), MQTT 5, QoS 1
+filtro: planta/linea1/#
+topic del testigo: planta/linea1/testigo-captura-a11
+inicio: 2026-11-30T22:16:09.960-03:00
+lista: 2026-11-30T22:16:12.020-03:00 (se vio el testigo; lo anterior no está en la captura)
+fin: 2026-11-30T22:16:50.801-03:00
+duracion pedida: 40 s
+codigo de salida: 27
+salida de errores de mosquitto_sub: Timed out
+mensajes: 3
+testigos publicados: 1, capturados: 1
+lineas sin la forma esperada: 0
+completa: si

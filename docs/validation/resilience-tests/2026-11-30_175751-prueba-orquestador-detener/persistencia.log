@@ -1,0 +1,4 @@
+﻿2026-11-30T21:03:17.728037837Z 2026/11/30 21:03:17 telemetria: ts=1796072597719199250 arranque=1796072237645095728 errores_confirmacion=0 escritos=12594 escrituras_204=716 escrituras_fallidas=23 metricas_no_publicadas=0 monitoreo_fallido=0 rechazos_genericos=0 rechazos_influx=0 recibidos=18121 reentregas=5027 terminados=0
+2026-11-30T21:03:17.728158982Z 2026/11/30 21:03:17 metricas: ts=1796072597719199250 arranque=1796072237645095728 errores_confirmacion=0 escritos=270 escrituras_204=89 escrituras_fallidas=21 rechazos_genericos=0 rechazos_influx=0 recibidos=1077 reentregas=678 terminados=0
+2026-11-30T21:03:21.765063268Z 2026/11/30 21:03:21 metricas: InfluxDB respondió 204 (primera escritura desde el arranque o desde el último fallo): se confirman 70 mensajes
+2026-11-30T21:03:21.770289647Z 2026/11/30 21:03:21 telemetria: InfluxDB respondió 204 (primera escritura desde el arranque o desde el último fallo): se confirman 9 mensajes

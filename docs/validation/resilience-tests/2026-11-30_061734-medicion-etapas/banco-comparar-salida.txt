@@ -1,0 +1,10 @@
+Salida de banco-comparar.ps1 (powershell.exe -NoProfile -File banco-comparar.ps1), 30/11/2026, Windows PowerShell 5.1.
+Datos sintéticos: 240.000 identidades, un punto por identidad salvo casos armados para cada estado.
+"repositorio" es Comparar-Identidades con New-Object y Texto-Real y Hora-De-Ns como funciones (la versión intermedia, sin tuberías);
+"variante" es la que quedó en comun.ps1.
+
+datos listos: 240000 identidades
+repositorio: 314.4 s
+variante:    12.7 s
+filas 240000 / 240000, campos distintos: 0
+valor distinto=240, unidad distinta=240, falta=240, correcta=239279, conflicto=1

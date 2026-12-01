@@ -1,0 +1,3 @@
+﻿2026-12-01T02:14:33.180850134Z persistencia de juguete (datos inventados para la prueba): telemetria: InfluxDB respondió 204 (primera escritura desde el arranque o desde el último fallo): se confirman 1 mensajes
+2026-12-01T02:14:32.769412664Z wget: bad address 'influxdb:8086'
+2026-12-01T02:14:32.975096155Z wget: can't connect to remote host (172.25.0.2): Connection refused

@@ -1,0 +1,15 @@
+Prueba del orquestador (corrida-corte.ps1) sobre el stack real, proyecto descartable prueba-a12-orquestador.
+No es un escenario de A12: 2 min de operación normal, 2 min con InfluxDB detenida y 2 min después del
+restablecimiento. Repite 2026-11-30_175751-..., donde falló la regla del vaciado de los adaptadores.
+
+Llegó al cierre con código 0 y resultado "completa" (corrida-corte.txt):
+  porcentaje.txt      modbus-01 11310 de 11310, mqtt-01 11280 de 11280, total 22590 de 22590; cierre alcanzado
+  analisis-corte.txt  0 sobrantes, tramos antes, durante y después al 100 % por fuente, vaciado de los dos
+                      adaptadores "sin pendientes al ordenar el restablecimiento" (el 30 de Modbus fue una
+                      consulta en curso), primer fallo de escritura a los 11104 ms de la orden del corte
+  metricas-corte.txt  650 muestras del bus iguales en InfluxDB, 0 huecos, TELEMETRIA 3,02 % y METRICAS 0,24 %
+                      de su capacidad, metricas_no_publicadas sin incremento
+  hitos.txt           /ping a los 3042 ms de la orden y 204 de telemetría a los 3934 ms; el consumidor
+                      alcanzó la secuencia objetivo entre las lecturas de las 18:19:58 y 18:19:59
+Sin captura del adaptador Modbus (no se pidió -CapturarModbus): el balance Modbus no se calcula.
+salida-orquestador.txt quedó en UTF-16 (redirección *> de PowerShell 5.1).

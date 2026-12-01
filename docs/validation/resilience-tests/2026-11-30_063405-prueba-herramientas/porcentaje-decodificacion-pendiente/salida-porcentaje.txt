@@ -1,0 +1,8 @@
+Hay captura-nucleo.txt pero no lecturas-nucleo.csv: la decodificación está pendiente (decodificar-captura.ps1)
+En C:\Repos\Industrial-telemetry-data-pipeline\scripts\porcentaje-persistido.ps1: 102 Carácter: 5
++     throw 'Hay captura-nucleo.txt pero no lecturas-nucleo.csv: la dec ...
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Hay captura-nuc...ar-captura.ps1):String) [], RuntimeException
+    + FullyQualifiedErrorId : Hay captura-nucleo.txt pero no lecturas-nucleo.csv: la decodificación está pendiente (de 
+   codificar-captura.ps1)
+ 

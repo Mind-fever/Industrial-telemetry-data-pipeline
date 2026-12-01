@@ -1,0 +1,3 @@
+datos inventados para la prueba
+inicio: 2026-11-30T06:19:18.292-03:00
+completa: si

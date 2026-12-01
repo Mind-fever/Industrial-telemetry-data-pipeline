@@ -1,0 +1,10 @@
+﻿MIDE  pcap sintético: 240000 lecturas en una conexión, 71.1 MiB, armado en 138.5 s
+MIDE  tshark -2 sobre 240000 lecturas: 55.1 s con el arranque del contenedor, memoria residente máxima 753 MiB, uso máximo del cgroup 802 MiB (con caché de páginas), codigo=0
+MIDE  Lecturas-De-Pcap (tshark y PowerShell) sobre 240000 lecturas: 979 s, memoria pico de PowerShell 1169 MiB, lecturas 240000, problemas 0, tramas 240000
+MIDE  pcap comprimido: 2.4 MiB
+MIDE  escritura de 240000 puntos en InfluxDB de prueba: 5.5 s
+MIDE  porcentaje (porcentaje-persistido.ps1): 2954.9 s, memoria pico de PowerShell 2062 MiB, código 0
+MIDE  porcentaje: total: 240000 de 240000 identidades esperadas, 100 % (falta: 0, unidad distinta: 0, valor distinto: 0, conflicto: 0, anterior al inicio: 0)
+MIDE  analizar-corte (analizar-corte.ps1): 2713.4 s, memoria pico de PowerShell 2277 MiB, código 0
+MIDE  respuestas crudas de la consulta completa: 30 consultas, 7.9 MiB sin comprimir (la mayor 0.6 MiB), 0.9 MiB comprimidas
+MIDE  analizar-corte: estado: observado; puntos sobrantes (en la ventana y fuera del conjunto esperado): 0

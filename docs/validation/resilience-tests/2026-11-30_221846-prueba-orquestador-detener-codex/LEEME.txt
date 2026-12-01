@@ -1,0 +1,22 @@
+Prueba del orquestador (corrida-corte.ps1) después de la revisión de Codex del paso 1 de A12, sobre el
+stack real, proyecto descartable prueba-a12-orquestador (volúmenes nuevos, borrados al terminar).
+No es un escenario de A12: 2 min de operación normal, 2 min con InfluxDB detenida y 2 min después.
+
+Código 0, resultado "completa" (corrida-corte.txt). Pasa por los cambios 1, 2, 3, 6 y 7 de la revisión:
+  1. Capturas obligatorias: los informes y los datos de núcleo, broker y bus de métricas estaban; el
+     porcentaje corrió con -FuentesEsperadas modbus-01,mqtt-01 y -CierreGuardado (proceso-porcentaje.txt):
+     modbus-01 11220 de 11220, mqtt-01 11190 de 11190, total 22410 de 22410.
+  2. Cierre con state.last_seq y ack_floor.stream_seq presentes: drenaje inicial y cierre guardado
+     (cierre-guardado.txt: alcanzado, objetivo 24960).
+  3. Plazos: cada docker compose y cada script hijo corrió con su plazo (ninguno venció); no hizo falta el
+     restablecimiento de emergencia. El caso de un script colgado está en las pruebas de herramientas.
+  6. Duración del corte: pedida 120 s, efectiva 128,2 s (corrida-corte.txt y analisis-corte.txt).
+  7. Ventana del análisis: de 22:20:16.813 a 22:31:24.880, la hora del cierre guardado, no la del análisis.
+Además: el cruce del piso se acota por el inicio y el fin de cada lectura (hitos.txt, sondeo.csv con
+inicio y fin); el cierre de METRICAS se alcanzó (piso 927 = última secuencia 927); las cinco series de
+contadores esperadas tienen 59 muestras y 0 ausentes en la ventana; 0 sobrantes.
+
+Observación: el vaciado de adaptador-modbus-01 dice "vació ... 2554 ms". La última muestra anterior al
+restablecimiento tenía 30 pendientes: las lecturas de una consulta en curso, no una cola. Con una sola
+muestra, la regla no lo distingue (ver scripts/README.md, límites).
+salida-orquestador.txt quedó en UTF-16 (redirección *> de PowerShell 5.1).

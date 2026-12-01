@@ -422,10 +422,13 @@ if ($Parte -ne 'funciones') {
 
         # Servidor HTTP de juguete en el puerto del núcleo: acepta conexiones y
         # descarta lo que llega. El cliente manda cuerpos con la forma que
-        # produce Go para internal/lectura.
+        # produce Go para internal/lectura. Entre una conexión y la siguiente el
+        # servidor vuelve a lanzar nc -l: si el cliente llega antes, la conexión
+        # se rechaza sin mandar nada y el cliente reintenta (el 30/11/2026 una de
+        # las cuatro se perdió así y la prueba falló).
         Escribir (Join-Path $Carpeta 'servidor-http.sh') "while true; do nc -l -p 8080 > /dev/null; done`n"
         Escribir (Join-Path $Carpeta 'cliente-http.sh') @'
-enviar() { printf 'POST /lecturas HTTP/1.1\r\nHost: nucleo\r\nContent-Type: application/json\r\nContent-Length: %s\r\n\r\n%s' "${#1}" "$1" | nc -w 1 prueba-a11-nucleo 8080; }
+enviar() { n=0; until printf 'POST /lecturas HTTP/1.1\r\nHost: nucleo\r\nContent-Type: application/json\r\nContent-Length: %s\r\n\r\n%s' "${#1}" "$1" | nc -w 1 prueba-a11-nucleo 8080; do n=$((n+1)); [ $n -ge 20 ] && return 1; sleep 0.2; done; }
 enviar '{"fuente":"modbus-01","origen":"holding:0","valor":235,"timestamp":1794830400000000000}'
 enviar '{"fuente":"mqtt-01","origen":"planta/linea1/compresor-2:presion_bar","valor":1.25,"timestamp":1794830400250000000}'
 enviar '{"fuente":"modbus-01","origen":"holding:0","valor":235,"timestamp":1794830400000000000}'

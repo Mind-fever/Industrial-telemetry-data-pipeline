@@ -1,0 +1,8 @@
+﻿proyecto: prueba-a12-orquestador
+modo: detener
+corte: 120 s; antes 120 s; después 120 s desde la orden de restablecimiento; drenaje máximo 120 s
+capturas: 600 s cada una
+revision: 90d52e134a97122d160e791737f986d27a2c3eda (archivos con cambios sin commit: 15)
+inicio: 2026-11-30T18:14:51.451-03:00
+fin: 2026-11-30T18:27:01.874-03:00
+resultado: completa

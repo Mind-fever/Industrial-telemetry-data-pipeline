@@ -1,0 +1,7 @@
+InfluxDB tiene que estar corriendo y sin pausa antes del corte (Status=exited)
+En C:\Repos\Industrial-telemetry-data-pipeline\scripts\cortar-base.ps1: 45 Carácter: 50
++ ... e.Paused) { throw "InfluxDB tiene que estar corriendo y sin pausa ant ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (InfluxDB tiene ...(Status=exited):String) [], RuntimeException
+    + FullyQualifiedErrorId : InfluxDB tiene que estar corriendo y sin pausa antes del corte (Status=exited)
+ 

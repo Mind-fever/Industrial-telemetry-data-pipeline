@@ -1,0 +1,9 @@
+﻿modo: detener (docker compose start influxdb)
+2026-11-30T06:20:33.230-03:00  [-44 ms]  Se leyó la secuencia objetivo (/jsz, última secuencia de TELEMETRIA) objetivo 3; piso de confirmación 0
+2026-11-30T06:20:33.274-03:00  [0 ms]  Orden de restablecimiento (reloj de la estación) docker compose start influxdb
+2026-11-30T06:20:33.541-03:00  [266 ms]  Arrancó el contenedor de InfluxDB (docker inspect, State.StartedAt (reloj de Docker)) 2026-11-30T09:20:33.541129975Z
+2026-11-30T06:20:34.010-03:00  [736 ms]  Volvió docker compose start (reloj de la estación) Status=running
+2026-11-30T06:20:34.432-03:00  [1158 ms]  La base volvió a responder (primer 204 de /ping) 422 ms después del retorno de start
+Telemetría volvió a escribirse: no se encontró en el log el primer 204 de telemetría después del fallo.
+El piso de confirmación no alcanzó la secuencia objetivo dentro de 60 s.
+Que se persistió todo el conjunto no lo afirma este script: lo comprueba A12 por identidades.

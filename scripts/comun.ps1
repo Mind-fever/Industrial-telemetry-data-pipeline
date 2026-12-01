@@ -9,6 +9,12 @@
 $ErrorActionPreference = 'Stop'
 $InfluxUrl = 'http://127.0.0.1:8086'
 $NatsMonitoreo = 'http://127.0.0.1:8222'
+# Plazos de las llamadas HTTP (revisión de Codex del paso 1 de A12): sin
+# plazo, una base en pausa deja colgada la consulta y, con ella, el script.
+# /jsz responde en milisegundos; una consulta de InfluxDB de 5 o 10 minutos de
+# telemetría tarda unos segundos (prueba de escala).
+$PlazoJszSegundos = 10
+$PlazoInfluxSegundos = 120
 
 # Hora de la estación con milisegundos y zona horaria, para que las muestras de
 # distintos archivos se puedan ordenar en una sola línea de tiempo.
@@ -19,14 +25,14 @@ function Hora {
 # Consulta InfluxDB con epoch=ns: los timestamps vuelven como enteros de
 # nanosegundos, sin pasar por fechas con redondeo.
 function Q([string]$Consulta) {
-    $r = Invoke-RestMethod ("$InfluxUrl/query?db=middleware&epoch=ns&q=" + [uri]::EscapeDataString($Consulta))
+    $r = Invoke-RestMethod -TimeoutSec $PlazoInfluxSegundos ("$InfluxUrl/query?db=middleware&epoch=ns&q=" + [uri]::EscapeDataString($Consulta))
     if ($r.results[0].error) { throw "InfluxDB: $($r.results[0].error)" }
     $r.results[0].series
 }
 
 # Estado y configuración de los streams y sus consumidores, desde /jsz.
 function Leer-Jsz {
-    (Invoke-RestMethod "$NatsMonitoreo/jsz?streams=true&consumers=true&config=true").account_details[0].stream_detail
+    (Invoke-RestMethod -TimeoutSec $PlazoJszSegundos "$NatsMonitoreo/jsz?streams=true&consumers=true&config=true").account_details[0].stream_detail
 }
 
 function Comprobar-Carpeta([string]$Carpeta) {
@@ -71,6 +77,61 @@ function Ejecutar-Nativo([scriptblock]$Comando) {
     [Console]::OutputEncoding = [Text.Encoding]::UTF8
     try { & $Comando 2>&1 | ForEach-Object { "$_" } }
     finally { $ErrorActionPreference = $previo; [Console]::OutputEncoding = $codificacion }
+}
+
+# Corre un programa con un plazo máximo y devuelve su código, su salida
+# (salida y errores, en UTF-8) y si venció el plazo. Si vence, lo termina por
+# su PID. Para docker compose en el orquestador, cortar-base y hitos-corte: un
+# comando colgado no puede dejar la corrida, ni la base cortada, esperando sin
+# fin (revisión de Codex del paso 1 de A12).
+function Nativo-Con-Plazo([string]$Programa, [string[]]$Argumentos, [int]$Segundos, [Text.Encoding]$Codificacion = [Text.Encoding]::UTF8) {
+    $out = [IO.Path]::GetTempFileName()
+    $err = [IO.Path]::GetTempFileName()
+    try {
+        # Start-Process de PowerShell 5.1 une los argumentos con espacios sin
+        # comillas: cada uno con espacios o comillas va entre comillas dobles.
+        $linea = @($Argumentos | ForEach-Object { if ($_ -match '[\s"]' -or $_ -eq '') { '"' + ($_ -replace '"', '\"') + '"' } else { $_ } }) -join ' '
+        $p = Start-Process -FilePath $Programa -ArgumentList $linea -RedirectStandardOutput $out -RedirectStandardError $err -PassThru -NoNewWindow
+        [void]$p.Handle
+        $vencido = -not $p.WaitForExit($Segundos * 1000)
+        if ($vencido) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; [void]$p.WaitForExit(5000) }
+        else { $p.WaitForExit() }
+        $salida = @([IO.File]::ReadAllLines($out, $Codificacion)) + @([IO.File]::ReadAllLines($err, $Codificacion))
+        $codigo = $null
+        if (-not $vencido) { $codigo = $p.ExitCode }
+        [pscustomobject]@{ codigo = $codigo; vencido = $vencido; salida = $salida }
+    } finally {
+        Remove-Item -LiteralPath $out, $err -ErrorAction SilentlyContinue
+    }
+}
+
+# Corre otro script de PowerShell con un plazo máximo, con su salida en
+# RutaSalida (UTF-8). Si vence el plazo, lo termina por su PID y lo informa.
+# Devuelve el código ($null si venció) y si venció. Un PowerShell hijo con la
+# salida redirigida escribe en la página de códigos OEM de la consola: se lee
+# con esa codificación para no romper las tildes.
+function Script-Con-Plazo([string]$Script, [string[]]$Argumentos, [int]$Segundos, [string]$RutaSalida) {
+    $oem = [Text.Encoding]::GetEncoding([Globalization.CultureInfo]::CurrentCulture.TextInfo.OEMCodePage)
+    $r = Nativo-Con-Plazo 'powershell.exe' (@('-NoProfile', '-File', $Script) + $Argumentos) $Segundos $oem
+    $r.salida | Set-Content -LiteralPath $RutaSalida -Encoding UTF8
+    $r
+}
+
+# Restablece InfluxDB si quedó cortada: con detener, la arranca si no corre;
+# con pausar, la reanuda si está en pausa. Mira el estado del contenedor, no
+# lo que se cree que pasó: sirve aunque el script que restablecía se haya
+# colgado o cortado a mitad. Devuelve qué hizo, o $null si no hacía falta.
+function Restablecer-Si-Cortada([string]$Proyecto, [string]$Modo, [int]$Segundos = 120) {
+    $c = Contenedor $Proyecto 'influxdb'
+    $verbo = $null
+    if ($Modo -eq 'detener' -and -not $c.State.Running) { $verbo = 'start' }
+    if ($Modo -eq 'pausar' -and $c.State.Paused) { $verbo = 'unpause' }
+    if ($null -eq $verbo) { return $null }
+    $r = Nativo-Con-Plazo 'docker' @('compose', '-p', $Proyecto, $verbo, 'influxdb') $Segundos
+    $estado = (Contenedor $Proyecto 'influxdb').State.Status
+    $resultado = "código $($r.codigo)"
+    if ($r.vencido) { $resultado = "venció el plazo de $Segundos s" }
+    "docker compose $verbo influxdb: $resultado, estado observado después $estado"
 }
 
 # Corta el script si el último comando nativo falló.
@@ -330,8 +391,13 @@ function Rfc3339-A-Ns([string]$Texto) {
 # el juego de caracteres) y °C llega como Â°C, lo que impide comparar unidades.
 # Corta el script si InfluxDB devolvió un resultado parcial.
 function Consultar-Influx([string]$Consulta) {
-    $r = Invoke-WebRequest -UseBasicParsing ("$InfluxUrl/query?db=middleware&epoch=ns&q=" + [uri]::EscapeDataString($Consulta))
-    $j = [Text.Encoding]::UTF8.GetString($r.RawContentStream.ToArray()) | ConvertFrom-Json
+    $r = Invoke-WebRequest -UseBasicParsing -TimeoutSec $PlazoInfluxSegundos ("$InfluxUrl/query?db=middleware&epoch=ns&q=" + [uri]::EscapeDataString($Consulta))
+    Series-De-Respuesta $r.RawContentStream.ToArray() $Consulta
+}
+
+# Series de una respuesta de InfluxDB, decodificada en UTF-8.
+function Series-De-Respuesta([byte[]]$Bytes, [string]$Consulta) {
+    $j = [Text.Encoding]::UTF8.GetString($Bytes) | ConvertFrom-Json
     $res = $j.results[0]
     if ($res.error) { throw "InfluxDB: $($res.error)" }
     if ($res.partial -or @($res.series | Where-Object { $_.partial }).Count -gt 0) { throw "InfluxDB devolvió un resultado parcial para: $Consulta" }
@@ -353,22 +419,77 @@ function Preparar-Captura {
     $ImagenCaptura
 }
 
+# Límite de memoria del contenedor de tshark, sin swap. La prueba de escala
+# de A12 midió 757 MiB de memoria residente máxima con -2 sobre 240.000
+# lecturas (el corte de 1 h): 1 GiB deja margen. Con el límite, si tshark
+# necesita más, cae solo su contenedor y no le quita memoria al ensayo.
+# capturar-red.ps1, decodificar-captura.ps1 y corrida-corte.ps1 lo cambian con
+# -LimiteTshark. Como este archivo se carga después de leer los parámetros,
+# el valor por defecto se pone solo si quien lo carga no definió uno: antes se
+# pisaba, y corrida-corte.ps1 -LimiteTshark 6m decodificó con 1g (prueba del
+# orquestador del 30/11/2026).
+if (-not $LimiteTshark) { $LimiteTshark = '1g' }
+
+# Memoria libre antes de decodificar: la de Windows (memoria física libre) y
+# la de la máquina virtual de Docker, donde corre tshark (MemAvailable de
+# /proc/meminfo, leído desde un contenedor de la imagen de captura).
+function Memoria-Libre {
+    $estacion = 'sin observación'
+    try { $estacion = "$([Math]::Round((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1024)) MiB" } catch { }
+    $docker = 'sin observación'
+    $meminfo = @(Ejecutar-Nativo { docker run --rm --entrypoint cat (Preparar-Captura) /proc/meminfo })
+    if ($LASTEXITCODE -eq 0) {
+        $m = @($meminfo | Where-Object { $_ -match '\AMemAvailable:\s+(\d+) kB\z' })
+        if ($m.Count -eq 1 -and $m[0] -match '(\d+) kB') { $docker = "$([Math]::Round([int64]$Matches[1] / 1024)) MiB" }
+    }
+    "estación (Windows, memoria física libre) $estacion; máquina de Docker (MemAvailable) $docker"
+}
+
 # Corre tshark sobre un pcap de una carpeta y devuelve sus filas (un campo por
-# columna, separados por tabulación). -2 hace dos pasadas, para que cada
-# segmento sepa en qué trama se rearmó (tcp.reassembled_in). Cualquier línea
-# que no sea una fila (un aviso de tshark, por ejemplo un archivo cortado)
-# corta el script, salvo el aviso de que corre como root.
+# columna, separados por tabulación) y cómo terminó su contenedor. -2 hace dos
+# pasadas, para que cada segmento sepa en qué trama se rearmó
+# (tcp.reassembled_in). Cualquier línea que no sea una fila (un aviso de
+# tshark, por ejemplo un archivo cortado) corta el script, salvo el aviso de
+# que corre como root. El contenedor tiene nombre y no lleva --rm: hay que
+# inspeccionarlo al terminar para saber si Docker lo detuvo por falta de
+# memoria (OOMKilled), y recién después se borra.
+#
+# Tres fallos distintos, con su propio diagnóstico:
+#   - OOM confirmado: Docker informa OOMKilled=true (tshark corrió y el
+#     kernel lo mató por el límite; código 137).
+#   - docker run no arrancó el contenedor: códigos 125, 126 y 127 son de
+#     docker run (error del daemon o de runc, comando no ejecutable o no
+#     encontrado), y tshark no llegó a ejecutarse. Puede no haber contenedor
+#     para inspeccionar. Pasó el 30/11/2026: runc no pudo aplicar un límite de
+#     6m ("device or resource busy") y dio 125.
+#   - tshark terminó con otro código.
 function Correr-Tshark([string]$RutaPcap, [string[]]$Opciones, [string[]]$Campos) {
+    if ($LimiteTshark -cnotmatch '\A\d+[mg]\z') { throw "Límite de memoria de tshark no válido: $LimiteTshark" }
     $imagen = Preparar-Captura
     $carpeta = (Resolve-Path -LiteralPath (Split-Path -Parent $RutaPcap)).Path
     $archivo = Split-Path -Leaf $RutaPcap
     $extra = @()
     foreach ($c in $Campos) { $extra += '-e'; $extra += $c }
-    $salida = @(Ejecutar-Nativo {
-        docker run --rm -v "${carpeta}:/captura:ro" --entrypoint tshark $imagen -2 -n -r "/captura/$archivo" @Opciones `
-            -T fields -E separator=/t -E occurrence=a -E 'aggregator=,' @extra
-    })
-    if ($LASTEXITCODE -ne 0) { throw "tshark falló (código $LASTEXITCODE): $($salida -join ' | ')" }
+    $nombre = 'a12-tshark-' + [guid]::NewGuid().ToString('N').Substring(0, 12)
+    try {
+        $salida = @(Ejecutar-Nativo {
+            docker run --name $nombre --memory $LimiteTshark --memory-swap $LimiteTshark -v "${carpeta}:/captura:ro" --entrypoint tshark $imagen -2 -n -r "/captura/$archivo" @Opciones `
+                -T fields -E separator=/t -E occurrence=a -E 'aggregator=,' @extra
+        })
+        $codigo = $LASTEXITCODE
+        # Si docker run no llegó a crear el contenedor, inspect falla: queda
+        # sin observación, y el diagnóstico sale del código de docker run.
+        $estado = @(Ejecutar-Nativo { docker inspect -f '{{.State.OOMKilled}} {{.State.ExitCode}}' $nombre })
+        $oom = 'sin contenedor para inspeccionar'
+        if ($LASTEXITCODE -eq 0) { $oom = ($estado[0] -split ' ')[0] }
+    } finally {
+        Ejecutar-Nativo { docker rm -f $nombre } | Out-Null
+    }
+    $texto = ($salida -join ' | ') -replace '\s+', ' '
+    if ($oom -ceq 'true') { throw "tshark terminó por falta de memoria: Docker informó OOMKilled=true, con el límite de $LimiteTshark sin swap; código de salida de tshark $codigo" }
+    if ($codigo -in 125, 126, 127) { throw "docker run no pudo arrancar el contenedor de tshark (código $codigo de docker run, OOMKilled=$oom, límite $LimiteTshark sin swap): tshark no llegó a ejecutarse; $texto" }
+    if ($oom -cne 'false') { throw "Sin observación de cómo terminó tshark (código $codigo; docker inspect: $oom)" }
+    if ($codigo -ne 0) { throw "tshark falló (código de salida de tshark $codigo): $texto" }
     $filas = New-Object 'System.Collections.Generic.List[object]'
     foreach ($l in $salida) {
         if ($l -cmatch '\A\d+\t') {
@@ -381,14 +502,17 @@ function Correr-Tshark([string]$RutaPcap, [string[]]$Opciones, [string[]]$Campos
             throw "Aviso de tshark: $l"
         }
     }
-    $filas
+    [pscustomobject]@{ filas = $filas; tshark = "límite de memoria $LimiteTshark sin swap, código de salida de tshark $codigo, OOMKilled=false" }
 }
 
 function Bytes-De-Hex([string]$Hex) {
     if ($Hex.Length % 2 -ne 0 -or $Hex -cnotmatch '\A[0-9a-f]*\z') { throw "Texto hexadecimal no válido: $Hex" }
-    $b = New-Object byte[] ($Hex.Length / 2)
-    for ($i = 0; $i -lt $b.Length; $i++) { $b[$i] = [Convert]::ToByte($Hex.Substring(2 * $i, 2), 16) }
-    $b
+    # Conversión de .NET Framework en lugar de un bucle por byte: con 240.000
+    # cuerpos de unos 100 bytes (el corte de 1 h de A12), la decodificación
+    # completa tardaba 16 minutos con el bucle y 2 así.
+    $b = [System.Runtime.Remoting.Metadata.W3cXsd2001.SoapHexBinary]::Parse($Hex).Value
+    # La coma evita que PowerShell desarme el arreglo al devolverlo.
+    , $b
 }
 
 # Lecturas que entran al núcleo por POST /lecturas (A4, 4.4), decodificadas
@@ -402,7 +526,8 @@ function Bytes-De-Hex([string]$Hex) {
 function Lecturas-De-Pcap([string]$RutaPcap, [int]$Puerto = 8080) {
     $campos = @('frame.number', 'frame.time_epoch', 'tcp.stream', 'tcp.len', 'tcp.analysis.lost_segment', 'tcp.reassembled_in',
         'http.request', 'http.request.method', 'http.request.uri', 'http.file_data')
-    $filas = Correr-Tshark $RutaPcap @('-d', "tcp.port==$Puerto,http") $campos
+    $t = Correr-Tshark $RutaPcap @('-d', "tcp.port==$Puerto,http") $campos
+    $filas = $t.filas
     $patron = '\A\{"fuente":"(?<fuente>[^"\\]*)","origen":"(?<origen>[^"\\]*)","valor":(?<valor>-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?),"timestamp":(?<ts>-?\d+)\}\z'
     $lecturas = New-Object 'System.Collections.Generic.List[object]'
     $problemas = New-Object 'System.Collections.Generic.List[object]'
@@ -440,7 +565,7 @@ function Lecturas-De-Pcap([string]$RutaPcap, [int]$Puerto = 8080) {
             }))
         }
     }
-    [pscustomobject]@{ lecturas = $lecturas; problemas = $problemas; tramas = $filas.Count }
+    [pscustomobject]@{ lecturas = $lecturas; problemas = $problemas; tramas = $filas.Count; tshark = $t.tshark }
 }
 
 # Registros de las respuestas Modbus TCP vistas en el simulador, decodificados
@@ -455,7 +580,8 @@ function Lecturas-De-Pcap([string]$RutaPcap, [int]$Puerto = 8080) {
 function Registros-Modbus-De-Pcap([string]$RutaPcap, [int]$Puerto = 5020) {
     $campos = @('frame.number', 'frame.time_epoch', 'tcp.stream', 'tcp.srcport', 'tcp.len', 'tcp.analysis.lost_segment', 'tcp.reassembled_in',
         'mbtcp.trans_id', 'modbus.func_code', 'modbus.request_frame', 'modbus.regnum16', 'modbus.regval_uint16', 'modbus.exception_code')
-    $filas = Correr-Tshark $RutaPcap @('-o', "mbtcp.tcp.port:$Puerto") $campos
+    $t = Correr-Tshark $RutaPcap @('-o', "mbtcp.tcp.port:$Puerto") $campos
+    $filas = $t.filas
     $registros = New-Object 'System.Collections.Generic.List[object]'
     $problemas = New-Object 'System.Collections.Generic.List[object]'
     $pedidos = New-Object 'System.Collections.Generic.HashSet[string]'
@@ -484,7 +610,62 @@ function Registros-Modbus-De-Pcap([string]$RutaPcap, [int]$Puerto = 5020) {
         }
     }
     $sinRespuesta = @($pedidos | Where-Object { -not $respondidos.Contains($_) }).Count
-    [pscustomobject]@{ registros = $registros; problemas = $problemas; pedidos_sin_respuesta = $sinRespuesta; tramas = $filas.Count }
+    [pscustomobject]@{ registros = $registros; problemas = $problemas; pedidos_sin_respuesta = $sinRespuesta; tramas = $filas.Count; tshark = $t.tshark }
+}
+
+# Decodifica el pcap de una captura de red (capturar-red.ps1 al terminar, o
+# decodificar-captura.ps1 después) y escribe lecturas-nucleo.csv o
+# registros-modbus.csv, y problemas-<servicio>.csv si hay. Devuelve el
+# resumen para el archivo de la captura y los problemas que dejan la captura
+# incompleta. Si tshark falla (por ejemplo, por falta de memoria), corta sin
+# escribir nada.
+function Decodificar-Pcap([string]$Carpeta, [string]$Servicio, [string]$RutaPcap) {
+    $problemas = New-Object 'System.Collections.Generic.List[string]'
+    if ($Servicio -eq 'nucleo') {
+        $rutaSalida = Archivo $Carpeta 'lecturas-nucleo.csv'
+        $rutaProblemas = Archivo $Carpeta "problemas-$Servicio.csv"
+        $d = Lecturas-De-Pcap $RutaPcap 8080
+        $d.lecturas | Export-Csv -LiteralPath $rutaSalida -NoTypeInformation -Encoding UTF8
+        if ($d.lecturas.Count -eq 0) { $problemas.Add('ninguna lectura capturada') }
+        $resumen = "tramas: $($d.tramas)`r`nlecturas: $($d.lecturas.Count)`r`nproblemas de decodificación: $($d.problemas.Count)"
+    } else {
+        $rutaSalida = Archivo $Carpeta 'registros-modbus.csv'
+        $rutaProblemas = Archivo $Carpeta "problemas-$Servicio.csv"
+        $d = Registros-Modbus-De-Pcap $RutaPcap 5020
+        $d.registros | Export-Csv -LiteralPath $rutaSalida -NoTypeInformation -Encoding UTF8
+        if ($d.registros.Count -eq 0) { $problemas.Add('ningún registro capturado') }
+        # El último pedido puede quedar sin respuesta si la captura terminó en
+        # el medio: se informa, no invalida la captura.
+        $resumen = "tramas: $($d.tramas)`r`nregistros: $($d.registros.Count)`r`nproblemas de decodificación: $($d.problemas.Count)`r`npedidos sin respuesta al terminar: $($d.pedidos_sin_respuesta)"
+    }
+    if ($d.problemas.Count -gt 0) {
+        $d.problemas | Export-Csv -LiteralPath $rutaProblemas -NoTypeInformation -Encoding UTF8
+        $problemas.Add("$($d.problemas.Count) problemas de decodificación ($(@($d.problemas | ForEach-Object { $_.motivo } | Sort-Object -Unique) -join '; '))")
+    }
+    [pscustomobject]@{ resumen = "tshark: $($d.tshark)`r`n$resumen"; problemas = $problemas }
+}
+
+# Estado de una captura de red ("si" o "no (motivo)"), de la línea "completa"
+# de su archivo. Si la decodificación quedó pendiente al terminar la captura
+# y después se hizo con decodificar-captura.ps1, vale lo que diga
+# decodificacion-<servicio>.txt, que suma los problemas de la captura y los de
+# la decodificación.
+function Estado-Captura([string]$Carpeta, [string]$Info) {
+    $ruta = Join-Path $Carpeta $Info
+    if (-not (Test-Path -LiteralPath $ruta)) { throw "Falta ${Info}: sin él no se sabe si la captura está completa" }
+    $lineas = @(Get-Content -LiteralPath $ruta -Encoding UTF8)
+    function Valor($Lineas, [string]$Clave, [string]$Donde) {
+        $l = @($Lineas | Where-Object { $_.StartsWith("${Clave}: ") })
+        if ($l.Count -ne 1) { throw "$Donde no tiene una línea '${Clave}:'" }
+        $l[0].Substring($Clave.Length + 2)
+    }
+    $completa = Valor $lineas 'completa' $Info
+    if ($completa -ceq 'si') { return 'si' }
+    $decodificacion = @($lineas | Where-Object { $_.StartsWith('decodificacion: ') })
+    if ($decodificacion.Count -ne 1 -or -not $decodificacion[0].StartsWith('decodificacion: pendiente')) { return $completa }
+    $posterior = Join-Path $Carpeta "decodificacion-$(Valor $lineas 'servicio' $Info).txt"
+    if (-not (Test-Path -LiteralPath $posterior)) { return $completa }
+    Valor @(Get-Content -LiteralPath $posterior -Encoding UTF8) 'completa' (Split-Path -Leaf $posterior)
 }
 
 # Lecturas que el adaptador MQTT saca de un payload, con sus mismas reglas
@@ -499,7 +680,7 @@ function Registros-Modbus-De-Pcap([string]$RutaPcap, [int]$Puerto = 5020) {
 # adaptador, y quien lo usa tiene que dejar el resultado INCONCLUSO en lugar
 # de achicar el conjunto esperado.
 function Lecturas-De-Payload([string]$Topic, [string]$Payload, [string]$CampoTimestamp) {
-    $r = [pscustomobject]@{ lecturas = New-Object 'System.Collections.Generic.List[object]'; rechazos = 0; motivo = ''; interpretado = $true }
+    $r = [pscustomobject]@{ lecturas = [System.Collections.Generic.List[object]]::new(); rechazos = 0; motivo = ''; interpretado = $true }
     try { $o = $Payload | ConvertFrom-Json } catch {
         $r.interpretado = $false
         $r.motivo = "el script no pudo leer el JSON: $($_.Exception.Message)"
@@ -583,18 +764,28 @@ function Agregar-Lectura($Esperado, $Mapeo, [string]$Fuente, [string]$Origen, [d
 # etiqueta, la misma identidad puede tener puntos en dos series.
 function Consultar-Puntos($Esperado) {
     $puntos = Nuevo-Diccionario
-    $grupos = @($Esperado.identidades.Values | Group-Object { "$($_.fuente)|$($_.activo)" })
-    foreach ($g in $grupos) {
-        $f = $g.Group[0].fuente
-        $a = $g.Group[0].activo
+    # Primer y último timestamp por fuente y activo, en una pasada con un
+    # diccionario, sin Group-Object ni un Sort-Object por grupo. Con 240.000
+    # identidades (el corte de 1 h de A12) esta función tardaba 86 s con
+    # New-Object por punto, y 9 s así (scripts/README.md, A12, paso 1).
+    $grupos = Nuevo-Diccionario
+    foreach ($e in $Esperado.identidades.Values) {
+        $k = "$($e.fuente)|$($e.activo)"
+        if (-not $grupos.ContainsKey($k)) { $grupos[$k] = [pscustomobject]@{ fuente = $e.fuente; activo = $e.activo; primero = $e.timestamp; ultimo = $e.timestamp }; continue }
+        $g = $grupos[$k]
+        if ($e.timestamp -lt $g.primero) { $g.primero = $e.timestamp }
+        if ($e.timestamp -gt $g.ultimo) { $g.ultimo = $e.timestamp }
+    }
+    foreach ($g in $grupos.Values) {
+        $f = $g.fuente
+        $a = $g.activo
         if ($f -cnotmatch '\A[a-z0-9_-]+\z' -or $a -cnotmatch '\A[a-z0-9_-]+\z') { throw "Nombre fuera del alfabeto de A5: $f, $a" }
-        $ts = @($g.Group | ForEach-Object { $_.timestamp } | Sort-Object)
-        $q = "SELECT valor FROM telemetria WHERE fuente='$f' AND activo='$a' AND time >= $($ts[0]) AND time <= $($ts[-1]) GROUP BY variable, unidad"
+        $q = "SELECT valor FROM telemetria WHERE fuente='$f' AND activo='$a' AND time >= $($g.primero) AND time <= $($g.ultimo) GROUP BY variable, unidad"
         foreach ($serie in @(Consultar-Influx $q)) {
             if (-not $serie) { continue }
             foreach ($fila in $serie.values) {
                 $clave = "$f|$a|$($serie.tags.variable)|$([int64]$fila[0])"
-                if (-not $puntos.ContainsKey($clave)) { $puntos[$clave] = New-Object 'System.Collections.Generic.List[object]' }
+                if (-not $puntos.ContainsKey($clave)) { $puntos[$clave] = [System.Collections.Generic.List[object]]::new() }
                 $puntos[$clave].Add([pscustomobject]@{ unidad = $serie.tags.unidad; valor = [double]$fila[1] })
             }
         }
@@ -613,28 +804,151 @@ function Consultar-Puntos($Esperado) {
 # puntos previos antes de publicar (procedencia "publicación comprobada"),
 # como el ejemplo de A5, que tiene una fecha vieja a propósito.
 function Comparar-Identidades($Esperado, $Puntos, [double]$Tolerancia, $InicioNs = $null) {
+    # Con 240.000 identidades (el corte de 1 h de A12) cada costo por identidad
+    # pesa. En PowerShell 5.1 una tubería, un New-Object o una llamada a una
+    # función cuestan mucho más que el cálculo: el bucle no usa ninguno, y las
+    # conversiones de Texto-Real y Hora-De-Ns van escritas acá con las mismas
+    # operaciones. Medido en el paso 1 de A12 con 240.000 identidades: con
+    # tuberías, el porcentaje completo tardaba 49 minutos; con New-Object y las
+    # funciones, esta función sola tardaba 314 s, y así 13 s.
     foreach ($e in $Esperado.identidades.Values) {
         $estado = 'falta'
         $encontrado = ''
         $unidades = ''
         if ($Puntos.ContainsKey($e.clave)) {
             $lista = $Puntos[$e.clave]
-            $unidades = (@($lista | ForEach-Object { $_.unidad }) -join ' ')
-            $encontrado = (@($lista | ForEach-Object { Texto-Real $_.valor }) -join ' ')
-            $misma = @($lista | Where-Object { $_.unidad -ceq $e.unidad })
+            $mismaUnidad = 0
+            $dentro = 0
             $limite = $Tolerancia * [Math]::Max(1.0, [Math]::Abs($e.valor_esperado))
-            if ($misma.Count -eq 0) { $estado = 'unidad distinta' }
-            elseif (@($misma | Where-Object { [Math]::Abs($_.valor - $e.valor_esperado) -le $limite }).Count -gt 0) { $estado = 'correcta' }
+            $k = 0
+            foreach ($pt in $lista) {
+                if ($k -gt 0) { $unidades += ' '; $encontrado += ' ' }
+                $k += 1
+                $unidades += $pt.unidad
+                $encontrado += ([double]$pt.valor).ToString('R', $Invariante)
+                if ($pt.unidad -ceq $e.unidad) {
+                    $mismaUnidad += 1
+                    if ([Math]::Abs($pt.valor - $e.valor_esperado) -le $limite) { $dentro += 1 }
+                }
+            }
+            if ($mismaUnidad -eq 0) { $estado = 'unidad distinta' }
+            elseif ($dentro -gt 0) { $estado = 'correcta' }
             else { $estado = 'valor distinto' }
         }
         if ($null -ne $InicioNs -and $e.timestamp -lt $InicioNs -and $e.procedencia -cne 'publicación comprobada') { $estado = 'anterior al inicio' }
         if ($Esperado.conflictos.Contains($e.clave)) { $estado = 'conflicto' }
+        # Hora-De-Ns, escrita acá.
+        $resto = [int64]0
+        $ms = [Math]::DivRem([int64]$e.timestamp, [int64]1000000, [ref]$resto)
+        if ($resto -lt 0) { $ms -= 1 }
         [pscustomobject]@{
             fuente = $e.fuente; activo = $e.activo; variable = $e.variable; unidad = $e.unidad
-            timestamp = [string]$e.timestamp; hora = Hora-De-Ns $e.timestamp
-            valor_esperado = Texto-Real $e.valor_esperado; unidad_encontrada = $unidades; valor_encontrado = $encontrado
+            timestamp = [string]$e.timestamp; hora = [DateTimeOffset]::FromUnixTimeMilliseconds($ms).ToLocalTime().ToString('yyyy-MM-ddTHH:mm:ss.fffzzz')
+            valor_esperado = ([double]$e.valor_esperado).ToString('R', $Invariante); unidad_encontrada = $unidades; valor_encontrado = $encontrado
             estado = $estado; procedencia = $e.procedencia; origen = $e.origen
         }
+    }
+}
+
+# Cierre de la observación (porcentaje-persistido.ps1, A11, paso 4): los
+# simuladores del proyecto detenidos, cada adaptador con una muestra posterior
+# de pendientes en 0, y recién entonces la última secuencia de TELEMETRIA
+# (objetivo) y el piso de confirmación del consumidor persistencia hasta
+# alcanzarla. Devuelve las filas (hora, paso, detalle), "alcanzado" o "no
+# alcanzado", el objetivo y los motivos que dejan el resultado INCONCLUSO.
+function Observar-Cierre([string]$Proyecto, [int]$EsperaMaximaSegundos) {
+    $filas = [System.Collections.Generic.List[object]]::new()
+    $inc = [System.Collections.Generic.List[string]]::new()
+    $anotar = { param($Paso, $Detalle) $filas.Add([pscustomobject]@{ hora = Hora; paso = $Paso; detalle = $Detalle }) }
+    $cierre = 'alcanzado'
+    $contenedores = @(Contenedores $Proyecto)
+    $detenidoNs = $null
+    foreach ($s in 'simulador-modbus', 'simulador-mqtt') {
+        $sim = @($contenedores | Where-Object { $_.Config.Labels.'com.docker.compose.service' -eq $s })
+        if ($sim.Count -eq 0) { continue }
+        if ($sim[0].State.Running) {
+            [void]$anotar.Invoke('simulador', "$s sigue corriendo")
+            $cierre = 'no alcanzado'
+            $inc.Add("el $s sigue corriendo: puede quedar telemetría sin entregar")
+            continue
+        }
+        $finNs = Rfc3339-A-Ns $sim[0].State.FinishedAt
+        if ($null -eq $finNs) { throw "No se pudo leer la hora en que se detuvo ${s}: $($sim[0].State.FinishedAt)" }
+        [void]$anotar.Invoke('simulador', "$s detenido a las $(Hora-De-Ns $finNs)")
+        if ($null -eq $detenidoNs -or $finNs -gt $detenidoNs) { $detenidoNs = $finNs }
+    }
+    $adaptadores = @{ 'adaptador-modbus' = 'adaptador-modbus-01'; 'adaptador-mqtt' = 'adaptador-mqtt-01' }
+    if ($cierre -eq 'alcanzado') {
+        foreach ($s in $adaptadores.Keys) {
+            if (@($contenedores | Where-Object { $_.Config.Labels.'com.docker.compose.service' -eq $s }).Count -eq 0) { continue }
+            $componente = $adaptadores[$s]
+            $desde = $detenidoNs
+            if ($null -eq $desde) { $desde = Ns-De-Hora (Hora) }
+            $limite = (Get-Date).AddSeconds($EsperaMaximaSegundos)
+            $ultimo = $null
+            do {
+                $serie = @(Consultar-Influx "SELECT pendientes FROM contadores WHERE componente='$componente' AND time > $desde ORDER BY time DESC LIMIT 1")
+                if ($serie.Count -gt 0 -and $serie[0]) { $ultimo = [int64]$serie[0].values[0][1] }
+                if ($ultimo -eq 0) { break }
+                Start-Sleep -Seconds 2
+            } while ((Get-Date) -lt $limite)
+            if ($ultimo -eq 0) { [void]$anotar.Invoke('adaptador', "$componente con pendientes en 0 después de detener los simuladores") }
+            else {
+                $texto = 'sin muestra posterior'
+                if ($null -ne $ultimo) { $texto = "pendientes $ultimo en la última muestra" }
+                [void]$anotar.Invoke('adaptador', "${componente}: $texto")
+                $cierre = 'no alcanzado'
+                $inc.Add("$componente no informó pendientes en 0 después de detener los simuladores ($texto)")
+            }
+        }
+    }
+    $objetivo = $null
+    if ($cierre -eq 'alcanzado') {
+        $limite = (Get-Date).AddSeconds($EsperaMaximaSegundos)
+        $piso = $null
+        do {
+            $t = @(Leer-Jsz | Where-Object { $_.name -ceq 'TELEMETRIA' })
+            $piso = $null
+            # Sin state.last_seq o sin ack_floor.stream_seq no hay cierre: un
+            # [int64] de un campo ausente daría 0 y el cierre se alcanzaría
+            # en falso (revisión de Codex del paso 1 de A12).
+            if ($t.Count -eq 1) {
+                if ($null -eq $objetivo -and $null -ne $t[0].state -and $null -ne $t[0].state.last_seq) { $objetivo = [int64]$t[0].state.last_seq }
+                $cons = @($t[0].consumer_detail | Where-Object { $_.name -ceq 'persistencia' })
+                if ($cons.Count -eq 1 -and $null -ne $cons[0].ack_floor -and $null -ne $cons[0].ack_floor.stream_seq) { $piso = [int64]$cons[0].ack_floor.stream_seq }
+            }
+            [void]$anotar.Invoke('piso de confirmación', "objetivo $objetivo, piso $piso")
+            if ($null -ne $objetivo -and $null -ne $piso -and $piso -ge $objetivo) { break }
+            Start-Sleep -Milliseconds 500
+        } while ((Get-Date) -lt $limite)
+        if ($null -eq $objetivo) { $cierre = 'no alcanzado'; $inc.Add('sin observación de la última secuencia de TELEMETRIA (falta el stream o state.last_seq)') }
+        elseif ($null -eq $piso) { $cierre = 'no alcanzado'; $inc.Add('sin observación del piso de confirmación (falta el consumidor persistencia o ack_floor.stream_seq)') }
+        elseif ($piso -lt $objetivo) { $cierre = 'no alcanzado'; $inc.Add("la persistencia no confirmó hasta la secuencia $objetivo en $EsperaMaximaSegundos s") }
+    }
+    [pscustomobject]@{ filas = $filas; cierre = $cierre; objetivo = $objetivo; inconcluso = $inc }
+}
+
+# Lee el cierre que guardó guardar-cierre.ps1: las filas de cierre-guardado.csv
+# y el resumen de cierre-guardado.txt (cierre, objetivo, motivos).
+function Leer-Cierre-Guardado([string]$Ruta) {
+    if (-not (Test-Path -LiteralPath $Ruta)) { throw "Falta el cierre guardado $Ruta" }
+    $txt = [IO.Path]::ChangeExtension($Ruta, '.txt')
+    if (-not (Test-Path -LiteralPath $txt)) { throw "Falta $txt" }
+    $l = @(Get-Content -LiteralPath $txt -Encoding UTF8)
+    function V([string]$Clave) {
+        $x = @($l | Where-Object { $_.StartsWith("${Clave}: ") })
+        if ($x.Count -ne 1) { throw "$txt no tiene una línea '${Clave}:'" }
+        $x[0].Substring($Clave.Length + 2)
+    }
+    $inc = [System.Collections.Generic.List[string]]::new()
+    foreach ($x in @($l | Where-Object { $_.StartsWith('inconcluso: ') })) { $inc.Add($x.Substring(12)) }
+    $obj = V 'objetivo'
+    if ($obj -cnotmatch '\A\d*\z') { throw "${txt}: objetivo no válido ($obj)" }
+    $cierre = V 'cierre'
+    if ($cierre -cnotin @('alcanzado', 'no alcanzado')) { throw "${txt}: cierre no válido ($cierre)" }
+    [pscustomobject]@{
+        filas = @(Import-Csv -LiteralPath $Ruta -Encoding UTF8); cierre = $cierre
+        objetivo = $(if ($obj) { [int64]$obj } else { $null }); inconcluso = $inc; observado = V 'observado'
     }
 }
 
@@ -663,4 +977,94 @@ function Comprimir([string]$Ruta) {
     try { $entrada.CopyTo($gz) } finally { $gz.Dispose(); $salida.Dispose(); $entrada.Dispose() }
     Remove-Item -LiteralPath $Ruta
     $destino
+}
+
+# ---------------------------------------------------------------------------
+# A12: corte de InfluxDB y recuperación (docs/validation/resilience-tests).
+
+# Escribe bytes comprimidos con gzip en un archivo que no existe.
+function Escribir-Gz([byte[]]$Bytes, [string]$Ruta) {
+    if (Test-Path -LiteralPath $Ruta) { throw "El archivo $Ruta ya existe y no se sobrescribe" }
+    $salida = [IO.File]::Create($Ruta)
+    $gz = New-Object IO.Compression.GZipStream($salida, [IO.Compression.CompressionMode]::Compress)
+    try { $gz.Write($Bytes, 0, $Bytes.Length) } finally { $gz.Dispose(); $salida.Dispose() }
+}
+
+# Consulta InfluxDB como Consultar-Influx y guarda la respuesta tal como llegó,
+# comprimida, en RutaGz: es la evidencia de cada valor que se cite. Devuelve
+# las series y el tamaño de la respuesta sin comprimir.
+function Consultar-Influx-Guardando([string]$Consulta, [string]$RutaGz) {
+    $r = Invoke-WebRequest -UseBasicParsing -TimeoutSec $PlazoInfluxSegundos ("$InfluxUrl/query?db=middleware&epoch=ns&q=" + [uri]::EscapeDataString($Consulta))
+    $bytes = $r.RawContentStream.ToArray()
+    Escribir-Gz $bytes $RutaGz
+    [pscustomobject]@{ series = @(Series-De-Respuesta $bytes $Consulta | Where-Object { $_ }); bytes = $bytes.Length }
+}
+
+# Nanosegundos Unix de un instante de Docker (State.StartedAt, FinishedAt):
+# RFC 3339 en UTC con nueve decimales.
+function Ns-De-Docker([string]$Instante) {
+    $ns = Rfc3339-A-Ns $Instante
+    if ($null -eq $ns) { throw "Instante de Docker que no se puede leer: '$Instante'" }
+    $ns
+}
+
+# La única fila de un CSV de la corrida cuya columna tiene el valor pedido.
+# Sin ella, o con más de una, no se sabe qué instante usar: corta el script.
+function Fila-Unica([string]$Ruta, [string]$Columna, [string]$Valor) {
+    if (-not (Test-Path -LiteralPath $Ruta)) { throw "Falta $Ruta" }
+    $f = @(Import-Csv -LiteralPath $Ruta -Encoding UTF8 | Where-Object { $_.$Columna -ceq $Valor })
+    if ($f.Count -ne 1) { throw "$(Split-Path -Leaf $Ruta) tiene $($f.Count) filas con $Columna '$Valor' y se esperaba una" }
+    $f[0]
+}
+
+# Contadores de un archivo de contadores.ps1, como diccionario
+# "componente|stream" -> campo -> valor (texto).
+function Leer-Contadores([string]$Ruta) {
+    if (-not (Test-Path -LiteralPath $Ruta)) { throw "Falta $Ruta" }
+    $d = Nuevo-Diccionario
+    foreach ($f in (Import-Csv -LiteralPath $Ruta -Encoding UTF8)) {
+        $clave = "$($f.componente)|$($f.stream)"
+        if (-not $d.ContainsKey($clave)) { $d[$clave] = Nuevo-Diccionario }
+        $d[$clave][$f.campo] = $f.valor
+    }
+    $d
+}
+
+# Incremento de un contador acumulativo entre dos tomas de contadores.ps1. Si
+# falta el componente o el campo, o el componente se reinició entre las dos
+# (cambió arranque), es "sin observación": nunca un cero.
+function Incremento($Inicio, $Fin, [string]$Clave, [string]$Campo) {
+    $r = [pscustomobject]@{ observado = $false; valor = $null; nota = '' }
+    foreach ($par in @(@('inicio', $Inicio), @('fin', $Fin))) {
+        if (-not $par[1].ContainsKey($Clave)) { $r.nota = "sin observación: $Clave no tiene muestra al $($par[0])"; return $r }
+        foreach ($c in 'arranque', $Campo) {
+            if (-not $par[1][$Clave].ContainsKey($c)) { $r.nota = "sin observación: falta $c de $Clave al $($par[0])"; return $r }
+        }
+    }
+    if ($Inicio[$Clave]['arranque'] -cne $Fin[$Clave]['arranque']) { $r.nota = "sin observación: $Clave se reinició entre las dos tomas"; return $r }
+    $r.observado = $true
+    $r.valor = [int64]$Fin[$Clave][$Campo] - [int64]$Inicio[$Clave][$Campo]
+    $r
+}
+
+# Bloque que lee el adaptador Modbus en cada consulta, desde su configuración
+# (cmd/adaptador-modbus/config.go, bloque y tamanio): primer registro,
+# cantidad de registros y cantidad de variables. Se lee línea por línea, como
+# Leer-Mapeo: una línea con otra forma corta el script.
+function Leer-Bloque-Modbus([string]$Ruta) {
+    $tamanio = @{ 'int16' = 1; 'uint16' = 1; 'uint32' = 2 }
+    $variables = 0; $primero = $null; $ultimo = 0
+    $i = 0
+    foreach ($l in [IO.File]::ReadAllLines($Ruta, [Text.Encoding]::UTF8)) {
+        $i += 1
+        if ($l -cmatch '\A *(#.*)?\z' -or $l -cmatch '\A(fuente|servidor|periodo): *\S+ *\z' -or $l -cmatch '\Aregistros: *\z') { continue }
+        $m = [regex]::Match($l, '\A *- +\{direccion: *(?<d>\d+), *tipo: *(?<t>int16|uint16|uint32)\} *\z')
+        if (-not $m.Success) { throw "$(Split-Path -Leaf $Ruta), línea ${i}: formato no esperado: $l" }
+        $d = [int]$m.Groups['d'].Value
+        $variables += 1
+        if ($null -eq $primero -or $d -lt $primero) { $primero = $d }
+        if ($d + $tamanio[$m.Groups['t'].Value] -gt $ultimo) { $ultimo = $d + $tamanio[$m.Groups['t'].Value] }
+    }
+    if ($variables -eq 0) { throw "$(Split-Path -Leaf $Ruta): no tiene registros" }
+    [pscustomobject]@{ inicio = $primero; cantidad = $ultimo - $primero; variables = $variables }
 }

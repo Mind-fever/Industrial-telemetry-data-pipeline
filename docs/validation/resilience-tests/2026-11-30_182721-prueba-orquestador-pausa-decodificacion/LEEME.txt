@@ -1,0 +1,14 @@
+Prueba del orquestador (corrida-corte.ps1) sobre el stack real, proyecto descartable prueba-a12-orquestador.
+No es un escenario de A12: 2 min de operación normal, 1 min con InfluxDB en pausa, 2 min después, con
+-LimiteTshark 6m para provocar la decodificación postergada.
+
+Falló la comprobación principal: la corrida terminó "completa" con código 0 y decodificó con 1g
+(captura-nucleo.txt: "tshark: límite de memoria 1g sin swap, ... OOMKilled=false"). corrida-corte.ps1
+recibía -LimiteTshark 6m, pero carga comun.ps1 después de leer sus parámetros, y comun.ps1 asignaba
+$LimiteTshark = '1g' y pisaba el valor. A capturar-red.ps1 le llegó 1g. Se corrigió en comun.ps1 (pone 1g
+solo si quien lo carga no definió un límite) y la corrida se repitió en
+2026-11-30_*-prueba-orquestador-pausa-decodificacion-2.
+
+Lo demás de esta corrida es válido como prueba de la pausa: porcentaje, análisis del corte y métricas
+observados (ver porcentaje.txt, analisis-corte.txt y metricas-corte.txt). Esta carpeta queda como evidencia
+de la falla.

@@ -1,0 +1,10 @@
+adaptador-modbus exited
+adaptador-mqtt exited
+grafana exited
+influxdb running
+mosquitto exited
+nats exited
+nucleo exited
+persistencia exited
+simulador-modbus exited
+simulador-mqtt exited

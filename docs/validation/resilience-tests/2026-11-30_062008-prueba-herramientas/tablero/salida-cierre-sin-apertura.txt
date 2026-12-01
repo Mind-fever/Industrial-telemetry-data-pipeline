@@ -1,0 +1,7 @@
+La captura despues no tiene apertura registrada
+En C:\Repos\Industrial-telemetry-data-pipeline\scripts\registrar-tablero.ps1: 26 Carácter: 103
++ ... nt -eq 0) { throw "La captura $Captura no tiene apertura registrada"  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (La captura desp...tura registrada:String) [], RuntimeException
+    + FullyQualifiedErrorId : La captura despues no tiene apertura registrada
+ 

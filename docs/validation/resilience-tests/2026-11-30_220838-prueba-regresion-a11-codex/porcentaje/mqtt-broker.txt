@@ -1,0 +1,4 @@
+1795715214.917578061 planta/linea1/testigo-captura-a11 testigo 1
+1795715214.917578061 planta/linea1/compresor-2 {"ts":"2026-11-30T22:11:20.476124457-03:00","presion_bar":1.25,"en_marcha":true}
+1795715215.917578061 planta/linea1/compresor-2 {"ts":"2026-11-16 09:00:00","presion_bar":1.25,"en_marcha":true}
+1795715216.917578061 planta/linea1/compresor-2 {"ts":"2026-11-16T09:00:00.250-03:00","presion_bar":1.25,"en_marcha":true}

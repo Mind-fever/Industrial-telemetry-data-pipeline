@@ -1,0 +1,16 @@
+﻿estado: observado
+calculado: 2026-11-30T18:27:01.355-03:00
+captura del bus: lista 2026-11-30T18:15:28.083-03:00, fin 2026-11-30T18:25:27.456-03:00, completa: si
+corte: orden 2026-11-30T18:17:44.420-03:00; orden de restablecimiento 2026-11-30T18:19:54.038-03:00
+1. muestras en el bus: 650 (repetidas en el bus: 0); en InfluxDB con el mismo timestamp y los mismos valores: 650
+   solo en el bus: 0; campos distintos: 0; solo en InfluxDB (entre 2026-11-30T18:15:29.083-03:00 y 2026-11-30T18:25:22.456-03:00): 0
+2. series de contadores (una muestra cada 10 s; hueco: más de 15 s entre dos muestras del mismo arranque):
+   adaptador-modbus-01|: 60 muestras de 2026-11-30T18:15:35.611-03:00 a 2026-11-30T18:25:25.546-03:00, 0 huecos, 0 ausentes, 0 reinicios; durante el corte 13 muestras y 0 ausentes
+   adaptador-mqtt-01|: 60 muestras de 2026-11-30T18:15:35.676-03:00 a 2026-11-30T18:25:25.620-03:00, 0 huecos, 0 ausentes, 0 reinicios; durante el corte 13 muestras y 0 ausentes
+   nucleo|: 60 muestras de 2026-11-30T18:15:36.182-03:00 a 2026-11-30T18:25:26.113-03:00, 0 huecos, 0 ausentes, 0 reinicios; durante el corte 13 muestras y 0 ausentes
+   persistencia|metricas: 59 muestras de 2026-11-30T18:15:37.640-03:00 a 2026-11-30T18:25:17.576-03:00, 0 huecos, 0 ausentes, 0 reinicios; durante el corte 13 muestras y 0 ausentes
+   persistencia|telemetria: 59 muestras de 2026-11-30T18:15:37.640-03:00 a 2026-11-30T18:25:17.576-03:00, 0 huecos, 0 ausentes, 0 reinicios; durante el corte 13 muestras y 0 ausentes
+3. streams (observación de /jsz):
+   METRICAS: inicial 0 B (0 mensajes), máximo 40551 B a las 2026-11-30T18:19:55.788-03:00, capacidad 16777216 B (0.242 %)
+   TELEMETRIA: inicial 0 B (0 mensajes), máximo 2028141 B a las 2026-11-30T18:19:55.788-03:00, capacidad 67108864 B (3.022 %)
+   incremento de metricas_no_publicadas: adaptador-modbus-01 0; adaptador-mqtt-01 0; nucleo 0; persistencia|telemetria 0

@@ -1,0 +1,13 @@
+﻿estado: observado
+calculado: 2026-11-30T06:36:41.098-03:00
+captura del bus: lista 2026-11-30T06:03:19.700-03:00, fin 2026-11-30T06:04:29.700-03:00, completa: si
+corte: orden 2026-11-30T06:03:31.700-03:00; orden de restablecimiento 2026-11-30T06:03:59.700-03:00
+1. muestras en el bus: 8 (repetidas en el bus: 0); en InfluxDB con el mismo timestamp y los mismos valores: 6
+   solo en el bus: 1; campos distintos: 1; solo en InfluxDB (entre 2026-11-30T06:03:20.700-03:00 y 2026-11-30T06:04:24.700-03:00): 1
+2. series de contadores (una muestra cada 10 s; hueco: más de 15 s entre dos muestras del mismo arranque):
+   adaptador-modbus-01|: 5 muestras de 2026-11-30T06:03:21.700-03:00 a 2026-11-30T06:04:21.700-03:00, 1 huecos, 2 ausentes, 0 reinicios; durante el corte 2 muestras y 2 ausentes
+   nucleo|: 1 muestras de 2026-11-30T06:03:44.700-03:00 a 2026-11-30T06:03:44.700-03:00, 0 huecos, 0 ausentes, 0 reinicios; durante el corte 1 muestras y 0 ausentes
+   persistencia|telemetria: 1 muestras de 2026-11-30T06:03:24.700-03:00 a 2026-11-30T06:03:24.700-03:00, 0 huecos, 0 ausentes, 0 reinicios; durante el corte 0 muestras y 0 ausentes
+3. streams (observación de /jsz):
+   METRICAS: inicial 300 B (1 mensajes), máximo 2700 B a las 2026-11-30T06:03:49.700-03:00, capacidad 16777216 B (0.016 %)
+   incremento de metricas_no_publicadas: adaptador-modbus-01 0; adaptador-mqtt-01 0; nucleo 1; persistencia|telemetria 0

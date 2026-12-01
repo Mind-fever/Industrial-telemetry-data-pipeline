@@ -1,0 +1,25 @@
+salida: codigo=0 | 842534912
+
+	Command being timed: "tshark -2 -n -r /captura/captura-nucleo.pcap -d tcp.port==8080,http -T fields -E separator=/t -E occurrence=a -E aggregator=, -e frame.number -e frame.time_epoch -e tcp.stream -e tcp.len -e tcp.analysis.lost_segment -e tcp.reassembled_in -e http.request -e http.request.method -e http.request.uri -e http.file_data"
+	User time (seconds): 9.90
+	System time (seconds): 0.53
+	Percent of CPU this job got: 57%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0m 18.04s
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 774672
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 1239
+	Minor (reclaiming a frame) page faults: 63393
+	Voluntary context switches: 51101
+	Involuntary context switches: 72
+	Swaps: 0
+	File system inputs: 187944
+	File system outputs: 0
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

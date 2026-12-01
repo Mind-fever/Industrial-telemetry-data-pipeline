@@ -1,0 +1,3 @@
+﻿"fuente","activo","variable","unidad","timestamp","hora","valor"
+"modbus-01","equipo-9","temperatura","°C","1796084430281000000","2026-11-30T21:20:30.281-03:00","40"
+"modbus-01","equipo-1","temperatura","°C","1796084580281000000","2026-11-30T21:23:00.281-03:00","24"

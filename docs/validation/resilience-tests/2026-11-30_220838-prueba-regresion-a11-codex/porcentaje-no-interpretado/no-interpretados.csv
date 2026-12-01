@@ -1,0 +1,2 @@
+﻿"linea","motivo"
+"1795715217.917578061 planta/linea1/compresor-3 {""ts"":""2026-11-30T22:11:20.476124457-03:00"",""presion_bar"":1.25,""Presion_bar"":2}","el script no pudo leer el JSON: No se puede convertir la cadena JSON porque un diccionario convertido a partir de ella contiene las claves 'presion_bar' y 'Presion_bar' duplicadas."

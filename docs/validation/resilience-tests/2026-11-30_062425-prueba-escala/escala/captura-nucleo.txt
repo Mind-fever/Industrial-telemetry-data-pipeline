@@ -1,0 +1,3 @@
+servicio: nucleo (datos inventados para la prueba de escala)
+inicio: 2026-11-30T05:07:57.454-03:00 (orden de arranque)
+completa: si

@@ -1,0 +1,3 @@
+fuente: modbus-01
+registros:
+  - {direccion: 0, tipo: float32}

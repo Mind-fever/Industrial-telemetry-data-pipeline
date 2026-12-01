@@ -1,0 +1,4 @@
+consulta con la base en pausa: 2.0319741 s, La operación sobrepasó el tiempo de espera.
+script colgado: vencido True
+restablecimiento: docker compose unpause influxdb: código 0, estado observado después running
+segundo intento: 

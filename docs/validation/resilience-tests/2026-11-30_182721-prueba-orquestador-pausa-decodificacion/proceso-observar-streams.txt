@@ -1,0 +1,1 @@
+Observaciones guardadas en C:\Repos\Industrial-telemetry-data-pipeline\docs\validation\resilience-tests\2026-11-30_182721-prueba-orquestador-pausa-decodificacion\streams.csv y C:\Repos\Industrial-telemetry-data-pipeline\docs\validation\resilience-tests\2026-11-30_182721-prueba-orquestador-pausa-decodificacion\consumidores.csv

@@ -1,0 +1,13 @@
+estado: INCONCLUSO: 1 identidades con timestamp anterior al inicio de la corrida (2026-11-30T06:19:18.292-03:00)
+calculado: 2026-11-30T06:19:27.771-03:00
+inicio de la corrida: 2026-11-30T06:19:18.292-03:00
+cierre: alcanzado, secuencia objetivo 0
+tolerancia relativa del valor: 1E-09
+mapeos: C:\Repos\Industrial-telemetry-data-pipeline\config\mapeos
+modbus-01: 3 de 7 identidades esperadas, 42.857 % (falta: 1, unidad distinta: 1, valor distinto: 1, conflicto: 0, anterior al inicio: 1), timestamps de 2026-11-30T06:19:10.292-03:00 a 2026-11-30T06:19:20.292-03:00
+mqtt-01: 4 de 4 identidades esperadas, 100 % (falta: 0, unidad distinta: 0, valor distinto: 0, conflicto: 0, anterior al inicio: 0), timestamps de 2026-11-16T09:00:00.250-03:00 a 2026-11-30T06:19:20.292-03:00
+total: 7 de 11 identidades esperadas, 63.636 % (falta: 1, unidad distinta: 1, valor distinto: 1, conflicto: 0, anterior al inicio: 1)
+procedencia: lecturas a la entrada del núcleo 10; mensajes del broker 3 (más 1 testigos de la captura, apartados)
+fuera del denominador: no válidas 1
+informativo: lecturas repetidas con el mismo valor 1; mensajes del broker sin lecturas 1; campos que el adaptador MQTT rechazaría 2; mensajes no interpretados 0
+cruce MQTT: 3 solo en el broker, 0 solo a la entrada del núcleo

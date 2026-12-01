@@ -1,0 +1,19 @@
+﻿estado: observado
+calculado: 2026-11-30T06:32:39.107-03:00
+ventana: de 2026-11-30T05:07:57.454-03:00 a 2026-11-30T06:31:08.854-03:00; orden del corte 2026-11-30T05:41:18.454-03:00; orden de restablecimiento 2026-11-30T05:51:18.454-03:00
+porcentaje-persistido.ps1: estado: observado
+consulta completa: 17 consultas, 240000 puntos en 30 series
+comprobación cruzada con persistido.csv: 0 identidades con otro estado
+identidades con puntos en más de una serie: 0
+puntos sobrantes (en la ventana y fuera del conjunto esperado): 0
+tramo antes del corte, modbus-01: 120000 de 120000 correctas (100 %), falta 0, otros estados 0
+tramo durante el corte, modbus-01: 36000 de 36000 correctas (100 %), falta 0, otros estados 0
+tramo después del restablecimiento, modbus-01: 84000 de 84000 correctas (100 %), falta 0, otros estados 0
+tramo antes del corte, total: 120000 de 120000 correctas (100 %), falta 0, otros estados 0
+tramo durante el corte, total: 36000 de 36000 correctas (100 %), falta 0, otros estados 0
+tramo después del restablecimiento, total: 84000 de 84000 correctas (100 %), falta 0, otros estados 0
+vaciado de adaptador-modbus-01: no hubo pendientes mayores que 0 desde la orden del corte; máximo de pendientes 0
+vaciado de adaptador-mqtt-01: sin observación (ninguna muestra desde la orden del corte); máximo de pendientes 0
+MQTT: 0 identidades faltantes; incremento de descartadas del adaptador: sin observación: adaptador-mqtt-01| no tiene muestra al inicio
+Modbus: sin captura del adaptador (balance no calculado)
+primer fallo de escritura después del corte: sin observación (falta persistencia-corrida.log)

@@ -1,0 +1,6 @@
+﻿"hora","paso","detalle"
+"2026-11-30T18:11:16.389-03:00","simulador","simulador-modbus detenido a las 2026-11-30T18:05:18.803-03:00"
+"2026-11-30T18:11:16.421-03:00","simulador","simulador-mqtt detenido a las 2026-11-30T18:05:18.779-03:00"
+"2026-11-30T18:11:16.814-03:00","adaptador","adaptador-modbus-01 con pendientes en 0 después de detener los simuladores"
+"2026-11-30T18:11:16.889-03:00","adaptador","adaptador-mqtt-01 con pendientes en 0 después de detener los simuladores"
+"2026-11-30T18:11:16.994-03:00","piso de confirmación","objetivo 27720, piso 27720"

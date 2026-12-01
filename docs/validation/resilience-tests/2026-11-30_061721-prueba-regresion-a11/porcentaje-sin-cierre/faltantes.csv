@@ -1,0 +1,4 @@
+﻿"fuente","activo","variable","unidad","timestamp","hora","valor_esperado","unidad_encontrada","valor_encontrado","estado","procedencia","origen"
+"modbus-01","equipo-1","energia","J","1796030360292123457","2026-11-30T06:19:20.292-03:00","360000","","","falta","entrada del núcleo","holding:2"
+"modbus-01","equipo-2","temperatura","°C","1796030360292123457","2026-11-30T06:19:20.292-03:00","30","K","30","unidad distinta","entrada del núcleo","holding:4"
+"modbus-01","equipo-3","temperatura","°C","1796030360292123457","2026-11-30T06:19:20.292-03:00","40","°C","40.1","valor distinto","entrada del núcleo","holding:8"

@@ -1,0 +1,17 @@
+﻿estado: observado
+calculado: 2026-11-30T23:24:13.024-03:00
+captura del bus: lista 2026-11-30T23:19:36.153-03:00, fin 2026-11-30T23:23:57.266-03:00, completa: si
+corte: orden 2026-11-30T23:19:56.690-03:00; orden de restablecimiento 2026-11-30T23:20:10.636-03:00
+cierre de METRICAS: alcanzado (piso de persistencia-metricas 331, última secuencia 331)
+1. muestras en el bus: 270 (repetidas en el bus: 0); en InfluxDB con el mismo timestamp y los mismos valores: 270
+   solo en el bus: 0; pendientes: 0; campos distintos: 0; solo en InfluxDB (entre 2026-11-30T23:19:37.153-03:00 y 2026-11-30T23:23:52.266-03:00): 0
+2. series de contadores entre 2026-11-30T23:19:37.153-03:00 y 2026-11-30T23:23:52.266-03:00 (una muestra cada 10 s; hueco: más de 15 s entre dos muestras del mismo arranque o con un borde de la ventana):
+   adaptador-modbus-01|: 25 muestras de 2026-11-30T23:19:46.101-03:00 a 2026-11-30T23:23:46.080-03:00, 0 huecos, 0 ausentes, 0 reinicios; durante el corte 1 muestras y 0 ausentes
+   adaptador-mqtt-01|: 25 muestras de 2026-11-30T23:19:46.687-03:00 a 2026-11-30T23:23:46.674-03:00, 0 huecos, 0 ausentes, 0 reinicios; durante el corte 1 muestras y 0 ausentes
+   nucleo|: 25 muestras de 2026-11-30T23:19:47.031-03:00 a 2026-11-30T23:23:47.013-03:00, 0 huecos, 0 ausentes, 0 reinicios; durante el corte 2 muestras y 0 ausentes
+   persistencia|metricas: 26 muestras de 2026-11-30T23:19:37.974-03:00 a 2026-11-30T23:23:47.953-03:00, 0 huecos, 0 ausentes, 0 reinicios; durante el corte 2 muestras y 0 ausentes
+   persistencia|telemetria: 26 muestras de 2026-11-30T23:19:37.974-03:00 a 2026-11-30T23:23:47.953-03:00, 0 huecos, 0 ausentes, 0 reinicios; durante el corte 2 muestras y 0 ausentes
+3. streams (observación de /jsz):
+   TELEMETRIA: inicial 0 B (0 mensajes), máximo 170252 B a las 2026-11-30T23:20:07.358-03:00, capacidad 67108864 B (0.254 %)
+   METRICAS: inicial 0 B (0 mensajes), máximo 5524 B a las 2026-11-30T23:20:12.407-03:00, capacidad 16777216 B (0.033 %)
+   incremento de metricas_no_publicadas: adaptador-modbus-01 0; adaptador-mqtt-01 0; nucleo 0; persistencia|telemetria 0

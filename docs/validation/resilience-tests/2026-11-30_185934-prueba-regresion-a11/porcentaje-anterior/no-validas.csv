@@ -1,0 +1,2 @@
+﻿"procedencia","fuente","origen","valor","timestamp","motivo"
+"entrada del núcleo","modbus-01","holding:3","7","1796076122332123457","el origen no tiene entrada en el mapeo"

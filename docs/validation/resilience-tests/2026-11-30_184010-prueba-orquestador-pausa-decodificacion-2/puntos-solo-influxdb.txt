@@ -1,0 +1,5 @@
+﻿momento: solo-influxdb
+hora: 2026-11-30T18:52:16.780-03:00
+consulta: SELECT count(valor) FROM telemetria GROUP BY fuente
+modbus-01: 47100 puntos
+mqtt-01: 46800 puntos

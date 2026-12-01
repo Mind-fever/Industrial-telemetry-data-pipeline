@@ -1,0 +1,4 @@
+﻿"hora","topic","archivo","bytes","sha256","identidades_sin_puntos_previos","repeticion_de"
+"2026-11-30T22:10:20.517-03:00","planta/linea1/compresor-2","payload-ejemplo-a5.json","74","41240D59D6E63EEDB8EF89480C6FA05D5B377DDEE647F55EBA08DCD4DF2A2A94","2",""
+"2026-11-30T22:10:23.229-03:00","planta/linea1/compresor-2","payload-ejemplo-a5-repetido.json","74","41240D59D6E63EEDB8EF89480C6FA05D5B377DDEE647F55EBA08DCD4DF2A2A94","0","ejemplo-a5"
+"2026-11-30T22:10:25.660-03:00","planta/linea1/compresor-2","payload-timestamp-invalido.json","64","E570A6A0218E1B8E70B88B9E9A779A4DC05A1AE73ADECAA67CA75181B63DEA38","0",""

@@ -1,0 +1,2 @@
+﻿2026-11-30T09:34:33.461787672Z persistencia de juguete (datos inventados para la prueba): telemetria: InfluxDB respondió 204 (primera escritura desde el arranque o desde el último fallo): se confirman 1 mensajes
+2026-11-30T09:34:33.259719465Z wget: bad address 'influxdb:8086'
