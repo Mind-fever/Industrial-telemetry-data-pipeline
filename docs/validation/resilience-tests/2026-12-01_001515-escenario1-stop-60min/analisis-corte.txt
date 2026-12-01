@@ -1,0 +1,23 @@
+﻿estado: observado
+calculado: 2026-12-01T02:23:45.823-03:00
+ventana: de 2026-12-01T00:17:11.743-03:00 a 2026-12-01T01:51:05.910-03:00; orden del corte 2026-12-01T00:19:22.240-03:00; orden de restablecimiento 2026-12-01T01:19:31.652-03:00
+duración efectiva del corte: 3609.4 s (de la orden del corte a la orden de restablecimiento; la pedida está en corrida-corte.txt)
+porcentaje-persistido.ps1: estado: observado
+consulta completa: 19 consultas, 242220 puntos en 60 series
+comprobación cruzada con persistido.csv: 0 identidades con otro estado
+identidades con puntos en más de una serie: 0
+puntos sobrantes (en la ventana y fuera del conjunto esperado): 0
+tramo antes del corte, modbus-01: 3810 de 3810 correctas (100 %), falta 0, otros estados 0
+tramo durante el corte, modbus-01: 108300 de 108300 correctas (100 %), falta 0, otros estados 0
+tramo después del restablecimiento, modbus-01: 9030 de 9030 correctas (100 %), falta 0, otros estados 0
+tramo antes del corte, mqtt-01: 3780 de 3780 correctas (100 %), falta 0, otros estados 0
+tramo durante el corte, mqtt-01: 108270 de 108270 correctas (100 %), falta 0, otros estados 0
+tramo después del restablecimiento, mqtt-01: 9030 de 9030 correctas (100 %), falta 0, otros estados 0
+tramo antes del corte, total: 7590 de 7590 correctas (100 %), falta 0, otros estados 0
+tramo durante el corte, total: 216570 de 216570 correctas (100 %), falta 0, otros estados 0
+tramo después del restablecimiento, total: 18060 de 18060 correctas (100 %), falta 0, otros estados 0
+vaciado de adaptador-modbus-01: sin pendientes al ordenar el restablecimiento (última muestra anterior en 0); máximo de pendientes 30
+vaciado de adaptador-mqtt-01: sin tiempo: una sola muestra positiva antes del restablecimiento (6); puede ser una consulta en curso; máximo de pendientes 57
+MQTT: 0 identidades faltantes; incremento de descartadas del adaptador: 0 (las cantidades coinciden; el contador no dice cuáles)
+Modbus: sin captura del adaptador (balance no calculado)
+primer fallo de escritura después del corte: 2026-12-01T00:19:23.292-03:00 (1053 ms desde la orden del corte): escritura fallida, 13 mensajes quedan para reentrega (se registra solo el primer fallo hasta el próximo 204): escritura en InfluxDB: Post "http://influxdb:8086/write?db=middleware&precision=ns": dial tcp 172.25.0.3:8086: connect: connection refused

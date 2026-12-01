@@ -1,0 +1,1 @@
+﻿Contadores (inicio) en C:\Repos\Industrial-telemetry-data-pipeline\docs\validation\resilience-tests\2026-12-01_001515-escenario1-stop-60min\contadores-inicio.csv: adaptador-modbus-01, adaptador-mqtt-01, nucleo, persistencia metricas, persistencia telemetria
