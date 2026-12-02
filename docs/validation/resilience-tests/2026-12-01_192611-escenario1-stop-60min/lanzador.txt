@@ -1,0 +1,2 @@
+﻿inicio del lanzador: 2026-12-01T19:26:46.650-03:00
+fin del lanzador: 2026-12-01T21:11:42.090-03:00

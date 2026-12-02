@@ -1,7 +1,0 @@
-﻿"hora","captura","evento","imagen"
-"2026-12-01T00:17:29.998-03:00","antes","apertura",""
-"2026-12-01T00:18:29.105-03:00","antes","cierre","tablero-antes.png"
-"2026-12-01T00:20:36.223-03:00","durante","apertura",""
-"2026-12-01T00:21:29.762-03:00","durante","cierre","tablero-durante.png"
-"2026-12-01T01:21:06.347-03:00","despues","apertura",""
-"2026-12-01T01:22:29.078-03:00","despues","cierre","tablero-despues.png"

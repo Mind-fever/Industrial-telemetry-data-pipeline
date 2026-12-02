@@ -1,0 +1,2 @@
+Captura de nucleo lista a las 2026-12-01T19:27:09.296-03:00
+Captura de nucleo en C:\Repos\Industrial-telemetry-data-pipeline\docs\validation\resilience-tests\2026-12-01_192611-escenario1-stop-60min, completa: si

@@ -1,0 +1,6 @@
+﻿hora: 2026-12-01T19:26:50.143-03:00
+proyecto: ensayo-a12
+tablero: cerrado
+revisión: c15975e4a665055f3904f6a51c67f87cb9b4f121 (archivos con cambios sin commit: 115)
+Docker: 27.5.1 en Docker Desktop, x86_64, 12 CPU, 7.61 GiB de memoria para Docker
+estación: Microsoft Windows NT 10.0.26300.0, Intel64 Family 6 Model 186 Stepping 3, GenuineIntel

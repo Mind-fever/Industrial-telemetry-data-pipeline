@@ -1,3 +1,0 @@
-﻿"componente","muestras","maximo_pendientes","dos_ultimas_antes_del_restablecimiento","primera_en_0_desde_el_restablecimiento","desde_orden_de_restablecimiento_ms","resultado"
-"adaptador-modbus-01","550","30","","","","sin pendientes al ordenar el restablecimiento (última muestra anterior en 0)"
-"adaptador-mqtt-01","550","57","","","","sin tiempo: una sola muestra positiva antes del restablecimiento (6); puede ser una consulta en curso"

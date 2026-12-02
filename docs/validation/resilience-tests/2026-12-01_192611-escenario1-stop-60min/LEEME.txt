@@ -1,0 +1,1 @@
+La apertura de 'después' fue anterior a 20:30:41, la hora de la primera imagen; `tablero.csv` registra 20:31:56, la hora del comando.

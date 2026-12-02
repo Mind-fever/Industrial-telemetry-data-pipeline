@@ -1,0 +1,2 @@
+Captura de m‚tricas lista a las 2026-12-01T19:27:11.636-03:00
+Captura de m‚tricas en C:\Repos\Industrial-telemetry-data-pipeline\docs\validation\resilience-tests\2026-12-01_192611-escenario1-stop-60min, 5006 muestras, completa: si
