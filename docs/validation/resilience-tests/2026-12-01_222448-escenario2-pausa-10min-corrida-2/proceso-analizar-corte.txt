@@ -1,0 +1,28 @@
+﻿estado: observado
+calculado: 2026-12-01T22:48:44.353-03:00
+ventana: de 2026-12-01T22:25:10.901-03:00 a 2026-12-01T22:47:40.142-03:00; orden del corte 2026-12-01T22:27:15.690-03:00; orden de restablecimiento 2026-12-01T22:37:18.902-03:00
+duración efectiva del corte: 603.2 s (de la orden del corte a la orden de restablecimiento; la pedida está en corrida-corte.txt)
+porcentaje-persistido.ps1: estado: observado
+consulta completa: 5 consultas, 61560 puntos en 60 series
+comprobación cruzada con persistido.csv: 0 identidades con otro estado
+identidades con puntos en más de una serie: 0
+puntos sobrantes (en la ventana y fuera del conjunto esperado): 0
+tramo antes del corte, modbus-01: 3690 de 3690 correctas (100 %), falta 0, otros estados 0
+tramo durante el corte, modbus-01: 18090 de 18090 correctas (100 %), falta 0, otros estados 0
+tramo después del restablecimiento, modbus-01: 9000 de 9000 correctas (100 %), falta 0, otros estados 0
+tramo antes del corte, mqtt-01: 3660 de 3660 correctas (100 %), falta 0, otros estados 0
+tramo durante el corte, mqtt-01: 18090 de 18090 correctas (100 %), falta 0, otros estados 0
+tramo después del restablecimiento, mqtt-01: 9030 de 9030 correctas (100 %), falta 0, otros estados 0
+tramo antes del corte, total: 7350 de 7350 correctas (100 %), falta 0, otros estados 0
+tramo durante el corte, total: 36180 de 36180 correctas (100 %), falta 0, otros estados 0
+tramo después del restablecimiento, total: 18030 de 18030 correctas (100 %), falta 0, otros estados 0
+vaciado de adaptador-modbus-01: sin pendientes al ordenar el restablecimiento (última muestra anterior en 0); máximo de pendientes 30
+vaciado de adaptador-mqtt-01: sin pendientes al ordenar el restablecimiento (última muestra anterior en 0); máximo de pendientes 0
+MQTT: 0 identidades faltantes; incremento de descartadas del adaptador: 0 (las cantidades coinciden; el contador no dice cuáles)
+Modbus: sin captura del adaptador (balance no calculado)
+primer fallo de escritura después del corte: 2026-12-01T22:27:26.258-03:00 (10568 ms desde la orden del corte): escritura fallida, 30 mensajes quedan para reentrega (se registra solo el primer fallo hasta el próximo 204): escritura en InfluxDB: Post "http://influxdb:8086/write?db=middleware&precision=ns": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+escritura tardía (pausa): indeterminada con esta instrumentación (no se activa el log HTTP de InfluxDB). Lo que se acredita:
+   timeout: 2026-12-01T22:27:26.258-03:00 (10568 ms desde la orden del corte): escritura fallida, 30 mensajes quedan para reentrega (se registra solo el primer fallo hasta el próximo 204): escritura en InfluxDB: Post "http://influxdb:8086/write?db=middleware&precision=ns": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+   aumento de reentregas de la persistencia: 14530
+   primer 204 posterior: 2026-12-01T22:37:19.305-03:00 (404 ms desde la orden de restablecimiento)
+   identidades correctas con un solo punto: 61560; con más de un punto: 0; sobrantes: 0

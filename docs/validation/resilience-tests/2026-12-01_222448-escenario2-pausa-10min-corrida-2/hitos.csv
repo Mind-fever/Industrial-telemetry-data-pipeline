@@ -1,0 +1,8 @@
+﻿"instante","desde_orden_ms","hito","evidencia","detalle"
+"2026-12-01T22:37:18.843-03:00","-59","Se leyó la secuencia objetivo","/jsz, última secuencia de TELEMETRIA","objetivo 361050; piso de confirmación 324870"
+"2026-12-01T22:37:18.902-03:00","0","Orden de restablecimiento","reloj de la estación","docker compose unpause influxdb"
+"2026-12-01T22:37:19.305-03:00","404","Telemetría volvió a escribirse","log de la persistencia (instante de Docker)","primer 204 de telemetría desde el último fallo"
+"2026-12-01T22:37:19.307-03:00","405","Volvió docker compose unpause","reloj de la estación","Status=running; el proceso siguió con el mismo arranque (2026-12-01T23:29:22.620320841Z)"
+"2026-12-01T22:37:19.847-03:00","945","La base volvió a responder","primer 204 de /ping","539 ms después del retorno de unpause"
+"2026-12-01T22:37:19.850-03:00","949","Primer avance del piso de confirmación","/jsz, consumidor persistencia","de 324870 a 338840, al fin de esta lectura; la anterior empezó a las 2026-12-01T22:37:18.843-03:00 (-59 ms desde la orden)"
+"2026-12-01T22:37:21.418-03:00","2516","El consumidor alcanzó la secuencia objetivo","/jsz, piso de confirmación","piso 361200 >= objetivo 361050; el cruce cae entre el inicio de la última lectura por debajo del objetivo, a las 2026-12-01T22:37:20.887-03:00 (1985 ms desde la orden, piso 360840), y el fin de la primera que lo alcanza, a las 2026-12-01T22:37:21.418-03:00 (2516 ms desde la orden)"

@@ -1,0 +1,7 @@
+﻿modo: pausar (docker compose pause influxdb)
+proyecto: ensayo-a12
+2026-12-01T22:27:15.602-03:00  Estado antes del corte: Status=running; arranque del contenedor 2026-12-01T20:29:22.620-03:00 (State.StartedAt 2026-12-01T23:29:22.620320841Z)
+2026-12-01T22:27:15.690-03:00  Orden del corte: docker compose pause influxdb
+2026-12-01T22:27:16.117-03:00  Retorno del comando: código 0; salida:  Container ensayo-a12-influxdb-1  Paused
+2026-12-01T22:27:16.610-03:00  Estado observado: Status=paused, Running=True, Paused=True
+resultado: corte en curso

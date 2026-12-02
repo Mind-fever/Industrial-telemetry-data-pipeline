@@ -1,0 +1,1 @@
+Observaciones guardadas en C:\Repos\Industrial-telemetry-data-pipeline\docs\validation\resilience-tests\2026-12-01_215826-escenario2-pausa-10min-corrida-1\streams.csv y C:\Repos\Industrial-telemetry-data-pipeline\docs\validation\resilience-tests\2026-12-01_215826-escenario2-pausa-10min-corrida-1\consumidores.csv

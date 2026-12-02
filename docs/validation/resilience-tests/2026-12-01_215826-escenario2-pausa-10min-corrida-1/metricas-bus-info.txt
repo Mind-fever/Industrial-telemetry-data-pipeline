@@ -1,0 +1,11 @@
+﻿proyecto: ensayo-a12
+contenedor de NATS: efbca67e277b9064cf17ae317688c1bb634778f1b4a3a3b59b800731ee788182
+herramienta: nats sub 'metricas.>' --raw en natsio/nats-box:0.20.1@sha256:dd57687c32199867bfc42823e935174f37754a4281de957d6717469948b5b18b, contenedor aparte en la red del de NATS, fuera del middleware
+inicio: 2026-12-01T21:58:44.836-03:00 (orden de arranque de la suscripción)
+lista: 2026-12-01T21:58:50.924-03:00 (primera muestra recibida; lo anterior no está en la captura)
+fin: 2026-12-01T22:20:46.473-03:00
+duracion pedida: 1320 s
+codigo de salida de nats sub: 130
+muestras: 1406
+lineas que no son una muestra: 0
+completa: si

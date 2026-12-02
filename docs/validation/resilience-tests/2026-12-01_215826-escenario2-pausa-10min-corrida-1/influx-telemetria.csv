@@ -1,0 +1,6 @@
+﻿"archivo","consulta","bytes_sin_comprimir","puntos"
+"influx-telemetria/consulta-001.json.gz","SELECT valor FROM telemetria WHERE time >= 1796173131943000000 AND time < 1796173431943000000 GROUP BY fuente, activo, variable, unidad","563900","17790"
+"influx-telemetria/consulta-002.json.gz","SELECT valor FROM telemetria WHERE time >= 1796173431943000000 AND time < 1796173731943000000 GROUP BY fuente, activo, variable, unidad","570331","18000"
+"influx-telemetria/consulta-003.json.gz","SELECT valor FROM telemetria WHERE time >= 1796173731943000000 AND time < 1796174031943000000 GROUP BY fuente, activo, variable, unidad","570331","18000"
+"influx-telemetria/consulta-004.json.gz","SELECT valor FROM telemetria WHERE time >= 1796174031943000000 AND time < 1796174331943000000 GROUP BY fuente, activo, variable, unidad","252185","7800"
+"influx-telemetria/consulta-005.json.gz","SELECT valor FROM telemetria WHERE time >= 1796174331943000000 AND time < 1796174485086000001 GROUP BY fuente, activo, variable, unidad","33","0"

@@ -1,0 +1,7 @@
+﻿"hora","paso","detalle"
+"2026-12-01T22:21:25.617-03:00","simulador","simulador-modbus detenido a las 2026-12-01T22:16:02.008-03:00"
+"2026-12-01T22:21:25.621-03:00","simulador","simulador-mqtt detenido a las 2026-12-01T22:16:02.009-03:00"
+"2026-12-01T22:21:25.708-03:00","adaptador","adaptador-modbus-01 con pendientes en 0 después de detener los simuladores"
+"2026-12-01T22:21:25.735-03:00","adaptador","adaptador-mqtt-01 con pendientes en 0 después de detener los simuladores"
+"2026-12-01T22:21:25.755-03:00","piso de confirmación","objetivo 316830, piso 316830"
+"2026-12-01T22:21:49.777-03:00","procedencia","cierre guardado en cierre-guardado.csv (observado a las 2026-12-01T22:21:25.086-03:00), no observado por este script"

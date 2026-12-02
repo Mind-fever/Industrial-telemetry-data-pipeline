@@ -1,0 +1,1 @@
+﻿Configuración guardada en C:\Repos\Industrial-telemetry-data-pipeline\docs\validation\resilience-tests\2026-12-01_225100-escenario2-pausa-10min-corrida-3 (0 diferencias)

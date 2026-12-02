@@ -1,0 +1,2 @@
+Captura MQTT lista a las 2026-12-01T22:51:15.705-03:00
+Captura MQTT en C:\Repos\Industrial-telemetry-data-pipeline\docs\validation\resilience-tests\2026-12-01_225100-escenario2-pausa-10min-corrida-3, 10250 mensajes, completa: si

@@ -1,0 +1,8 @@
+﻿proyecto: ensayo-a12
+modo: pausar
+corte: pedido 600 s; efectivo 603.2 s (de la orden del corte a la orden de restablecimiento); antes 120 s; después 300 s desde la orden de restablecimiento; drenaje máximo 180 s
+capturas: 1320 s cada una
+revision: 98cba5bf43b3b284cac8a361d27235e2aff07f34 (archivos con cambios sin commit: 3)
+inicio: 2026-12-01T22:24:50.131-03:00
+fin: 2026-12-01T22:48:49.784-03:00
+resultado: completa

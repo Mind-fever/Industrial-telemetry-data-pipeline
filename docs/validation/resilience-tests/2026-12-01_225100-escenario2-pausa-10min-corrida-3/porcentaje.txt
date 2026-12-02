@@ -1,0 +1,13 @@
+﻿estado: observado
+calculado: 2026-12-01T23:14:35.010-03:00
+inicio de la corrida: 2026-12-01T22:51:13.788-03:00
+cierre: alcanzado, secuencia objetivo 441330
+tolerancia relativa del valor: 1E-09
+mapeos: C:\Repos\Industrial-telemetry-data-pipeline\config\mapeos
+modbus-01: 30780 de 30780 identidades esperadas, 100 % (falta: 0, unidad distinta: 0, valor distinto: 0, conflicto: 0, anterior al inicio: 0), timestamps de 2026-12-01T22:51:23.789-03:00 a 2026-12-01T23:08:28.489-03:00
+mqtt-01: 30750 de 30750 identidades esperadas, 100 % (falta: 0, unidad distinta: 0, valor distinto: 0, conflicto: 0, anterior al inicio: 0), timestamps de 2026-12-01T22:51:24.349-03:00 a 2026-12-01T23:08:28.291-03:00
+total: 61530 de 61530 identidades esperadas, 100 % (falta: 0, unidad distinta: 0, valor distinto: 0, conflicto: 0, anterior al inicio: 0)
+procedencia: lecturas a la entrada del núcleo 61530; mensajes del broker 10250 (más 1 testigos de la captura, apartados)
+fuera del denominador: no válidas 0
+informativo: lecturas repetidas con el mismo valor 0; mensajes del broker sin lecturas 0; campos que el adaptador MQTT rechazaría 0; mensajes no interpretados 0
+cruce MQTT: 0 solo en el broker, 0 solo a la entrada del núcleo

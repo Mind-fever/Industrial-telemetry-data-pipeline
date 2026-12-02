@@ -1,0 +1,4 @@
+﻿proyecto: ensayo-a12
+observado: 2026-12-01T23:13:50.307-03:00
+cierre: alcanzado
+objetivo: 441330

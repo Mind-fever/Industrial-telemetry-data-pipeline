@@ -1,0 +1,6 @@
+﻿"nombre","script","pid","lanzado","codigo"
+"captura-nucleo","capturar-red.ps1","22760","2026-12-01T21:58:42.045-03:00","0"
+"captura-mqtt","capturar-mqtt.ps1","19932","2026-12-01T21:58:42.105-03:00","0"
+"captura-metricas","capturar-metricas.ps1","21572","2026-12-01T21:58:42.145-03:00","0"
+"observar-streams","observar-streams.ps1","23280","2026-12-01T21:58:42.187-03:00","0"
+"recursos","muestrear-recursos.ps1","23112","2026-12-01T21:58:42.223-03:00","0"

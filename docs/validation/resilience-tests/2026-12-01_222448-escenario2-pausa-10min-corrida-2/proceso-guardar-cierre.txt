@@ -1,0 +1,1 @@
+﻿Cierre guardado en C:\Repos\Industrial-telemetry-data-pipeline\docs\validation\resilience-tests\2026-12-01_222448-escenario2-pausa-10min-corrida-2: alcanzado, objetivo 379080
