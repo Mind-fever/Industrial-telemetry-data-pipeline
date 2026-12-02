@@ -1,0 +1,1 @@
+﻿Contadores (fin) en C:\Repos\Industrial-telemetry-data-pipeline\docs\validation\resilience-tests\2026-12-02_025511-escenario3-saturacion-4mib-buffer3600-600s\contadores-fin.csv: adaptador-modbus-01, adaptador-mqtt-01, nucleo, persistencia metricas, persistencia telemetria

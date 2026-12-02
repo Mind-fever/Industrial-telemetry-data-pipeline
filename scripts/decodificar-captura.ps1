@@ -7,7 +7,8 @@
 # cambia ese archivo: escribe aparte lo que capturar-red habría escrito.
 #
 # Archivos:
-#   lecturas-nucleo.csv o registros-modbus.csv, y problemas-<servicio>.csv si
+#   lecturas-nucleo.csv o registros-modbus.csv, y problemas-<servicio>.csv y
+#                               (Modbus) copias-tcp-<servicio>.csv si
 #                               hay, iguales a los de capturar-red
 #   decodificacion-<servicio>.txt memoria libre antes de decodificar, tshark y
 #                               su límite, resumen y "completa: si" o "completa:

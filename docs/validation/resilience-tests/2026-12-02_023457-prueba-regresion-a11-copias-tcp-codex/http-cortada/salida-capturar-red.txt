@@ -1,0 +1,2 @@
+Captura de nucleo lista a las 2026-12-02T02:35:50.320-03:00
+Captura de nucleo en C:\Repos\Industrial-telemetry-data-pipeline\docs\validation\resilience-tests\2026-12-02_023457-prueba-regresion-a11-copias-tcp-codex\http-cortada, completa: si

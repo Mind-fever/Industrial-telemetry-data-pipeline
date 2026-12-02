@@ -1,0 +1,1 @@
+﻿Contadores (fin) en C:\Repos\Industrial-telemetry-data-pipeline\docs\validation\resilience-tests\2026-12-02_003853-prueba-herramientas-copias-tcp-2\orquestador-docker-run-125\corrida\contadores-fin.csv: adaptador-modbus-01, adaptador-mqtt-01, nucleo, persistencia metricas, persistencia telemetria

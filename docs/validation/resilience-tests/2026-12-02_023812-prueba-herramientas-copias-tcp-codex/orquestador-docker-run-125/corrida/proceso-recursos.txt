@@ -1,0 +1,1 @@
+Recursos guardados en C:\Repos\Industrial-telemetry-data-pipeline\docs\validation\resilience-tests\2026-12-02_023812-prueba-herramientas-copias-tcp-codex\orquestador-docker-run-125\corrida. Muestras ausentes: 0. cobertura OOM completa: el observador de eventos corri¢ desde 2026-12-02T02:42:52.688-03:00 hasta el final. Eventos oom: 0 (del proyecto: 0).

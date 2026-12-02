@@ -1,0 +1,2 @@
+Captura de adaptador-modbus lista a las 2026-12-01T23:57:58.913-03:00
+Captura de adaptador-modbus en C:\Repos\Industrial-telemetry-data-pipeline\docs\validation\resilience-tests\2026-12-01_235734-prueba-saturacion-1mib-buffer600-120s, completa: no (15 problemas de decodificaci¢n (datos que no son Modbus/TCP))

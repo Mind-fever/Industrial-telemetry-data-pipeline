@@ -377,6 +377,96 @@ if ($Parte -ne 'funciones') {
             Igual $r 'c0:t7:0=100 c0:t7:1=101 c1:t7:4=400 c1:t7:5=401' 'registros'
             Igual "$($d.problemas.Count) $($d.pedidos_sin_respuesta)" '0 0' 'problemas y pedidos sin respuesta'
         }
+        # Copias TCP de un pedido (A12, escenario 3): el simulador se detiene
+        # con el pedido 9 en curso y el kernel del adaptador lo retransmite.
+        # Una captura pendiente de decodificar, como la deja capturar-red
+        # cuando tshark falla, permite ver el estado efectivo con
+        # decodificar-captura.ps1 y Estado-Captura.
+        function Captura-Pendiente([string]$Sub, [string]$Nombre, $Segmentos) {
+            Escribir-Pcap (Join-Path $Sub $Nombre) $Segmentos
+            Escribir (Join-Path $Sub 'captura-adaptador-modbus.txt') ("servicio: adaptador-modbus`npcap: $Nombre`nproblemas de la captura: ninguno`n" +
+                "decodificacion: pendiente (prueba)`ncompleta: no (decodificación pendiente)`n")
+            $salida = Correr 'decodificar-captura.ps1' @('-Carpeta', $Sub, '-Servicio', 'adaptador-modbus')
+            if ($LASTEXITCODE -ne 0) { throw "decodificar-captura falló: $($salida -join ' | ')" }
+        }
+        $pedido8 = [byte[]](0, 8, 0, 0, 0, 6, 1, 3, 0, 0, 0, 2)
+        $respuesta8 = [byte[]](0, 8, 0, 0, 0, 7, 1, 3, 4, 0, 100, 0, 101)
+        $pedido9 = [byte[]](0, 9, 0, 0, 0, 6, 1, 3, 0, 0, 0, 2)
+        $sub = Subcarpeta 'modbus-copias-tcp'
+        Captura-Pendiente $sub 'retransmision.pcap' @(
+            Seg $a $s 40000 5020 1000 $pedido8
+            Seg $s $a 5020 40000 7000 $respuesta8
+            Seg $a $s 40000 5020 1012 $pedido9
+            Seg $a $s 40000 5020 1012 $pedido9
+            Seg $a $s 40000 5020 1012 $pedido9
+        )
+        Prueba 'Modbus con tshark: las copias TCP de un pedido ya capturado completo se cuentan aparte y la captura queda completa' {
+            $r = @(Import-Csv -LiteralPath (Join-Path $sub 'registros-modbus.csv') -Encoding UTF8 | ForEach-Object { "t$($_.transaccion):$($_.direccion)=$($_.valor)" }) -join ' '
+            Igual $r 't8:0=100 t8:1=101' 'registros'
+            $c = @(Import-Csv -LiteralPath (Join-Path $sub 'copias-tcp-adaptador-modbus.csv') -Encoding UTF8 | ForEach-Object { "$($_.trama)<-$($_.trama_pedido):t$($_.transaccion)" }) -join ' '
+            Igual $c '4<-3:t9 5<-3:t9' 'copias'
+            $info = Join-Path $sub 'decodificacion-adaptador-modbus.txt'
+            Igual (Linea $info 'problemas de decodificación:') 'problemas de decodificación: 0' 'problemas'
+            Igual (Linea $info 'copias TCP de pedidos ya capturados (aparte):') 'copias TCP de pedidos ya capturados (aparte): 2' 'línea de copias'
+            Igual (Linea $info 'pedidos sin respuesta al terminar:') 'pedidos sin respuesta al terminar: 1' 'pedidos sin respuesta'
+            if (Test-Path -LiteralPath (Join-Path $sub 'problemas-adaptador-modbus.csv')) { throw 'escribió problemas-adaptador-modbus.csv' }
+            Igual (Estado-Captura $sub 'captura-adaptador-modbus.txt') 'si' 'estado efectivo'
+        }
+        $sub = Subcarpeta 'modbus-datos-desconocidos'
+        Captura-Pendiente $sub 'desconocidos.pcap' @(
+            Seg $a $s 40000 5020 1000 $pedido8
+            Seg $s $a 5020 40000 7000 $respuesta8
+            Seg $a $s 40000 5020 1012 $pedido9
+            # Misma conexión, dirección y secuencia que el pedido 9, con otro contenido.
+            Seg $a $s 40000 5020 1012 ([byte[]](0, 9, 0, 0, 0, 6, 1, 3, 0, 4, 0, 2))
+            # Copia exacta de una respuesta: la regla solo explica copias de pedidos.
+            Seg $s $a 5020 40000 7000 $respuesta8
+        )
+        Prueba 'Modbus con tshark: datos con otro contenido en la misma secuencia, o la copia de una respuesta, siguen siendo problemas' {
+            $p = @(Import-Csv -LiteralPath (Join-Path $sub 'problemas-adaptador-modbus.csv') -Encoding UTF8 | ForEach-Object { "$($_.trama): $($_.motivo)" }) -join '; '
+            Igual $p '4: datos que no son Modbus/TCP; 5: datos que no son Modbus/TCP' 'problemas'
+            if (Test-Path -LiteralPath (Join-Path $sub 'copias-tcp-adaptador-modbus.csv')) { throw 'escribió copias-tcp-adaptador-modbus.csv' }
+            $info = Join-Path $sub 'decodificacion-adaptador-modbus.txt'
+            Igual (Linea $info 'copias TCP de pedidos ya capturados (aparte):') 'copias TCP de pedidos ya capturados (aparte): 0' 'línea de copias'
+            Empieza (Estado-Captura $sub 'captura-adaptador-modbus.txt') 'no (2 problemas de decodificación (datos que no son Modbus/TCP))' 'estado efectivo'
+        }
+        $sub = Subcarpeta 'modbus-pedido-en-dos-segmentos'
+        Captura-Pendiente $sub 'fragmentos.pcap' @(
+            Seg $a $s 40000 5020 1000 $pedido8
+            Seg $s $a 5020 40000 7000 $respuesta8
+            # El pedido 9 en dos segmentos (tshark lo rearma en el segundo) y
+            # una copia del último fragmento: el segundo segmento no es una
+            # unidad Modbus/TCP completa, así que no es original de nada.
+            Seg $a $s 40000 5020 1012 ([byte[]](0, 9, 0, 0, 0, 6, 1, 3))
+            Seg $a $s 40000 5020 1020 ([byte[]](0, 0, 0, 2))
+            Seg $a $s 40000 5020 1020 ([byte[]](0, 0, 0, 2))
+        )
+        Prueba 'Modbus con tshark: la copia del último fragmento de un pedido en dos segmentos sigue siendo un problema' {
+            $p = @(Import-Csv -LiteralPath (Join-Path $sub 'problemas-adaptador-modbus.csv') -Encoding UTF8 | ForEach-Object { "$($_.trama): $($_.motivo)" }) -join '; '
+            Igual $p '5: datos que no son Modbus/TCP' 'problemas'
+            if (Test-Path -LiteralPath (Join-Path $sub 'copias-tcp-adaptador-modbus.csv')) { throw 'escribió copias-tcp-adaptador-modbus.csv' }
+            Empieza (Estado-Captura $sub 'captura-adaptador-modbus.txt') 'no (1 problemas de decodificación (datos que no son Modbus/TCP))' 'estado efectivo'
+        }
+        $sub = Subcarpeta 'modbus-salida-existente'
+        Escribir-Pcap (Join-Path $sub 'retransmision.pcap') @(
+            Seg $a $s 40000 5020 1000 $pedido8
+            Seg $s $a 5020 40000 7000 $respuesta8
+            Seg $a $s 40000 5020 1012 $pedido9
+            Seg $a $s 40000 5020 1012 $pedido9
+        )
+        Escribir (Join-Path $sub 'captura-adaptador-modbus.txt') ("servicio: adaptador-modbus`npcap: retransmision.pcap`nproblemas de la captura: ninguno`n" +
+            "decodificacion: pendiente (prueba)`ncompleta: no (decodificación pendiente)`n")
+        Escribir (Join-Path $sub 'copias-tcp-adaptador-modbus.csv') "ya estaba`n"
+        Prueba 'Decodificar-Pcap: si copias-tcp ya existe, se detiene antes de escribir registros-modbus.csv' {
+            $salida = Correr 'decodificar-captura.ps1' @('-Carpeta', $sub, '-Servicio', 'adaptador-modbus')
+            if ($LASTEXITCODE -eq 0) { throw 'decodificar-captura terminó bien con copias-tcp existente' }
+            # Sin espacios: PowerShell puede partir el mensaje de error en líneas.
+            if ((($salida -join '') -replace '\s', '') -notmatch 'copias-tcp-adaptador-modbus\.csvyaexiste') { throw "otro motivo: $($salida -join ' | ')" }
+            foreach ($n in 'registros-modbus.csv', 'problemas-adaptador-modbus.csv', 'decodificacion-adaptador-modbus.txt') {
+                if (Test-Path -LiteralPath (Join-Path $sub $n)) { throw "escribió $n" }
+            }
+            Igual ([IO.File]::ReadAllText((Join-Path $sub 'copias-tcp-adaptador-modbus.csv'))) "ya estaba`n" 'copias-tcp sin tocar'
+        }
         $cuerpo = '{"fuente":"modbus-01","origen":"holding:0","valor":235,"timestamp":1794830400000000002}'
         $p = Peticion $cuerpo
         $corte = $p.Length - $cuerpo.Length + 4

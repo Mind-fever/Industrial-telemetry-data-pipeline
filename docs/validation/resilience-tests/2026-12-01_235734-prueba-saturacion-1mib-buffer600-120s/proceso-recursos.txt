@@ -1,0 +1,1 @@
+Recursos guardados en C:\Repos\Industrial-telemetry-data-pipeline\docs\validation\resilience-tests\2026-12-01_235734-prueba-saturacion-1mib-buffer600-120s. Muestras ausentes: 0. cobertura OOM completa: el observador de eventos corri¢ desde 2026-12-01T23:57:48.107-03:00 hasta el final. Eventos oom: 0 (del proyecto: 0).

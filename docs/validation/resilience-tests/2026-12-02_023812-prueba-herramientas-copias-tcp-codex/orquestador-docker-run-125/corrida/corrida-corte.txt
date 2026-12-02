@@ -1,0 +1,10 @@
+﻿proyecto: prueba-a12-orquestador-125
+modo: detener
+corte: pedido 10 s; efectivo 13.9 s (de la orden del corte a la orden de restablecimiento); antes 15 s; después 15 s desde la orden de restablecimiento; drenaje máximo 60 s
+capturas: 265 s cada una
+revision: 1e74da86b6d4b7eaf42228fd615662f256afe573 (archivos con cambios sin commit: 12)
+inicio: 2026-12-02T02:42:42.527-03:00
+fin: 2026-12-02T02:47:38.159-03:00
+resultado: INCONCLUSO: decodificación pendiente de captura-nucleo.txt; porcentaje y análisis del corte sin calcular
+observación: captura-nucleo.txt: completa: no (decodificación pendiente: docker run no pudo arrancar el contenedor de tshark (código 125 de docker run, OOMKilled=sin contenedor para inspeccionar, límite 1m sin swap): tshark no llegó a ejecutarse; docker: Error response from daemon: Minimum memory limit allowed is 6MB. | See 'docker run --help'.)
+observación: captura-nucleo.txt: decodificacion: pendiente (docker run no pudo arrancar el contenedor de tshark (código 125 de docker run, OOMKilled=sin contenedor para inspeccionar, límite 1m sin swap): tshark no llegó a ejecutarse; docker: Error response from daemon: Minimum memory limit allowed is 6MB. | See 'docker run --help'.). El pcap queda guardado: decodificar con decodificar-captura.ps1, con el ensayo detenido

@@ -1,0 +1,4 @@
+datos inventados para la prueba
+lista: 2026-12-01T23:54:01.286-03:00 (primera muestra)
+fin: 2026-12-01T23:55:11.286-03:00
+completa: si

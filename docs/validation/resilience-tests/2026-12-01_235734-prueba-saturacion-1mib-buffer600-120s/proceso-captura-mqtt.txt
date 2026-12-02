@@ -1,0 +1,2 @@
+Captura MQTT lista a las 2026-12-01T23:57:51.089-03:00
+Captura MQTT en C:\Repos\Industrial-telemetry-data-pipeline\docs\validation\resilience-tests\2026-12-01_235734-prueba-saturacion-1mib-buffer600-120s, 5510 mensajes, completa: si

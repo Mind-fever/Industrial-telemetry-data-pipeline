@@ -23,6 +23,9 @@
 #   registros-modbus.csv        (simulador-modbus o adaptador-modbus) una fila por
 #                               registro de cada respuesta
 #   problemas-<servicio>.csv    (si hay) lo que impide afirmar que se vio todo
+#   copias-tcp-<servicio>.csv   (Modbus, si hay) copias TCP verificables de un
+#                               pedido ya capturado completo, contadas aparte
+#                               (Registros-Modbus-De-Pcap, en comun.ps1)
 #
 # tshark corre con un límite de memoria propio (-LimiteTshark, 1g por defecto,
 # sin swap). Antes de decodificar se registra la memoria libre de la estación
@@ -67,6 +70,7 @@ $rutaInfo = Archivo $Carpeta "$nombre.txt"
 # el script se detiene antes de capturar.
 [void](Archivo $Carpeta $salida)
 [void](Archivo $Carpeta "problemas-$Servicio.csv")
+[void](Archivo $Carpeta "copias-tcp-$Servicio.csv")
 
 $imagen = Preparar-Captura
 $idImagen = (docker image inspect -f '{{.Id}}' $imagen)

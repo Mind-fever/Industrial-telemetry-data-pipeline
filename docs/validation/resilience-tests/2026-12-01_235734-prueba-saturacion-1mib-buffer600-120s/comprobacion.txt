@@ -1,0 +1,46 @@
+﻿OK	TELEMETRIA retención	esperado workqueue	observado workqueue
+OK	TELEMETRIA almacenamiento	esperado file	observado file
+OK	TELEMETRIA al llenarse	esperado new	observado new
+OK	TELEMETRIA ventana de duplicados (ns)	esperado 120000000000	observado 120000000000
+OK	TELEMETRIA capacidad (bytes)	esperado 1048576	observado 1048576
+OK	persistencia confirmación	esperado explicit	observado explicit
+OK	persistencia espera de confirmación (ns)	esperado 30000000000	observado 30000000000
+OK	persistencia máximo sin confirmar	esperado 500	observado 500
+OK	persistencia entregas máximas	esperado -1	observado -1
+OK	METRICAS retención	esperado workqueue	observado workqueue
+OK	METRICAS almacenamiento	esperado file	observado file
+OK	METRICAS al llenarse	esperado new	observado new
+OK	METRICAS ventana de duplicados (ns)	esperado 120000000000	observado 120000000000
+OK	METRICAS capacidad (bytes)	esperado 16777216	observado 16777216
+OK	persistencia-metricas confirmación	esperado explicit	observado explicit
+OK	persistencia-metricas espera de confirmación (ns)	esperado 30000000000	observado 30000000000
+OK	persistencia-metricas máximo sin confirmar	esperado 500	observado 500
+OK	persistencia-metricas entregas máximas	esperado -1	observado -1
+OK	persistencia memoria (bytes)	esperado 33554432	observado 33554432
+OK	persistencia memoria más swap (bytes)	esperado 33554432	observado 33554432
+OK	persistencia CPU (núcleos)	esperado 0.25	observado 0.25
+OK	persistencia GOMEMLIMIT	esperado 28MiB	observado 28MiB
+OK	grafana memoria (bytes)	esperado 536870912	observado 536870912
+OK	grafana memoria más swap (bytes)	esperado 536870912	observado 536870912
+OK	grafana CPU (núcleos)	esperado 1	observado 1
+OK	grafana GOMEMLIMIT	esperado 460MiB	observado 460MiB
+OK	adaptador-mqtt memoria (bytes)	esperado 33554432	observado 33554432
+OK	adaptador-mqtt memoria más swap (bytes)	esperado 33554432	observado 33554432
+OK	adaptador-mqtt CPU (núcleos)	esperado 0.25	observado 0.25
+OK	adaptador-mqtt GOMEMLIMIT	esperado 28MiB	observado 28MiB
+OK	nucleo memoria (bytes)	esperado 33554432	observado 33554432
+OK	nucleo memoria más swap (bytes)	esperado 33554432	observado 33554432
+OK	nucleo CPU (núcleos)	esperado 0.25	observado 0.25
+OK	nucleo GOMEMLIMIT	esperado 28MiB	observado 28MiB
+OK	adaptador-modbus memoria (bytes)	esperado 33554432	observado 33554432
+OK	adaptador-modbus memoria más swap (bytes)	esperado 33554432	observado 33554432
+OK	adaptador-modbus CPU (núcleos)	esperado 0.25	observado 0.25
+OK	adaptador-modbus GOMEMLIMIT	esperado 28MiB	observado 28MiB
+OK	nats memoria (bytes)	esperado 201326592	observado 201326592
+OK	nats memoria más swap (bytes)	esperado 201326592	observado 201326592
+OK	nats CPU (núcleos)	esperado 0.5	observado 0.5
+OK	nats GOMEMLIMIT	esperado 172MiB	observado 172MiB
+OK	influxdb memoria (bytes)	esperado 369098752	observado 369098752
+OK	influxdb memoria más swap (bytes)	esperado 369098752	observado 369098752
+OK	influxdb CPU (núcleos)	esperado 0.5	observado 0.5
+OK	influxdb GOMEMLIMIT	esperado 316MiB	observado 316MiB

@@ -1,0 +1,458 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [simulador-modbus internal] load build definition from Dockerfile
+#1 transferring dockerfile: 998B 0.0s done
+#1 DONE 0.0s
+
+#2 [simulador-modbus internal] load metadata for docker.io/library/alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+#2 ...
+
+#3 [simulador-modbus internal] load metadata for docker.io/library/golang:1.27.4-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280
+#3 DONE 1.3s
+
+#2 [simulador-modbus internal] load metadata for docker.io/library/alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+#2 DONE 1.3s
+
+#4 [simulador-modbus internal] load .dockerignore
+#4 transferring context: 153B 0.0s done
+#4 DONE 0.0s
+
+#5 [simulador-modbus stage-1 1/2] FROM docker.io/library/alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+#5 resolve docker.io/library/alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf 0.0s done
+#5 DONE 0.0s
+
+#6 [simulador-modbus compilacion 1/7] FROM docker.io/library/golang:1.27.4-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280
+#6 resolve docker.io/library/golang:1.27.4-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 0.0s done
+#6 DONE 0.0s
+
+#7 [simulador-modbus internal] load build context
+#7 transferring context: 5.30kB 0.0s done
+#7 DONE 0.0s
+
+#8 [simulador-modbus compilacion 2/7] WORKDIR /src
+#8 CACHED
+
+#9 [simulador-modbus compilacion 3/7] COPY go.mod go.sum ./
+#9 CACHED
+
+#10 [simulador-modbus compilacion 5/7] COPY cmd ./cmd
+#10 CACHED
+
+#11 [simulador-modbus compilacion 6/7] COPY internal ./internal
+#11 CACHED
+
+#12 [simulador-modbus compilacion 4/7] RUN go mod download
+#12 CACHED
+
+#13 [simulador-modbus compilacion 7/7] RUN CGO_ENABLED=0 go build -trimpath -o /componente ./cmd/simulador-modbus
+#13 CACHED
+
+#14 [simulador-modbus stage-1 2/2] COPY --from=compilacion /componente /componente
+#14 CACHED
+
+#15 [simulador-modbus] exporting to image
+#15 exporting layers done
+#15 exporting manifest sha256:b497e4b679c5ba83e721af8bed2c08260d0f978fe76efbbc0abb505aef9c5222 done
+#15 exporting config sha256:e299701c74d367ed8c10a3f0d6d4eb964a6f7f896adbb17fc94d98e1d96d1d61 done
+#15 exporting attestation manifest sha256:f67355f8eaaeca617742fcd59920d4cc52a5eb463efeec23d93fbdc49786cee0 0.0s done
+#15 exporting manifest list sha256:581985fd6b4a68090512f692d53de7fe1f6874b03bbe3a740bd08c88b1268e71 0.0s done
+#15 naming to docker.io/library/prueba-a12-orquestador-125-simulador-modbus:latest
+#15 naming to docker.io/library/prueba-a12-orquestador-125-simulador-modbus:latest done
+#15 unpacking to docker.io/library/prueba-a12-orquestador-125-simulador-modbus:latest 0.0s done
+#15 DONE 0.1s
+
+#16 [simulador-modbus] resolving provenance for metadata file
+#16 DONE 0.0s
+
+#17 [nucleo internal] load build definition from Dockerfile
+#17 transferring dockerfile: 998B 0.0s done
+#17 DONE 0.1s
+
+#3 [nucleo internal] load metadata for docker.io/library/golang:1.27.4-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280
+#3 DONE 1.4s
+
+#2 [nucleo internal] load metadata for docker.io/library/alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+#2 DONE 1.4s
+
+#18 [nucleo internal] load .dockerignore
+#18 transferring context: 153B 0.0s done
+#18 DONE 0.0s
+
+#19 [nucleo internal] load build context
+#19 DONE 0.0s
+
+#6 [nucleo compilacion 1/7] FROM docker.io/library/golang:1.27.4-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280
+#6 resolve docker.io/library/golang:1.27.4-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 0.0s done
+#6 DONE 0.1s
+
+#5 [nucleo stage-1 1/2] FROM docker.io/library/alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+#5 resolve docker.io/library/alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf 0.0s done
+#5 DONE 0.1s
+
+#19 [nucleo internal] load build context
+#19 transferring context: 5.30kB 0.0s done
+#19 DONE 0.0s
+
+#20 [nucleo compilacion 5/7] COPY cmd ./cmd
+#20 CACHED
+
+#21 [nucleo compilacion 6/7] COPY internal ./internal
+#21 CACHED
+
+#22 [nucleo compilacion 7/7] RUN CGO_ENABLED=0 go build -trimpath -o /componente ./cmd/nucleo
+#22 CACHED
+
+#8 [nucleo compilacion 2/7] WORKDIR /src
+#8 CACHED
+
+#23 [nucleo compilacion 3/7] COPY go.mod go.sum ./
+#23 CACHED
+
+#24 [nucleo compilacion 4/7] RUN go mod download
+#24 CACHED
+
+#25 [nucleo stage-1 2/2] COPY --from=compilacion /componente /componente
+#25 CACHED
+
+#26 [nucleo] exporting to image
+#26 exporting layers done
+#26 exporting manifest sha256:5df80a075368815d20aaa995ab77ed5313d7f36313795d442546260bdd27fb80 0.0s done
+#26 exporting config sha256:78f3a6afdefdd66ca46dc376700e3069e4bcfe4828455ab0d7aec53c36e1c79a done
+#26 exporting attestation manifest sha256:88cfe55764ae8e0289da51ced060edc2c763727fe57b1b4c8e0c5f463e8097d9 0.0s done
+#26 exporting manifest list sha256:953d6d94c4338074a167f79663a6818d310cff820114a295556f4f42b29fa58d 0.0s done
+#26 naming to docker.io/library/prueba-a12-orquestador-125-nucleo:latest
+#26 naming to docker.io/library/prueba-a12-orquestador-125-nucleo:latest done
+#26 unpacking to docker.io/library/prueba-a12-orquestador-125-nucleo:latest 0.0s done
+#26 DONE 0.2s
+
+#27 [nucleo] resolving provenance for metadata file
+#27 DONE 0.0s
+
+#28 [adaptador-modbus internal] load build definition from Dockerfile
+#28 transferring dockerfile: 998B 0.0s done
+#28 DONE 0.0s
+
+#3 [adaptador-modbus internal] load metadata for docker.io/library/golang:1.27.4-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280
+#3 DONE 1.4s
+
+#2 [adaptador-modbus internal] load metadata for docker.io/library/alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+#2 DONE 1.5s
+
+#29 [adaptador-modbus internal] load .dockerignore
+#29 transferring context: 153B 0.0s done
+#29 DONE 0.0s
+
+#5 [adaptador-modbus stage-1 1/2] FROM docker.io/library/alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+#5 resolve docker.io/library/alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf 0.0s done
+#5 DONE 0.2s
+
+#6 [adaptador-modbus compilacion 1/7] FROM docker.io/library/golang:1.27.4-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280
+#6 resolve docker.io/library/golang:1.27.4-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 0.0s done
+#6 DONE 0.2s
+
+#30 [adaptador-modbus internal] load build context
+#30 transferring context: 5.30kB 0.0s done
+#30 DONE 0.0s
+
+#31 [adaptador-modbus compilacion 3/7] COPY go.mod go.sum ./
+#31 CACHED
+
+#32 [adaptador-modbus compilacion 7/7] RUN CGO_ENABLED=0 go build -trimpath -o /componente ./cmd/adaptador-modbus
+#32 CACHED
+
+#33 [adaptador-modbus compilacion 4/7] RUN go mod download
+#33 CACHED
+
+#34 [adaptador-modbus compilacion 5/7] COPY cmd ./cmd
+#34 CACHED
+
+#35 [adaptador-modbus compilacion 6/7] COPY internal ./internal
+#35 CACHED
+
+#8 [adaptador-modbus compilacion 2/7] WORKDIR /src
+#8 CACHED
+
+#36 [adaptador-modbus stage-1 2/2] COPY --from=compilacion /componente /componente
+#36 CACHED
+
+#37 [adaptador-modbus] exporting to image
+#37 exporting layers done
+#37 exporting manifest sha256:54b0d078f77ca1cde0a875a406af8b3219e2c4775caa593c007185053b7591c8 done
+#37 exporting config sha256:89b90eba11ddd17480485debc27558d2c642cc569361743aa8b5ab9cb4bf91c8 done
+#37 exporting attestation manifest sha256:d19c83cc75415905a322c871e30e77b4a98c1bae84b4d66412164cf2b3981145 0.0s done
+#37 exporting manifest list sha256:610a4a169be9156c243b1013d9e5f693ccee174092b528173bfbd1a274fc7bef
+#37 exporting manifest list sha256:610a4a169be9156c243b1013d9e5f693ccee174092b528173bfbd1a274fc7bef 0.0s done
+#37 naming to docker.io/library/prueba-a12-orquestador-125-adaptador-modbus:latest done
+#37 unpacking to docker.io/library/prueba-a12-orquestador-125-adaptador-modbus:latest 0.0s done
+#37 DONE 0.1s
+
+#38 [adaptador-modbus] resolving provenance for metadata file
+#38 DONE 0.0s
+
+#39 [simulador-mqtt internal] load build definition from Dockerfile
+#39 transferring dockerfile: 998B done
+#39 DONE 0.0s
+
+#3 [simulador-mqtt internal] load metadata for docker.io/library/golang:1.27.4-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280
+#3 DONE 1.5s
+
+#2 [simulador-mqtt internal] load metadata for docker.io/library/alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+#2 DONE 1.5s
+
+#40 [simulador-mqtt internal] load .dockerignore
+#40 transferring context: 153B done
+#40 DONE 0.0s
+
+#5 [simulador-mqtt stage-1 1/2] FROM docker.io/library/alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+#5 resolve docker.io/library/alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf 0.0s done
+#5 DONE 0.2s
+
+#6 [simulador-mqtt compilacion 1/7] FROM docker.io/library/golang:1.27.4-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280
+#6 resolve docker.io/library/golang:1.27.4-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 0.0s done
+#6 DONE 0.2s
+
+#41 [simulador-mqtt internal] load build context
+#41 transferring context: 5.30kB 0.0s done
+#41 DONE 0.0s
+
+#42 [simulador-mqtt compilacion 4/7] RUN go mod download
+#42 CACHED
+
+#43 [simulador-mqtt compilacion 7/7] RUN CGO_ENABLED=0 go build -trimpath -o /componente ./cmd/simulador-mqtt
+#43 CACHED
+
+#8 [simulador-mqtt compilacion 2/7] WORKDIR /src
+#8 CACHED
+
+#44 [simulador-mqtt compilacion 3/7] COPY go.mod go.sum ./
+#44 CACHED
+
+#45 [simulador-mqtt compilacion 5/7] COPY cmd ./cmd
+#45 CACHED
+
+#46 [simulador-mqtt compilacion 6/7] COPY internal ./internal
+#46 CACHED
+
+#47 [simulador-mqtt stage-1 2/2] COPY --from=compilacion /componente /componente
+#47 CACHED
+
+#48 [simulador-mqtt] exporting to image
+#48 exporting layers done
+#48 exporting manifest sha256:88d850c1de60fff98403fbd8858f5f160feeddd17d093a24c7f14d469896051c done
+#48 exporting config sha256:cbab2e93c53b53a6e52ceb760850c779d4552b6917900604908def177b7bd869 done
+#48 exporting attestation manifest sha256:4d895f2f1bcb56f34c6e6ebb8c21a4251e9588bb4d5782352a92235a60a3d5e6 0.0s done
+#48 exporting manifest list sha256:22bad03d1fb7f69417662b6ef72c46a82701f611d477647f112bfcb0309b6c1b 0.0s done
+#48 naming to docker.io/library/prueba-a12-orquestador-125-simulador-mqtt:latest done
+#48 unpacking to docker.io/library/prueba-a12-orquestador-125-simulador-mqtt:latest 0.0s done
+#48 DONE 0.1s
+
+#49 [simulador-mqtt] resolving provenance for metadata file
+#49 DONE 0.0s
+
+#50 [adaptador-mqtt internal] load build definition from Dockerfile
+#50 transferring dockerfile: 998B done
+#50 DONE 0.0s
+
+#2 [adaptador-mqtt internal] load metadata for docker.io/library/alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+#2 DONE 1.5s
+
+#3 [adaptador-mqtt internal] load metadata for docker.io/library/golang:1.27.4-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280
+#3 DONE 1.5s
+
+#51 [adaptador-mqtt internal] load .dockerignore
+#51 transferring context: 153B done
+#51 DONE 0.0s
+
+#6 [adaptador-mqtt compilacion 1/7] FROM docker.io/library/golang:1.27.4-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280
+#6 resolve docker.io/library/golang:1.27.4-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 0.0s done
+#6 DONE 0.2s
+
+#5 [adaptador-mqtt stage-1 1/2] FROM docker.io/library/alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+#5 resolve docker.io/library/alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf 0.1s done
+#5 DONE 0.3s
+
+#52 [adaptador-mqtt internal] load build context
+#52 transferring context: 5.30kB 0.0s done
+#52 DONE 0.0s
+
+#53 [adaptador-mqtt compilacion 3/7] COPY go.mod go.sum ./
+#53 CACHED
+
+#54 [adaptador-mqtt compilacion 4/7] RUN go mod download
+#54 CACHED
+
+#55 [adaptador-mqtt compilacion 6/7] COPY internal ./internal
+#55 CACHED
+
+#56 [adaptador-mqtt compilacion 7/7] RUN CGO_ENABLED=0 go build -trimpath -o /componente ./cmd/adaptador-mqtt
+#56 CACHED
+
+#57 [adaptador-mqtt compilacion 5/7] COPY cmd ./cmd
+#57 CACHED
+
+#8 [adaptador-mqtt compilacion 2/7] WORKDIR /src
+#8 CACHED
+
+#58 [adaptador-mqtt stage-1 2/2] COPY --from=compilacion /componente /componente
+#58 CACHED
+
+#59 [adaptador-mqtt] exporting to image
+#59 exporting layers done
+#59 exporting manifest sha256:73c5c04816e1dbeb98aa8a2734a67c26411af528ff9115baf1dc90c05015fb0f done
+#59 exporting config sha256:daa03ea1228de134b6c36f37015f42aa2d3b8cde1353b7c41064919cb25874fc done
+#59 exporting attestation manifest sha256:1c8dce20a66f06796204f3cf6c5fc71a7b4fa4e5487a31a5e2f165077f57589b 0.0s done
+#59 exporting manifest list sha256:48cfc02c1ec1d1b2eda7ea72856248f1c7fae81d613d91f3be10885bf459d57c 0.0s done
+#59 naming to docker.io/library/prueba-a12-orquestador-125-adaptador-mqtt:latest done
+#59 unpacking to docker.io/library/prueba-a12-orquestador-125-adaptador-mqtt:latest 0.0s done
+#59 DONE 0.1s
+
+#60 [adaptador-mqtt] resolving provenance for metadata file
+#60 DONE 0.0s
+
+#61 [persistencia internal] load build definition from Dockerfile
+#61 transferring dockerfile: 998B done
+#61 DONE 0.0s
+
+#2 [persistencia internal] load metadata for docker.io/library/alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+#2 DONE 1.6s
+
+#3 [persistencia internal] load metadata for docker.io/library/golang:1.27.4-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280
+#3 DONE 1.6s
+
+#62 [persistencia internal] load .dockerignore
+#62 transferring context: 153B done
+#62 DONE 0.0s
+
+#63 [persistencia internal] load build context
+#63 DONE 0.0s
+
+#6 [persistencia compilacion 1/7] FROM docker.io/library/golang:1.27.4-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280
+#6 resolve docker.io/library/golang:1.27.4-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 0.0s done
+#6 DONE 0.3s
+
+#5 [persistencia stage-1 1/2] FROM docker.io/library/alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+#5 resolve docker.io/library/alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf 0.0s done
+#5 DONE 0.3s
+
+#63 [persistencia internal] load build context
+#63 transferring context: 5.30kB 0.0s done
+#63 DONE 0.0s
+
+#8 [persistencia compilacion 2/7] WORKDIR /src
+#8 CACHED
+
+#64 [persistencia compilacion 4/7] RUN go mod download
+#64 CACHED
+
+#65 [persistencia compilacion 5/7] COPY cmd ./cmd
+#65 CACHED
+
+#66 [persistencia compilacion 7/7] RUN CGO_ENABLED=0 go build -trimpath -o /componente ./cmd/persistencia
+#66 CACHED
+
+#67 [persistencia compilacion 6/7] COPY internal ./internal
+#67 CACHED
+
+#68 [persistencia compilacion 3/7] COPY go.mod go.sum ./
+#68 CACHED
+
+#69 [persistencia stage-1 2/2] COPY --from=compilacion /componente /componente
+#69 CACHED
+
+#70 [persistencia] exporting to image
+#70 exporting layers done
+#70 exporting manifest sha256:68cc3073386717854f607b1eaebe475e32e64867e466323fb2d6282b78c342e9 done
+#70 exporting config sha256:aa6e8583262144414ffe1c833dd64bafd5b0e4a0842080ed8cd9ca512775895d
+#70 exporting config sha256:aa6e8583262144414ffe1c833dd64bafd5b0e4a0842080ed8cd9ca512775895d done
+#70 exporting attestation manifest sha256:bdc944ca1f0a38f99e495e49d43159b8ede81b0fa95e1e7d2597f91262cb0bf7 0.0s done
+#70 exporting manifest list sha256:9d458f1bebf8d229c39f9af8d790c7a035b559cf73a22091d12e076d314ec4d5 0.0s done
+#70 naming to docker.io/library/prueba-a12-orquestador-125-persistencia:latest done
+#70 unpacking to docker.io/library/prueba-a12-orquestador-125-persistencia:latest done
+#70 DONE 0.1s
+
+#71 [persistencia] resolving provenance for metadata file
+#71 DONE 0.0s
+ adaptador-modbus  Built
+ adaptador-mqtt  Built
+ nucleo  Built
+ persistencia  Built
+ simulador-modbus  Built
+ simulador-mqtt  Built
+ Network prueba-a12-orquestador-125_interna  Creating
+ Network prueba-a12-orquestador-125_interna  Created
+ Volume "prueba-a12-orquestador-125_nats-datos"  Creating
+ Volume "prueba-a12-orquestador-125_nats-datos"  Created
+ Volume "prueba-a12-orquestador-125_influxdb-datos"  Creating
+ Volume "prueba-a12-orquestador-125_influxdb-datos"  Created
+ Container prueba-a12-orquestador-125-influxdb-1  Creating
+ Container prueba-a12-orquestador-125-nats-1  Creating
+ Container prueba-a12-orquestador-125-mosquitto-1  Creating
+ Container prueba-a12-orquestador-125-simulador-modbus-1  Creating
+ Container prueba-a12-orquestador-125-influxdb-1  Created
+ Container prueba-a12-orquestador-125-grafana-1  Creating
+ Container prueba-a12-orquestador-125-simulador-modbus-1  Created
+ Container prueba-a12-orquestador-125-adaptador-modbus-1  Creating
+ Container prueba-a12-orquestador-125-nats-1  Created
+ Container prueba-a12-orquestador-125-nucleo-1  Creating
+ Container prueba-a12-orquestador-125-mosquitto-1  Created
+ Container prueba-a12-orquestador-125-simulador-mqtt-1  Creating
+ Container prueba-a12-orquestador-125-adaptador-mqtt-1  Creating
+ Container prueba-a12-orquestador-125-grafana-1  Created
+ Container prueba-a12-orquestador-125-nucleo-1  Created
+ Container prueba-a12-orquestador-125-persistencia-1  Creating
+ Container prueba-a12-orquestador-125-adaptador-modbus-1  Created
+ Container prueba-a12-orquestador-125-adaptador-mqtt-1  Created
+ Container prueba-a12-orquestador-125-simulador-mqtt-1  Created
+ Container prueba-a12-orquestador-125-persistencia-1  Created
+ Container prueba-a12-orquestador-125-simulador-modbus-1  Starting
+ Container prueba-a12-orquestador-125-mosquitto-1  Starting
+ Container prueba-a12-orquestador-125-influxdb-1  Starting
+ Container prueba-a12-orquestador-125-nats-1  Starting
+ Container prueba-a12-orquestador-125-influxdb-1  Started
+ Container prueba-a12-orquestador-125-influxdb-1  Waiting
+ Container prueba-a12-orquestador-125-mosquitto-1  Started
+ Container prueba-a12-orquestador-125-mosquitto-1  Waiting
+ Container prueba-a12-orquestador-125-mosquitto-1  Waiting
+ Container prueba-a12-orquestador-125-simulador-modbus-1  Started
+ Container prueba-a12-orquestador-125-simulador-modbus-1  Waiting
+ Container prueba-a12-orquestador-125-nats-1  Started
+ Container prueba-a12-orquestador-125-nats-1  Waiting
+ Container prueba-a12-orquestador-125-influxdb-1  Healthy
+ Container prueba-a12-orquestador-125-grafana-1  Starting
+ Container prueba-a12-orquestador-125-mosquitto-1  Healthy
+ Container prueba-a12-orquestador-125-simulador-mqtt-1  Starting
+ Container prueba-a12-orquestador-125-mosquitto-1  Healthy
+ Container prueba-a12-orquestador-125-adaptador-mqtt-1  Starting
+ Container prueba-a12-orquestador-125-simulador-modbus-1  Healthy
+ Container prueba-a12-orquestador-125-adaptador-modbus-1  Starting
+ Container prueba-a12-orquestador-125-nats-1  Healthy
+ Container prueba-a12-orquestador-125-nucleo-1  Starting
+ Container prueba-a12-orquestador-125-grafana-1  Started
+ Container prueba-a12-orquestador-125-simulador-mqtt-1  Started
+ Container prueba-a12-orquestador-125-adaptador-modbus-1  Started
+ Container prueba-a12-orquestador-125-adaptador-mqtt-1  Started
+ Container prueba-a12-orquestador-125-nucleo-1  Started
+ Container prueba-a12-orquestador-125-nucleo-1  Waiting
+ Container prueba-a12-orquestador-125-nucleo-1  Healthy
+ Container prueba-a12-orquestador-125-persistencia-1  Starting
+ Container prueba-a12-orquestador-125-persistencia-1  Started
+ Container prueba-a12-orquestador-125-simulador-modbus-1  Waiting
+ Container prueba-a12-orquestador-125-adaptador-modbus-1  Waiting
+ Container prueba-a12-orquestador-125-adaptador-mqtt-1  Waiting
+ Container prueba-a12-orquestador-125-grafana-1  Waiting
+ Container prueba-a12-orquestador-125-mosquitto-1  Waiting
+ Container prueba-a12-orquestador-125-simulador-mqtt-1  Waiting
+ Container prueba-a12-orquestador-125-persistencia-1  Waiting
+ Container prueba-a12-orquestador-125-nats-1  Waiting
+ Container prueba-a12-orquestador-125-influxdb-1  Waiting
+ Container prueba-a12-orquestador-125-nucleo-1  Waiting
+ Container prueba-a12-orquestador-125-mosquitto-1  Healthy
+ Container prueba-a12-orquestador-125-influxdb-1  Healthy
+ Container prueba-a12-orquestador-125-nucleo-1  Healthy
+ Container prueba-a12-orquestador-125-grafana-1  Healthy
+ Container prueba-a12-orquestador-125-nats-1  Healthy
+ Container prueba-a12-orquestador-125-simulador-mqtt-1  Healthy
+ Container prueba-a12-orquestador-125-adaptador-modbus-1  Healthy
+ Container prueba-a12-orquestador-125-adaptador-mqtt-1  Healthy
+ Container prueba-a12-orquestador-125-simulador-modbus-1  Healthy
+ Container prueba-a12-orquestador-125-persistencia-1  Healthy

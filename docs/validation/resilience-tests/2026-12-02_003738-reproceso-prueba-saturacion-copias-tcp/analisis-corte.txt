@@ -1,0 +1,23 @@
+﻿estado: observado
+calculado: 2026-12-02T00:37:56.312-03:00
+ventana: de 2026-12-01T23:57:59.308-03:00 a 2026-12-02T00:12:32.208-03:00; orden del corte 2026-12-02T00:00:09.068-03:00; orden de restablecimiento 2026-12-02T00:02:15.280-03:00
+duración efectiva del corte: 126.2 s (de la orden del corte a la orden de restablecimiento; la pedida está en corrida-corte.txt)
+porcentaje-persistido.ps1: estado: observado
+consulta completa: 3 consultas, 30641 puntos en 60 series
+comprobación cruzada con persistido.csv: 0 identidades con otro estado
+identidades con puntos en más de una serie: 0
+puntos sobrantes (en la ventana y fuera del conjunto esperado): 0
+tramo antes del corte, modbus-01: 3780 de 3780 correctas (100 %), falta 0, otros estados 0
+tramo durante el corte, modbus-01: 2651 de 2651 correctas (100 %), falta 0, otros estados 0
+tramo después del restablecimiento, modbus-01: 8910 de 8910 correctas (100 %), falta 0, otros estados 0
+tramo antes del corte, mqtt-01: 3720 de 3720 correctas (100 %), falta 0, otros estados 0
+tramo durante el corte, mqtt-01: 2670 de 3780 correctas (70.635 %), falta 1110, otros estados 0
+tramo después del restablecimiento, mqtt-01: 8910 de 9030 correctas (98.671 %), falta 120, otros estados 0
+tramo antes del corte, total: 7500 de 7500 correctas (100 %), falta 0, otros estados 0
+tramo durante el corte, total: 5321 de 6431 correctas (82.74 %), falta 1110, otros estados 0
+tramo después del restablecimiento, total: 17820 de 17940 correctas (99.331 %), falta 120, otros estados 0
+vaciado de adaptador-modbus-01: vació (dos últimas muestras anteriores al restablecimiento: 600 y 600, mismo arranque); máximo de pendientes 600; primera en 0 2026-12-02T00:02:32.492-03:00 (17212 ms desde la orden de restablecimiento)
+vaciado de adaptador-mqtt-01: vació (dos últimas muestras anteriores al restablecimiento: 600 y 600, mismo arranque); máximo de pendientes 600; primera en 0 2026-12-02T00:02:23.294-03:00 (8015 ms desde la orden de restablecimiento)
+MQTT: 1230 identidades faltantes; incremento de descartadas del adaptador: 1230 (las cantidades coinciden; el contador no dice cuáles)
+Modbus: 553 respuestas completas y exitosas en la red del adaptador (0 otras), 16590 lecturas (30 por respuesta); identidades correctas 15341 + descartadas 1249 + rechazadas 0 = 16590 (coincide con las lecturas de la red); incremento de leidas del adaptador 16590
+primer fallo de escritura después del corte: 2026-12-02T00:00:18.517-03:00 (9450 ms desde la orden del corte): escritura fallida, 49 mensajes quedan para reentrega (se registra solo el primer fallo hasta el próximo 204): escritura en InfluxDB: Post "http://influxdb:8086/write?db=middleware&precision=ns": dial tcp: lookup influxdb on 127.0.0.11:53: no such host

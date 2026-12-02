@@ -1,0 +1,2 @@
+Captura de nucleo lista a las 2026-12-01T23:57:59.053-03:00
+Captura de nucleo en C:\Repos\Industrial-telemetry-data-pipeline\docs\validation\resilience-tests\2026-12-01_235734-prueba-saturacion-1mib-buffer600-120s, completa: si

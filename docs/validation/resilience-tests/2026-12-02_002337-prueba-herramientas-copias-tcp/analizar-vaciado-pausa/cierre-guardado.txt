@@ -1,0 +1,4 @@
+datos inventados para la prueba
+observado: 2026-12-01T22:43:51.511-03:00
+cierre: alcanzado
+objetivo: 5

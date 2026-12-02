@@ -1,0 +1,4 @@
+﻿proyecto: ensayo-a12-saturacion
+observado: 2026-12-02T03:18:13.332-03:00
+cierre: alcanzado
+objetivo: 71335

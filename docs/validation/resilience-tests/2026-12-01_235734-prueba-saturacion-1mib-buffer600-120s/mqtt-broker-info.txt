@@ -1,0 +1,15 @@
+﻿proyecto: prueba-a12-saturacion
+contenedor: e53e1989c92c33890416832df20f7b76963dbcd6b001ea64e20cff130a38ff48
+herramienta: mosquitto_sub dentro del contenedor de Mosquitto (entorno simulado, fuera del middleware), MQTT 5, QoS 1
+filtro: planta/linea1/#
+topic del testigo: planta/linea1/testigo-captura-a11
+inicio: 2026-12-01T23:57:47.989-03:00
+lista: 2026-12-01T23:57:51.089-03:00 (se vio el testigo; lo anterior no está en la captura)
+fin: 2026-12-02T00:11:49.061-03:00
+duracion pedida: 840 s
+codigo de salida: 27
+salida de errores de mosquitto_sub: Timed out
+mensajes: 5510
+testigos publicados: 1, capturados: 1
+lineas sin la forma esperada: 0
+completa: si

@@ -1,0 +1,2 @@
+Captura de adaptador-modbus lista a las 2026-12-02T02:40:47.641-03:00
+Captura de adaptador-modbus en C:\Repos\Industrial-telemetry-data-pipeline\docs\validation\resilience-tests\2026-12-02_023812-prueba-herramientas-copias-tcp-codex\captura-tshark-sin-memoria, completa: no (decodificaci¢n pendiente: tshark termin¢ por falta de memoria: Docker inform¢ OOMKilled=true, con el l¡mite de 16m sin swap; c¢digo de salida de tshark 137)

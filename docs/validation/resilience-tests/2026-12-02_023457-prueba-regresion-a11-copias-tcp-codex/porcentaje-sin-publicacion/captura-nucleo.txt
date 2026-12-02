@@ -1,0 +1,3 @@
+servicio: nucleo (datos inventados para la prueba)
+inicio: 2026-12-02T02:37:18.433-03:00 (orden de arranque)
+completa: si

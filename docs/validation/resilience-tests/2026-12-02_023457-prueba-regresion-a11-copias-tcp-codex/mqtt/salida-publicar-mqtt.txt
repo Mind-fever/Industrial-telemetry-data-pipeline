@@ -1,0 +1,3 @@
+Publicado ejemplo-a5 en planta/linea1/compresor-2 a las 2026-12-02T02:36:25.947-03:00 (2 identidades sin puntos previos)
+Publicado ejemplo-a5-repetido en planta/linea1/compresor-2 a las 2026-12-02T02:36:27.526-03:00 (repetición de ejemplo-a5)
+Publicado timestamp-invalido en planta/linea1/compresor-2 a las 2026-12-02T02:36:29.132-03:00 (0 identidades sin puntos previos)

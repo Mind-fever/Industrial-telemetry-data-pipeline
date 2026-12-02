@@ -1,0 +1,1 @@
+﻿Configuración guardada en C:\Repos\Industrial-telemetry-data-pipeline\docs\validation\resilience-tests\2026-12-01_235734-prueba-saturacion-1mib-buffer600-120s (0 diferencias)

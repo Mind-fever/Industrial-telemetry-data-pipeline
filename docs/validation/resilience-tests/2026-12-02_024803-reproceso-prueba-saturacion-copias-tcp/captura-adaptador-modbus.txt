@@ -1,0 +1,29 @@
+﻿servicio: adaptador-modbus
+proyecto: prueba-a12-saturacion
+contenedor observado: 13c0848a602afe4c38482269326c769711ef3f8e9d1541d3cd57dbc37de6b85f
+contenedor de captura: a11-captura-prueba-a12-saturacion-adaptador-modbus
+herramienta: tcpdump para capturar y tshark para decodificar, en contenedores aparte, fuera del middleware (scripts/captura/Dockerfile)
+imagen de captura: a11-captura:tcpdump-4.99.6-r1-tshark-4.6.9-r0 (sha256:ad7c2551acca2105b1ec13ea87d9e3836b9fd3b639629fac8d285c0933fca0df)
+version de tcpdump: tcpdump version 4.99.6 | libpcap version 1.10.7 (64-bit time_t, with TPACKET_V3) | OpenSSL 3.5.9 29 Sep 2026 | 64-bit build, 64-bit time_t
+version de tshark: TShark (Wireshark) 4.6.9 (Git commit 2d548b197c75).
+interfaz: eth0 del contenedor observado
+filtro: tcp port 5020 and (((ip[2:2] - ((ip[0]&0xf)<<2)) - ((tcp[12]&0xf0)>>2)) != 0)
+inicio: 2026-12-01T23:57:57.705-03:00 (orden de arranque del contenedor de captura)
+lista: 2026-12-01T23:57:58.913-03:00 (tcpdump empezó a escuchar; lo anterior no está en la captura)
+fin: 2026-12-02T00:11:59.187-03:00
+duracion pedida: 840 s
+codigo de salida: 0
+salida de tcpdump: tcpdump: listening on eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes | 1123 packets captured | 1123 packets received by filter | 0 packets dropped by kernel
+paquetes capturados: 1123
+paquetes recibidos por el filtro: 1123
+paquetes descartados por el kernel: 0
+problemas de la captura: ninguno
+memoria libre antes de decodificar: estación (Windows, memoria física libre) 2796 MiB; máquina de Docker (MemAvailable) 6063 MiB (2026-12-02T00:12:01.493-03:00)
+decodificacion: pendiente (reprocesamiento con la regla de copias TCP; la decodificación original y su resultado están en la carpeta original)
+tshark: límite de memoria 1g sin swap, código de salida de tshark 0, OOMKilled=false
+tramas: 1123
+registros: 22120
+problemas de decodificación: 15
+pedidos sin respuesta al terminar: 2
+pcap: captura-adaptador-modbus.pcap.gz
+completa: no (15 problemas de decodificación (datos que no son Modbus/TCP))

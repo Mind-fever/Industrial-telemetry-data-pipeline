@@ -1,0 +1,10 @@
+﻿proyecto: prueba-a12-saturacion
+modo: detener
+corte: pedido 120 s; efectivo 126.2 s (de la orden del corte a la orden de restablecimiento); antes 120 s; después 300 s desde la orden de restablecimiento; drenaje máximo 180 s
+capturas: 840 s cada una, con la red del adaptador Modbus
+revision: 1e74da86b6d4b7eaf42228fd615662f256afe573 (archivos con cambios sin commit: 1)
+inicio: 2026-12-01T23:57:35.496-03:00
+fin: 2026-12-02T00:13:26.221-03:00
+resultado: completa, con observaciones
+observación: captura-adaptador-modbus.txt: completa: no (15 problemas de decodificación (datos que no son Modbus/TCP))
+observación: analisis-corte.txt: estado: INCONCLUSO: la captura Modbus del adaptador no está completa (no (15 problemas de decodificación (datos que no son Modbus/TCP)))

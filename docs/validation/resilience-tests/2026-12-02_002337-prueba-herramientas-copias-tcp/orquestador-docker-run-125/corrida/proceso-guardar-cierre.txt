@@ -1,0 +1,1 @@
+﻿Cierre guardado en C:\Repos\Industrial-telemetry-data-pipeline\docs\validation\resilience-tests\2026-12-02_002337-prueba-herramientas-copias-tcp\orquestador-docker-run-125\corrida: alcanzado, objetivo 4410

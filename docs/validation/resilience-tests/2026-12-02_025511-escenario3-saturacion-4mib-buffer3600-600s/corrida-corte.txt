@@ -1,0 +1,8 @@
+﻿proyecto: ensayo-a12-saturacion
+modo: detener
+corte: pedido 600 s; efectivo 603.9 s (de la orden del corte a la orden de restablecimiento); antes 120 s; después 300 s desde la orden de restablecimiento; drenaje máximo 180 s
+capturas: 1320 s cada una, con la red del adaptador Modbus
+revision: 1e74da86b6d4b7eaf42228fd615662f256afe573 (archivos con cambios sin commit: 14)
+inicio: 2026-12-02T02:55:12.931-03:00
+fin: 2026-12-02T03:19:51.601-03:00
+resultado: completa

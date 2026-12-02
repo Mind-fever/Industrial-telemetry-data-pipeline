@@ -1,0 +1,2 @@
+Captura de simulador-modbus lista a las 2026-12-02T00:34:40.953-03:00
+Captura de simulador-modbus en C:\Repos\Industrial-telemetry-data-pipeline\docs\validation\resilience-tests\2026-12-02_003336-prueba-regresion-a11-copias-tcp\modbus, completa: no (1 problemas de decodificaci¢n (excepci¢n Modbus 2 (transacci¢n 2)))

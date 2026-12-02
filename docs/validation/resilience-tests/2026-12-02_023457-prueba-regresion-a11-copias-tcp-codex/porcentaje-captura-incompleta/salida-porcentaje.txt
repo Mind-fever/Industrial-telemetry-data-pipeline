@@ -1,0 +1,9 @@
+La captura de captura-nucleo.txt no está completa (no (el kernel descartó 3 paquetes)): el conjunto esperado no se 
+puede armar
+En C:\Repos\Industrial-telemetry-data-pipeline\scripts\porcentaje-persistido.ps1: 98 Carácter: 25
++ ... cne 'si') { throw "La captura de $Info no está completa ($v): el conj ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (La captura de c... se puede armar:String) [], RuntimeException
+    + FullyQualifiedErrorId : La captura de captura-nucleo.txt no está completa (no (el kernel descartó 3 paquetes)):  
+   el conjunto esperado no se puede armar
+ 

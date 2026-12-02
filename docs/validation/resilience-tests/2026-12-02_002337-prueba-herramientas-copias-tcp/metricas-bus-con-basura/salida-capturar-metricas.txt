@@ -1,0 +1,2 @@
+Captura de m‚tricas lista a las 2026-12-02T00:25:35.929-03:00
+Captura de m‚tricas en C:\Repos\Industrial-telemetry-data-pipeline\docs\validation\resilience-tests\2026-12-02_002337-prueba-herramientas-copias-tcp\metricas-bus-con-basura, 25 muestras, completa: no (1 l¡neas que no son una muestra)

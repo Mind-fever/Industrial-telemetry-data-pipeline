@@ -1,0 +1,8 @@
+{"medicion":"contadores","etiquetas":{"componente":"adaptador-modbus-01"},"enteros":{"arranque":5,"leidas":2},"timestamp":1796188103461000000}
+{"medicion":"contadores","etiquetas":{"componente":"adaptador-modbus-01"},"enteros":{"arranque":5,"leidas":12},"timestamp":1796188113461000000}
+{"medicion":"contadores","etiquetas":{"componente":"adaptador-modbus-01"},"enteros":{"arranque":5,"leidas":22},"timestamp":1796188123461000000}
+{"medicion":"contadores","etiquetas":{"componente":"adaptador-modbus-01"},"enteros":{"arranque":5,"leidas":52},"timestamp":1796188153461000000}
+{"medicion":"contadores","etiquetas":{"componente":"adaptador-modbus-01"},"enteros":{"arranque":5,"leidas":62},"timestamp":1796188163461000000}
+{"medicion":"contadores","etiquetas":{"componente":"persistencia","stream":"telemetria"},"enteros":{"arranque":6,"escritos":10},"timestamp":1796188106461000000}
+{"medicion":"contadores","etiquetas":{"componente":"nucleo"},"enteros":{"arranque":7,"recibidas":1},"timestamp":1796188116461000000}
+{"medicion":"nats","enteros":{"conexiones":4},"reales":{"cpu":1.25},"timestamp":1796188131461000000}

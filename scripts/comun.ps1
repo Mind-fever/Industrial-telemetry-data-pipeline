@@ -577,26 +577,78 @@ function Lecturas-De-Pcap([string]$RutaPcap, [int]$Puerto = 8080) {
 # Modbus/TCP, varias tramas en un segmento, una excepción o una respuesta sin
 # pedido. Hace falta indicarle el puerto con mbtcp.tcp.port: con -d solo
 # decodifica, pero no distingue pedido de respuesta.
+#
+# Copias TCP de un pedido (A12, escenario 3): si el simulador se detiene con
+# un pedido en curso, el kernel del adaptador lo retransmite varias veces, y
+# tshark no decodifica esas copias como Modbus. Se cuentan aparte, no como
+# problema, solo si son verificables: misma conexión, misma dirección (puertos
+# de origen y destino), mismo número de secuencia y mismo contenido que un
+# pedido Modbus ya capturado completo en una trama anterior. La hora no
+# alcanza para excluir una trama. Cualquier otro dato que tshark no decodifica
+# sigue siendo un problema.
+#
+# Una única unidad Modbus/TCP completa: el segmento tiene la cabecera MBAP
+# entera (7 bytes), identificador de protocolo 0 y exactamente los 6 bytes de
+# cabecera más los que indica su campo de longitud (unidad y PDU), ni uno más
+# ni uno menos.
+function Es-Unidad-Modbus-Completa([string]$Contenido, [string]$Bytes) {
+    if ($Contenido -cnotmatch '\A[0-9a-f]+\z' -or $Contenido.Length % 2 -ne 0) { return $false }
+    $n = $Contenido.Length / 2
+    if ($n -lt 7 -or "$n" -cne $Bytes) { return $false }
+    if ($Contenido.Substring(4, 4) -cne '0000') { return $false }
+    $longitud = [Convert]::ToInt32($Contenido.Substring(8, 4), 16)
+    $n -eq 6 + $longitud
+}
 function Registros-Modbus-De-Pcap([string]$RutaPcap, [int]$Puerto = 5020) {
-    $campos = @('frame.number', 'frame.time_epoch', 'tcp.stream', 'tcp.srcport', 'tcp.len', 'tcp.analysis.lost_segment', 'tcp.reassembled_in',
+    $campos = @('frame.number', 'frame.time_epoch', 'tcp.stream', 'tcp.srcport', 'tcp.dstport', 'tcp.seq_raw', 'tcp.len', 'tcp.payload',
+        'tcp.analysis.lost_segment', 'tcp.reassembled_in',
         'mbtcp.trans_id', 'modbus.func_code', 'modbus.request_frame', 'modbus.regnum16', 'modbus.regval_uint16', 'modbus.exception_code')
     $t = Correr-Tshark $RutaPcap @('-o', "mbtcp.tcp.port:$Puerto") $campos
     $filas = $t.filas
     $registros = New-Object 'System.Collections.Generic.List[object]'
     $problemas = New-Object 'System.Collections.Generic.List[object]'
+    $copias = New-Object 'System.Collections.Generic.List[object]'
     $pedidos = New-Object 'System.Collections.Generic.HashSet[string]'
     $respondidos = New-Object 'System.Collections.Generic.HashSet[string]'
+    # Pedidos completos por conexión, puertos y secuencia: contenido, trama y
+    # transacción, para reconocer sus copias.
+    $pedidosCompletos = Nuevo-Diccionario
     foreach ($f in $filas) {
         $ns = Ns-De-Epoca $f.'frame.time_epoch'
         $base = [ordered]@{ captura_ns = [string]$ns; hora_captura = Hora-De-Ns $ns; trama = $f.'frame.number'; conexion = $f.'tcp.stream' }
         if ($f.'tcp.analysis.lost_segment') { $problemas.Add([pscustomobject]($base + @{ motivo = 'segmento previo no capturado' })) }
+        $clave = "$($f.'tcp.stream')|$($f.'tcp.srcport')|$($f.'tcp.dstport')|$($f.'tcp.seq_raw')"
         $tid = $f.'mbtcp.trans_id'
         if (-not $tid) {
-            if ([int]$f.'tcp.len' -gt 0 -and -not $f.'tcp.reassembled_in') { $problemas.Add([pscustomobject]($base + @{ motivo = 'datos que no son Modbus/TCP' })) }
+            # Un fragmento queda explicado si tshark lo rearma en esta trama o
+            # en una posterior. Si apunta a una anterior, es una copia de un
+            # fragmento de un pedido ya rearmado: no se explica.
+            $rearmadoDespues = $false
+            if ($f.'tcp.reassembled_in') {
+                $rearmadoDespues = ([int](@($f.'tcp.reassembled_in'.Split(',') | ForEach-Object { [int]$_ } | Measure-Object -Maximum).Maximum) -ge [int]$f.'frame.number')
+            }
+            if ([int]$f.'tcp.len' -gt 0 -and -not $rearmadoDespues) {
+                $original = $null
+                if ($pedidosCompletos.ContainsKey($clave)) { $original = $pedidosCompletos[$clave] }
+                if ($original -and $f.'tcp.payload' -and $original.contenido -ceq $f.'tcp.payload') {
+                    $copias.Add([pscustomobject]($base + [ordered]@{ trama_pedido = $original.trama; transaccion = $original.transaccion; secuencia = $f.'tcp.seq_raw'; bytes = $f.'tcp.len' }))
+                } else {
+                    $problemas.Add([pscustomobject]($base + @{ motivo = 'datos que no son Modbus/TCP' }))
+                }
+            }
             continue
         }
         if ($tid.Contains(',')) { $problemas.Add([pscustomobject]($base + @{ motivo = "varias tramas Modbus en un segmento ($tid)" })); continue }
-        if ([int]$f.'tcp.srcport' -ne $Puerto) { [void]$pedidos.Add($f.'frame.number'); continue }
+        if ([int]$f.'tcp.srcport' -ne $Puerto) {
+            [void]$pedidos.Add($f.'frame.number')
+            # Original solo si el segmento es una única unidad Modbus/TCP
+            # completa: un pedido rearmado de varios segmentos no lo es, y la
+            # copia de su último fragmento sigue siendo un problema.
+            if (-not $f.'tcp.analysis.lost_segment' -and (Es-Unidad-Modbus-Completa $f.'tcp.payload' $f.'tcp.len') -and -not $pedidosCompletos.ContainsKey($clave)) {
+                $pedidosCompletos[$clave] = [pscustomobject]@{ contenido = $f.'tcp.payload'; trama = $f.'frame.number'; transaccion = $tid }
+            }
+            continue
+        }
         if ($f.'modbus.exception_code') { $problemas.Add([pscustomobject]($base + @{ motivo = "excepción Modbus $($f.'modbus.exception_code') (transacción $tid)" })); continue }
         if (-not $f.'modbus.request_frame') { $problemas.Add([pscustomobject]($base + @{ motivo = "respuesta sin pedido (transacción $tid)" })); continue }
         $numeros = @($f.'modbus.regnum16'.Split(',') | Where-Object { $_ })
@@ -610,12 +662,13 @@ function Registros-Modbus-De-Pcap([string]$RutaPcap, [int]$Puerto = 5020) {
         }
     }
     $sinRespuesta = @($pedidos | Where-Object { -not $respondidos.Contains($_) }).Count
-    [pscustomobject]@{ registros = $registros; problemas = $problemas; pedidos_sin_respuesta = $sinRespuesta; tramas = $filas.Count; tshark = $t.tshark }
+    [pscustomobject]@{ registros = $registros; problemas = $problemas; copias = $copias; pedidos_sin_respuesta = $sinRespuesta; tramas = $filas.Count; tshark = $t.tshark }
 }
 
 # Decodifica el pcap de una captura de red (capturar-red.ps1 al terminar, o
 # decodificar-captura.ps1 después) y escribe lecturas-nucleo.csv o
-# registros-modbus.csv, y problemas-<servicio>.csv si hay. Devuelve el
+# registros-modbus.csv, y problemas-<servicio>.csv y (Modbus)
+# copias-tcp-<servicio>.csv si hay. Devuelve el
 # resumen para el archivo de la captura y los problemas que dejan la captura
 # incompleta. Si tshark falla (por ejemplo, por falta de memoria), corta sin
 # escribir nada.
@@ -629,14 +682,19 @@ function Decodificar-Pcap([string]$Carpeta, [string]$Servicio, [string]$RutaPcap
         if ($d.lecturas.Count -eq 0) { $problemas.Add('ninguna lectura capturada') }
         $resumen = "tramas: $($d.tramas)`r`nlecturas: $($d.lecturas.Count)`r`nproblemas de decodificación: $($d.problemas.Count)"
     } else {
+        # Las tres rutas se comprueban antes de escribir cualquiera: si una ya
+        # existe, no queda una salida a medias.
         $rutaSalida = Archivo $Carpeta 'registros-modbus.csv'
         $rutaProblemas = Archivo $Carpeta "problemas-$Servicio.csv"
+        $rutaCopias = Archivo $Carpeta "copias-tcp-$Servicio.csv"
         $d = Registros-Modbus-De-Pcap $RutaPcap 5020
         $d.registros | Export-Csv -LiteralPath $rutaSalida -NoTypeInformation -Encoding UTF8
         if ($d.registros.Count -eq 0) { $problemas.Add('ningún registro capturado') }
         # El último pedido puede quedar sin respuesta si la captura terminó en
-        # el medio: se informa, no invalida la captura.
-        $resumen = "tramas: $($d.tramas)`r`nregistros: $($d.registros.Count)`r`nproblemas de decodificación: $($d.problemas.Count)`r`npedidos sin respuesta al terminar: $($d.pedidos_sin_respuesta)"
+        # el medio: se informa, no invalida la captura. Las copias TCP
+        # verificables de un pedido se cuentan aparte, en su propio archivo.
+        $resumen = "tramas: $($d.tramas)`r`nregistros: $($d.registros.Count)`r`nproblemas de decodificación: $($d.problemas.Count)`r`ncopias TCP de pedidos ya capturados (aparte): $($d.copias.Count)`r`npedidos sin respuesta al terminar: $($d.pedidos_sin_respuesta)"
+        if ($d.copias.Count -gt 0) { $d.copias | Export-Csv -LiteralPath $rutaCopias -NoTypeInformation -Encoding UTF8 }
     }
     if ($d.problemas.Count -gt 0) {
         $d.problemas | Export-Csv -LiteralPath $rutaProblemas -NoTypeInformation -Encoding UTF8

@@ -1,0 +1,7 @@
+﻿modo: detener (docker compose stop influxdb)
+proyecto: prueba-a12-saturacion
+2026-12-02T00:00:08.841-03:00  Estado antes del corte: Status=running; arranque del contenedor 2026-12-01T23:50:11.217-03:00 (State.StartedAt 2026-12-02T02:50:11.217340118Z)
+2026-12-02T00:00:09.068-03:00  Orden del corte: docker compose stop influxdb
+2026-12-02T00:00:10.729-03:00  Retorno del comando: código 0; salida:  Container prueba-a12-saturacion-influxdb-1  Stopping |  Container prueba-a12-saturacion-influxdb-1  Stopped
+2026-12-02T00:00:11.653-03:00  Estado observado: Status=exited, Running=False, Paused=False, FinishedAt 2026-12-02T03:00:09.908313025Z, código de salida 0
+resultado: corte en curso

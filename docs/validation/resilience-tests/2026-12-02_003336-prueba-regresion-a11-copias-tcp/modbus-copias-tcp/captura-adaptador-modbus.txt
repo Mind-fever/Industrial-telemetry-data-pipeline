@@ -1,0 +1,5 @@
+servicio: adaptador-modbus
+pcap: retransmision.pcap
+problemas de la captura: ninguno
+decodificacion: pendiente (prueba)
+completa: no (decodificación pendiente)

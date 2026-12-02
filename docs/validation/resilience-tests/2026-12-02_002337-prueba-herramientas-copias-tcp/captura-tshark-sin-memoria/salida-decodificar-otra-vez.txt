@@ -1,0 +1,11 @@
+El archivo C:\Repos\Industrial-telemetry-data-pipeline\docs\validation\resilience-tests\2026-12-02_002337-prueba-herram
+ientas-copias-tcp\captura-tshark-sin-memoria\decodificacion-adaptador-modbus.txt ya existe y no se sobrescribe. Usar 
+otra carpeta (nueva-corrida.ps1).
+En C:\Repos\Industrial-telemetry-data-pipeline\scripts\comun.ps1: 51 Carácter: 9
++         throw "El archivo $ruta ya existe y no se sobrescribe. Usar o ...
++         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (El archivo C:\R...a-corrida.ps1).:String) [], RuntimeException
+    + FullyQualifiedErrorId : El archivo C:\Repos\Industrial-telemetry-data-pipeline\docs\validation\resilience-tests\ 
+   2026-12-02_002337-prueba-herramientas-copias-tcp\captura-tshark-sin-memoria\decodificacion-adaptador-modbus.txt ya  
+   existe y no se sobrescribe. Usar otra carpeta (nueva-corrida.ps1).
+ 

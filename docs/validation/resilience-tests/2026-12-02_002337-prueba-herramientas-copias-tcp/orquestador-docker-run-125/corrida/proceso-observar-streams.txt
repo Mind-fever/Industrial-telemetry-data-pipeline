@@ -1,0 +1,1 @@
+Observaciones guardadas en C:\Repos\Industrial-telemetry-data-pipeline\docs\validation\resilience-tests\2026-12-02_002337-prueba-herramientas-copias-tcp\orquestador-docker-run-125\corrida\streams.csv y C:\Repos\Industrial-telemetry-data-pipeline\docs\validation\resilience-tests\2026-12-02_002337-prueba-herramientas-copias-tcp\orquestador-docker-run-125\corrida\consumidores.csv

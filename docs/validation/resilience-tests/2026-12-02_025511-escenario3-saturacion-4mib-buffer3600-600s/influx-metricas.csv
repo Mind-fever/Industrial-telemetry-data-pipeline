@@ -1,0 +1,4 @@
+﻿"archivo","consulta","bytes_sin_comprimir","puntos"
+"influx-metricas/consulta-001.json.gz","SELECT * FROM contadores, latencia, nats, jetstream_stream, jetstream_consumidor WHERE time >= 1796190928883379646 AND time < 1796191528883379646 GROUP BY *","151222","627"
+"influx-metricas/consulta-002.json.gz","SELECT * FROM contadores, latencia, nats, jetstream_stream, jetstream_consumidor WHERE time >= 1796191528883379646 AND time < 1796192128883379646 GROUP BY *","159442","660"
+"influx-metricas/consulta-003.json.gz","SELECT * FROM contadores, latencia, nats, jetstream_stream, jetstream_consumidor WHERE time >= 1796192128883379646 AND time < 1796192244499000001 GROUP BY *","34259","119"

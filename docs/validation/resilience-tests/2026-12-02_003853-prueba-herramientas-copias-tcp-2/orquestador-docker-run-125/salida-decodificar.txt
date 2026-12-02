@@ -1,0 +1,1 @@
+Decodificación de captura-nucleo en C:\Repos\Industrial-telemetry-data-pipeline\docs\validation\resilience-tests\2026-12-02_003853-prueba-herramientas-copias-tcp-2\orquestador-docker-run-125\corrida, completa: si

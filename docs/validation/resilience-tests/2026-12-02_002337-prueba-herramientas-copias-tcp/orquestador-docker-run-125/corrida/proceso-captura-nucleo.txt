@@ -1,0 +1,2 @@
+Captura de nucleo lista a las 2026-12-02T00:28:38.896-03:00
+Captura de nucleo en C:\Repos\Industrial-telemetry-data-pipeline\docs\validation\resilience-tests\2026-12-02_002337-prueba-herramientas-copias-tcp\orquestador-docker-run-125\corrida, completa: no (decodificaci¢n pendiente: docker run no pudo arrancar el contenedor de tshark (c¢digo 125 de docker run, OOMKilled=sin contenedor para inspeccionar, l¡mite 1m sin swap): tshark no lleg¢ a ejecutarse; docker: Error response from daemon: Minimum memory limit allowed is 6MB. | See 'docker run --help'.)

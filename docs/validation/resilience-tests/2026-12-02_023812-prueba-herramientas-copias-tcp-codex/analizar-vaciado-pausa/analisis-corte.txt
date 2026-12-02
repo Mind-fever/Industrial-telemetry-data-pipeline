@@ -1,0 +1,28 @@
+﻿estado: observado
+calculado: 2026-12-02T02:41:37.072-03:00
+ventana: de 2026-12-02T00:51:32.743-03:00 a 2026-12-02T00:58:12.743-03:00; orden del corte 2026-12-02T00:53:12.743-03:00; orden de restablecimiento 2026-12-02T00:54:52.743-03:00
+duración efectiva del corte: 100 s (de la orden del corte a la orden de restablecimiento; la pedida está en corrida-corte.txt)
+porcentaje-persistido.ps1: estado: observado
+consulta completa: 2 consultas, 4 puntos en 3 series
+comprobación cruzada con persistido.csv: 0 identidades con otro estado
+identidades con puntos en más de una serie: 1
+puntos sobrantes (en la ventana y fuera del conjunto esperado): 0
+tramo antes del corte, modbus-01: 1 de 1 correctas (100 %), falta 0, otros estados 0
+tramo durante el corte, modbus-01: 1 de 2 correctas (50 %), falta 1, otros estados 0
+tramo después del restablecimiento, modbus-01: 0 de 0 correctas (sin denominador), falta 0, otros estados 0
+tramo antes del corte, mqtt-01: 0 de 0 correctas (sin denominador), falta 0, otros estados 0
+tramo durante el corte, mqtt-01: 0 de 0 correctas (sin denominador), falta 0, otros estados 0
+tramo después del restablecimiento, mqtt-01: 1 de 2 correctas (50 %), falta 1, otros estados 0
+tramo antes del corte, total: 1 de 1 correctas (100 %), falta 0, otros estados 0
+tramo durante el corte, total: 1 de 2 correctas (50 %), falta 1, otros estados 0
+tramo después del restablecimiento, total: 1 de 2 correctas (50 %), falta 1, otros estados 0
+vaciado de adaptador-modbus-01: sin observación (ninguna muestra posterior a la orden de restablecimiento; dos últimas anteriores: 6 y 6); máximo de pendientes 6
+vaciado de adaptador-mqtt-01: no es vaciado: el adaptador se reinició antes de observar el 0 (arranque 7 antes, otro en la muestra de las 2026-12-02T00:54:57.743-03:00); dos últimas anteriores: 4 y 4; máximo de pendientes 4
+MQTT: 1 identidades faltantes; incremento de descartadas del adaptador: 1 (las cantidades coinciden; el contador no dice cuáles)
+Modbus: 1 respuestas completas y exitosas en la red del adaptador (1 otras), 30 lecturas (30 por respuesta); identidades correctas 2 + descartadas 0 + rechazadas 1 = 3 (no coincide con las lecturas de la red); incremento de leidas del adaptador 29
+primer fallo de escritura después del corte: 2026-12-02T00:53:13.743-03:00 (1000 ms desde la orden del corte): escritura fallida, 3 mensajes quedan para reentrega: error inventado posterior al corte
+escritura tardía (pausa): indeterminada con esta instrumentación (no se activa el log HTTP de InfluxDB). Lo que se acredita:
+   timeout: 2026-12-02T00:53:13.743-03:00 (1000 ms desde la orden del corte): escritura fallida, 3 mensajes quedan para reentrega: error inventado posterior al corte
+   aumento de reentregas de la persistencia: 4
+   primer 204 posterior: 2026-12-02T00:54:53.743-03:00 (1000 ms desde la orden de restablecimiento)
+   identidades correctas con un solo punto: 2; con más de un punto: 1; sobrantes: 0

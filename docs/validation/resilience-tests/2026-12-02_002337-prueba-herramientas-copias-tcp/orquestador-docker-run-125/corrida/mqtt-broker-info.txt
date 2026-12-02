@@ -1,0 +1,15 @@
+﻿proyecto: prueba-a12-orquestador-125
+contenedor: 77369300079ff7f8c2033173e3ee53377eb67c55e3f3ef1b221088a0e2599a35
+herramienta: mosquitto_sub dentro del contenedor de Mosquitto (entorno simulado, fuera del middleware), MQTT 5, QoS 1
+filtro: planta/linea1/#
+topic del testigo: planta/linea1/testigo-captura-a11
+inicio: 2026-12-02T00:28:32.671-03:00
+lista: 2026-12-02T00:28:34.812-03:00 (se vio el testigo; lo anterior no está en la captura)
+fin: 2026-12-02T00:32:58.706-03:00
+duracion pedida: 265 s
+codigo de salida: 27
+salida de errores de mosquitto_sub: Timed out
+mensajes: 460
+testigos publicados: 1, capturados: 1
+lineas sin la forma esperada: 0
+completa: si

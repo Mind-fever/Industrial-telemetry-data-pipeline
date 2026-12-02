@@ -1,0 +1,3 @@
+﻿"componente","muestras","maximo_pendientes","dos_ultimas_antes_del_restablecimiento","primera_en_0_desde_el_restablecimiento","desde_orden_de_restablecimiento_ms","resultado"
+"adaptador-modbus-01","3","30","","","","sin tiempo: una sola muestra positiva antes del restablecimiento (30); puede ser una consulta en curso"
+"adaptador-mqtt-01","4","15","8 y 15","2026-12-01T21:56:01.796-03:00","15000","vació (dos últimas muestras anteriores al restablecimiento: 8 y 15, mismo arranque)"

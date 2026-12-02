@@ -1,0 +1,6 @@
+﻿"serie","esperada","muestras","primera","ultima","huecos","ausentes","reinicios","muestras_durante_el_corte","ausentes_durante_el_corte"
+"adaptador-modbus-01|","si","5","2026-12-02T00:09:18.265-03:00","2026-12-02T00:10:18.265-03:00","1","2","0","2","1"
+"adaptador-mqtt-01|","si","0","","","1","6","0","0","2"
+"nucleo|","si","1","2026-12-02T00:09:41.265-03:00","2026-12-02T00:09:41.265-03:00","2","4","0","1","1"
+"persistencia|metricas","si","0","","","1","6","0","0","2"
+"persistencia|telemetria","si","1","2026-12-02T00:09:21.265-03:00","2026-12-02T00:09:21.265-03:00","1","5","0","0","3"

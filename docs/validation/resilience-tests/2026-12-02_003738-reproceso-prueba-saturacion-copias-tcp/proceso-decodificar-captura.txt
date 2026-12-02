@@ -1,0 +1,1 @@
+﻿Decodificación de captura-adaptador-modbus en C:\Repos\Industrial-telemetry-data-pipeline\docs\validation\resilience-tests\2026-12-02_003738-reproceso-prueba-saturacion-copias-tcp, completa: si

@@ -1,0 +1,21 @@
+﻿Reprocesamiento de C:\Repos\Industrial-telemetry-data-pipeline\docs\validation\resilience-tests\2026-12-01_235734-prueba-saturacion-1mib-buffer600-120s
+hecho: 2026-12-02T00:37:38.513-03:00
+revisión: 1e74da86b6d4b7eaf42228fd615662f256afe573 (archivos con cambios sin commit: 9) [corregida a mano el 02/12/2026: el script escribió solo el primer carácter del hash, "1"; corregido en reprocesar-prueba.ps1 de .claude/a12, la copia de esta carpeta tiene el error]
+copias (SHA-256 igual al original):
+  captura-adaptador-modbus.txt 168AEB93BA8B143EBF9AFE23B779535EE432EF7BD088C810FB12397FF2E7414F
+  captura-adaptador-modbus.pcap.gz 7DC05095816FEAEC0DFD865590B4C696769E8A9120D068E524344D2A7333EB54
+  cierre-guardado.txt 3FD4305079AF9C3143B8CFB965D119728EE028EB86E63B057C3F08861CE420E9
+  contadores-inicio.csv 89340447C2F5975452B89BB67CEBB648F556EE381176F1DD47338F49027951D6
+  contadores-fin.csv D152621D81ECB91B7143141E25D610736F0A779F9184B3A49B4D6A7E19D02A24
+  corte.csv 4315AD46E502E9EE60E6B574142F5BE35146795F1D966FF87F6C3501BD9402D1
+  esperadas.csv 6B6D9E32BFCC67D24F534E3C6A7F4E6DA46E6C780294CC1585DBA3C6A1A43988
+  hitos.csv C71BA5A3657D4C69470070F9C5A52B5CA9B2DDC0A6920A66948321A0D89DA393
+  linea-de-tiempo.csv E06331C1C61C9BE5F2BF7BA3F95907032CE846D19936641DDBE9D66D0E640960
+  persistencia-corrida.log 05FCAF7FCD18356F403DB920F512C9E682483FC766780AE70989075C0BB7A102
+  persistido.csv CCCA62E9A4093AF4B71B9203695572AA3609042F96F8688EC5D8C8494666D722
+  porcentaje.txt 518F98A328CA46E0B050D7DF4916CA78867F79A92CAC97DCEBAE6F1D4E0E5062
+línea cambiada en la copia de captura-adaptador-modbus.txt:
+  antes:   decodificacion: hecha al terminar la captura
+  después: decodificacion: pendiente (reprocesamiento con la regla de copias TCP; la decodificación original y su resultado están en la carpeta original)
+decodificar-captura.ps1 -Servicio adaptador-modbus: código 0
+analizar-corte.ps1 -Proyecto prueba-a12-saturacion (solo con el InfluxDB del proyecto arrancado): código 0

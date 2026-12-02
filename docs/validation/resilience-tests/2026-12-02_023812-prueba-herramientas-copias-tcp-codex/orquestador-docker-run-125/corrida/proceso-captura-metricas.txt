@@ -1,0 +1,2 @@
+Captura de m‚tricas lista a las 2026-12-02T02:42:59.353-03:00
+Captura de m‚tricas en C:\Repos\Industrial-telemetry-data-pipeline\docs\validation\resilience-tests\2026-12-02_023812-prueba-herramientas-copias-tcp-codex\orquestador-docker-run-125\corrida, 271 muestras, completa: si

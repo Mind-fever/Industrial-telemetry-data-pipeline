@@ -1,0 +1,4 @@
+﻿"clave","hora","diferencia","detalle"
+"contadores|componente=nucleo|1796188116461000000","2026-12-02T02:08:36.461-03:00","pendiente","METRICAS sin confirmar hasta su última secuencia: no se sabe si falta en InfluxDB"
+"contadores|componente=nucleo|1796188126461000000","2026-12-02T02:08:46.461-03:00","solo en InfluxDB",""
+"contadores|componente=persistencia,stream=telemetria|1796188106461000000","2026-12-02T02:08:26.461-03:00","campos distintos","escritos bus 10 InfluxDB 11"

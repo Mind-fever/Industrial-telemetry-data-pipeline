@@ -1,0 +1,9 @@
+Falta la captura del broker (mqtt-broker.txt): sin ella no hay conjunto esperado de mqtt-01, y no se calcula ningún 
+porcentaje
+En C:\Repos\Industrial-telemetry-data-pipeline\scripts\porcentaje-persistido.ps1: 124 Carácter: 53
++ ... ayBroker) { throw "Falta la captura del broker (mqtt-broker.txt): sin ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Falta la captur...ngún porcentaje:String) [], RuntimeException
+    + FullyQualifiedErrorId : Falta la captura del broker (mqtt-broker.txt): sin ella no hay conjunto esperado de mqtt 
+   -01, y no se calcula ningún porcentaje
+ 

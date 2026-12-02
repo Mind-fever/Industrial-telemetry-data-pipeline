@@ -1,0 +1,31 @@
+﻿2026-12-02T05:42:48.100364066Z 2026/12/02 05:42:48 consulta Modbus fallida, se reintenta en cada período: EOF
+2026-12-02T05:42:49.099244772Z 2026/12/02 05:42:49 leidas=840 enviadas=840 rechazadas=0 descartadas=0 consultas_fallidas=1 pendientes=0 metricas_no_publicadas=2
+2026-12-02T05:42:59.101299906Z 2026/12/02 05:42:59 leidas=840 enviadas=840 rechazadas=0 descartadas=0 consultas_fallidas=4 pendientes=0 metricas_no_publicadas=2
+2026-12-02T05:43:04.473743442Z 2026/12/02 05:43:04 consultas Modbus restablecidas
+2026-12-02T05:43:09.096868983Z 2026/12/02 05:43:09 leidas=1020 enviadas=990 rechazadas=0 descartadas=0 consultas_fallidas=7 pendientes=30 metricas_no_publicadas=2
+2026-12-02T05:43:19.096734181Z 2026/12/02 05:43:19 leidas=1290 enviadas=1290 rechazadas=0 descartadas=0 consultas_fallidas=7 pendientes=0 metricas_no_publicadas=2
+2026-12-02T05:43:29.097421554Z 2026/12/02 05:43:29 leidas=1590 enviadas=1590 rechazadas=0 descartadas=0 consultas_fallidas=7 pendientes=0 metricas_no_publicadas=2
+2026-12-02T05:43:39.094883785Z 2026/12/02 05:43:39 leidas=1890 enviadas=1890 rechazadas=0 descartadas=0 consultas_fallidas=7 pendientes=0 metricas_no_publicadas=2
+2026-12-02T05:43:49.094582259Z 2026/12/02 05:43:49 leidas=2190 enviadas=2190 rechazadas=0 descartadas=0 consultas_fallidas=7 pendientes=0 metricas_no_publicadas=2
+2026-12-02T05:43:51.094985573Z 2026/12/02 05:43:51 consulta Modbus fallida, se reintenta en cada período: EOF
+2026-12-02T05:43:59.095287148Z 2026/12/02 05:43:59 leidas=2250 enviadas=2250 rechazadas=0 descartadas=0 consultas_fallidas=10 pendientes=0 metricas_no_publicadas=2
+2026-12-02T05:44:09.093716776Z 2026/12/02 05:44:09 leidas=2250 enviadas=2250 rechazadas=0 descartadas=0 consultas_fallidas=14 pendientes=0 metricas_no_publicadas=2
+2026-12-02T05:44:19.092897015Z 2026/12/02 05:44:19 leidas=2250 enviadas=2250 rechazadas=0 descartadas=0 consultas_fallidas=18 pendientes=0 metricas_no_publicadas=2
+2026-12-02T05:44:29.093042031Z 2026/12/02 05:44:29 leidas=2250 enviadas=2250 rechazadas=0 descartadas=0 consultas_fallidas=22 pendientes=0 metricas_no_publicadas=2
+2026-12-02T05:44:39.090903628Z 2026/12/02 05:44:39 leidas=2250 enviadas=2250 rechazadas=0 descartadas=0 consultas_fallidas=26 pendientes=0 metricas_no_publicadas=2
+2026-12-02T05:44:49.090875689Z 2026/12/02 05:44:49 leidas=2250 enviadas=2250 rechazadas=0 descartadas=0 consultas_fallidas=30 pendientes=0 metricas_no_publicadas=2
+2026-12-02T05:44:59.091863585Z 2026/12/02 05:44:59 leidas=2250 enviadas=2250 rechazadas=0 descartadas=0 consultas_fallidas=34 pendientes=0 metricas_no_publicadas=2
+2026-12-02T05:45:09.090216936Z 2026/12/02 05:45:09 leidas=2250 enviadas=2250 rechazadas=0 descartadas=0 consultas_fallidas=38 pendientes=0 metricas_no_publicadas=2
+2026-12-02T05:45:19.090227295Z 2026/12/02 05:45:19 leidas=2250 enviadas=2250 rechazadas=0 descartadas=0 consultas_fallidas=42 pendientes=0 metricas_no_publicadas=2
+2026-12-02T05:45:29.089626645Z 2026/12/02 05:45:29 leidas=2250 enviadas=2250 rechazadas=0 descartadas=0 consultas_fallidas=46 pendientes=0 metricas_no_publicadas=2
+2026-12-02T05:45:39.087545717Z 2026/12/02 05:45:39 leidas=2250 enviadas=2250 rechazadas=0 descartadas=0 consultas_fallidas=50 pendientes=0 metricas_no_publicadas=2
+2026-12-02T05:45:49.087171188Z 2026/12/02 05:45:49 leidas=2250 enviadas=2250 rechazadas=0 descartadas=0 consultas_fallidas=54 pendientes=0 metricas_no_publicadas=2
+2026-12-02T05:45:59.087412460Z 2026/12/02 05:45:59 leidas=2250 enviadas=2250 rechazadas=0 descartadas=0 consultas_fallidas=58 pendientes=0 metricas_no_publicadas=2
+2026-12-02T05:46:09.085161750Z 2026/12/02 05:46:09 leidas=2250 enviadas=2250 rechazadas=0 descartadas=0 consultas_fallidas=62 pendientes=0 metricas_no_publicadas=2
+2026-12-02T05:46:19.084806412Z 2026/12/02 05:46:19 leidas=2250 enviadas=2250 rechazadas=0 descartadas=0 consultas_fallidas=66 pendientes=0 metricas_no_publicadas=2
+2026-12-02T05:46:29.085920083Z 2026/12/02 05:46:29 leidas=2250 enviadas=2250 rechazadas=0 descartadas=0 consultas_fallidas=70 pendientes=0 metricas_no_publicadas=2
+2026-12-02T05:46:39.084037894Z 2026/12/02 05:46:39 leidas=2250 enviadas=2250 rechazadas=0 descartadas=0 consultas_fallidas=74 pendientes=0 metricas_no_publicadas=2
+2026-12-02T05:46:49.083336279Z 2026/12/02 05:46:49 leidas=2250 enviadas=2250 rechazadas=0 descartadas=0 consultas_fallidas=78 pendientes=0 metricas_no_publicadas=2
+2026-12-02T05:46:59.083231488Z 2026/12/02 05:46:59 leidas=2250 enviadas=2250 rechazadas=0 descartadas=0 consultas_fallidas=82 pendientes=0 metricas_no_publicadas=2
+2026-12-02T05:47:09.081938673Z 2026/12/02 05:47:09 leidas=2250 enviadas=2250 rechazadas=0 descartadas=0 consultas_fallidas=86 pendientes=0 metricas_no_publicadas=2
+2026-12-02T05:47:19.081577743Z 2026/12/02 05:47:19 leidas=2250 enviadas=2250 rechazadas=0 descartadas=0 consultas_fallidas=90 pendientes=0 metricas_no_publicadas=2
