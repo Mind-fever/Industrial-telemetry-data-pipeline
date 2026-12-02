@@ -40,6 +40,8 @@ Cada una tiene al lado un `.txt` con la consulta y la hora.
 
 ## Notas de las corridas
 
+**Figuras 11.1 y 11.2 del informe (`figura-11-1-informe.png` y `figura-11-2-informe.png`, en las carpetas de cada escenario).** Se generaron el 02/12/2026, después de las corridas, a partir de los datos históricos guardados en el volumen de InfluxDB de `ensayo-a11`, con solo InfluxDB y Grafana de ese proyecto arrancados y detenidos al terminar. Las dos usan el mismo encuadre: `telemetria.json` sin cambios, vista del panel `temperatura` (`viewPanel`) con la barra de variables (Fuente y Activo en All, Variable en temperatura), tema claro, 900 × 700 px CSS y la misma escala, con los rangos originales del 27/11 (05:05 a 05:10 y 12:35 a 12:40, hora de la estación). La vista de panel único hace falta porque, con la altura del panel en el tablero, la leyenda de las 20 series de la 11.2 queda cortada. Antes se comprobó que el volumen tuviera los datos (3.000 puntos de temperatura de `modbus-01` en el primer rango, y 3.000 de `modbus-01` y 2.771 de `mqtt-01` en el segundo, que empieza a las 12:35:23). Las capturas originales, `tablero-antes.png` y `tablero-despues.png`, quedan como evidencia. Se regeneran con `scripts/capturar-grafana.mjs` (Chrome sin ventana y CDP).
+
 ### Escenario 1, solo Modbus (`2026-11-27_045859-escenario1-solo-modbus`)
 
 **Pruebas de Go de la rama base:** `go-build.txt`, `go-vet.txt` y `go-test.txt` no identifican el comando, la carpeta ni la hora, y los dos primeros solo dicen "código de salida: 0". Se volvieron a correr en la carpeta principal, en `b6853d8` y con el árbol limpio, con `-p 1` porque `ensayo-a11` estaba arriba. Los archivos nuevos son `go-build-2.txt`, `go-vet-2.txt` y `go-test-2.txt`, y cada uno abre con el comando, la carpeta, `git rev-parse HEAD`, `git status --porcelain` (vacío) y la hora. Los tres terminaron con código 0. Un primer intento de esos tres archivos anotaba como código de salida el de un `echo` y no el del comando: se borró sin revisar y se generó otra vez.
@@ -102,7 +104,7 @@ Cada una tiene al lado un `.txt` con la consulta y la hora.
 
 **Ventana:** la captura del broker quedó lista a las 13:04:21,958 y la de la entrada del núcleo a las 13:04:23,082. Las dos duraron 600 s.
 
-**Resultado (`porcentaje.txt`):** 36.000 de 36.000 identidades esperadas, persistidas con la misma unidad, el mismo timestamp y el valor dentro de la tolerancia (100 %). Son 18.000 de `modbus-01`, desde la entrada del núcleo, y 18.000 de `mqtt-01`, desde los 6.000 mensajes del broker. Sin faltantes, conflictos, identidades anteriores al inicio, lecturas no válidas ni mensajes no interpretados.
+**Resultado (`porcentaje.txt`):** 36.000 de 36.000 identidades esperadas, persistidas con la misma unidad, el mismo timestamp y el valor dentro de la tolerancia (100 %). La tolerancia es relativa, porque el núcleo escala con punto flotante: el valor se acepta si cumple |encontrado − esperado| ≤ 10⁻⁹ × máx(1, |esperado|). Son 18.000 de `modbus-01`, desde la entrada del núcleo, y 18.000 de `mqtt-01`, desde los 6.000 mensajes del broker. Sin faltantes, conflictos, identidades anteriores al inicio, lecturas no válidas ni mensajes no interpretados.
 
 **Cierre (`cierre.csv`):**
 1. Los simuladores se detuvieron a las 13:14:41.

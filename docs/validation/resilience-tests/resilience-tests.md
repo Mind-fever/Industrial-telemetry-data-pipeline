@@ -59,9 +59,9 @@ El pico quedó apenas por encima del crecimiento proyectado y dentro del margen 
 
 En unos 15 s, la persistencia confirmó los 216.270 eventos acumulados durante la hora de corte.
 
-![Figura 12.1](2026-12-01_192611-escenario1-stop-60min/tablero-despues-historial.png)
+![Figura 12.1](2026-12-01_192611-escenario1-stop-60min/figura-12-1-informe.png)
 
-*Figura 12.1. Historial de escritura del tablero de salud, capturado después del corte: fallos de escritura desde las 19:29 hasta las 20:29 y salto de escrituras exitosas al restablecerse la base.*
+*Figura 12.1. Historial de escritura del tablero de salud, de 19:20 a 20:35: fallos de escritura desde las 19:29 hasta las 20:29 y salto de escrituras exitosas al restablecerse la base.*
 
 Es una sola corrida, y no se extrapola a cortes más largos: si un corte supera la capacidad, el stream rechaza publicaciones, que es lo que ensaya el escenario 3.
 
