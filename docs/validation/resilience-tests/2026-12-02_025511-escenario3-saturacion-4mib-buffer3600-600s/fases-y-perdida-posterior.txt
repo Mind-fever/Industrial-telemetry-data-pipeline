@@ -1,0 +1,53 @@
+orden del corte 1796191056113000000; orden de restablecimiento 1796191659964000000; corte efectivo 603.9 s
+primer 503 por stream lleno: 270.76 s desde la orden del corte; total por fuente {'modbus-01': 337, 'mqtt-01': 336}
+  adaptador-modbus-corrida.log: 270.76 s: 2026/12/02 06:02:06 núcleo no disponible, las lecturas quedan en el buffer: el 
+  adaptador-modbus-corrida.log: 606.43 s: 2026/12/02 06:07:42 núcleo disponible otra vez
+  adaptador-modbus-corrida.log: 606.48 s: 2026/12/02 06:07:42 núcleo no disponible, las lecturas quedan en el buffer: el 
+  adaptador-modbus-corrida.log: 607.48 s: 2026/12/02 06:07:43 núcleo disponible otra vez
+  adaptador-modbus-corrida.log: 607.67 s: 2026/12/02 06:07:43 núcleo no disponible, las lecturas quedan en el buffer: el 
+  adaptador-modbus-corrida.log: 608.67 s: 2026/12/02 06:07:44 núcleo disponible otra vez
+  adaptador-mqtt-corrida.log: 271.52 s: 2026/12/02 06:02:07 núcleo no disponible, las lecturas quedan en el buffer: el 
+  adaptador-mqtt-corrida.log: 606.16 s: 2026/12/02 06:07:42 núcleo disponible otra vez
+  adaptador-mqtt-corrida.log: 606.27 s: 2026/12/02 06:07:42 núcleo no disponible, las lecturas quedan en el buffer: el 
+  adaptador-mqtt-corrida.log: 607.27 s: 2026/12/02 06:07:43 núcleo disponible otra vez
+  adaptador-mqtt-corrida.log: 607.67 s: 2026/12/02 06:07:43 núcleo no disponible, las lecturas quedan en el buffer: el 
+  adaptador-mqtt-corrida.log: 608.67 s: 2026/12/02 06:07:44 núcleo disponible otra vez
+TELEMETRIA: máximo 4194129 B de 4194304
+adaptador-modbus-01: base de descartadas 0
+  primera muestra con pendientes > 0: 272.7 s; primera en la capacidad: 392.7 s
+  pendientes 0 (262.7 s) -> 35 (272.7 s): 3.5 por s
+  pendientes 35 (272.7 s) -> 335 (282.7 s): 30.0 por s
+  pendientes 335 (282.7 s) -> 635 (292.7 s): 30.0 por s
+  pendientes 635 (292.7 s) -> 935 (302.7 s): 30.0 por s
+  pendientes 935 (302.7 s) -> 1235 (312.7 s): 30.0 por s
+  pendientes 1235 (312.7 s) -> 1535 (322.7 s): 30.0 por s
+  pendientes 1535 (322.7 s) -> 1835 (332.7 s): 30.0 por s
+  pendientes 1835 (332.7 s) -> 2135 (342.7 s): 30.0 por s
+  pendientes 2135 (342.7 s) -> 2435 (352.7 s): 30.0 por s
+  pendientes 2435 (352.7 s) -> 2735 (362.7 s): 30.0 por s
+  pendientes 2735 (362.7 s) -> 3035 (372.7 s): 30.0 por s
+  pendientes 3035 (372.7 s) -> 3335 (382.7 s): 30.0 por s
+  pendientes 3335 (382.7 s) -> 3600 (392.7 s): 26.5 por s
+  descarte empezó entre 382.7 s (descartadas 0) y 392.7 s (descartadas 35)
+  descartadas: 6335 en la última muestra anterior a la orden (602.7 s), 6455 al final; aumento 120 después de esa muestra
+adaptador-mqtt-01: base de descartadas 0
+  primera muestra con pendientes > 0: 273.4 s; primera en la capacidad: 393.4 s
+  pendientes 0 (263.4 s) -> 60 (273.4 s): 6.0 por s
+  pendientes 60 (273.4 s) -> 360 (283.4 s): 30.0 por s
+  pendientes 360 (283.4 s) -> 660 (293.4 s): 30.0 por s
+  pendientes 660 (293.4 s) -> 960 (303.4 s): 30.0 por s
+  pendientes 960 (303.4 s) -> 1260 (313.4 s): 30.0 por s
+  pendientes 1260 (313.4 s) -> 1560 (323.4 s): 30.0 por s
+  pendientes 1560 (323.4 s) -> 1860 (333.4 s): 30.0 por s
+  pendientes 1860 (333.4 s) -> 2160 (343.4 s): 30.0 por s
+  pendientes 2160 (343.4 s) -> 2460 (353.4 s): 30.0 por s
+  pendientes 2460 (353.4 s) -> 2760 (363.4 s): 30.0 por s
+  pendientes 2760 (363.4 s) -> 3060 (373.4 s): 30.0 por s
+  pendientes 3060 (373.4 s) -> 3360 (383.4 s): 30.0 por s
+  pendientes 3360 (383.4 s) -> 3600 (393.4 s): 24.0 por s
+  descarte empezó entre 383.4 s (descartadas 0) y 393.4 s (descartadas 60)
+  descartadas: 6360 en la última muestra anterior a la orden (603.4 s), 6450 al final; aumento 90 después de esa muestra
+modbus-01: esperadas 24325, correctas 24325, faltan 0, faltan con timestamp posterior a la orden 0
+mqtt-01: esperadas 30780, correctas 24330, faltan 6450, faltan con timestamp posterior a la orden 60 (de 604.5 s a 605.5 s)
+Modbus red: 1026 respuestas completas; después de la orden 300 respuestas = 9000 lecturas; correctas con timestamp posterior 8940; diferencia 60
+  respuestas a menos de 5 ms de la orden: 0

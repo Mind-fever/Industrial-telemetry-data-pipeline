@@ -71,3 +71,10 @@ Registro de los problemas reales que encontré durante el trabajo y de cómo los
 - **Opciones:** acortar el tiempo de conexión, que achica la espera pero no la elimina, o abrir la conexión en otra rutina y que el adaptador arranque sin esperarla.
 - **Decisión:** la segunda, porque la adquisición no depende de la mensajería de métricas. Hasta que la conexión existe, cada muestra se cuenta como no publicada.
 - **Verificación:** `internal/metricas/metricas.go` (`ConectarEnSegundoPlano`) y la prueba `TestConectarEnSegundoPlanoNoEspera`; en la segunda corrida de la verificación 11 de `cmd/persistencia/README.md`, el adaptador registró su arranque en el mismo segundo del reinicio y adquirió con NATS caído.
+
+### Retransmisiones TCP que invalidaban la captura Modbus (A12)
+
+- **Problema:** en la prueba corta de la saturación, la captura de la red del adaptador Modbus quedó INCONCLUSO por 15 "datos que no son Modbus/TCP", aunque los dos balances cerraban. Con tshark comprobé que eran retransmisiones TCP de un pedido que el adaptador mandó cuando el simulador ya estaba detenido.
+- **Opciones:** correr la corrida real así y explicar la etiqueta en cada corrida, o ajustar el decodificador para reconocer esas copias sin dejar de marcar como problema lo que no se puede explicar.
+- **Decisión:** ajusté el decodificador, porque con la etiqueta en todas las corridas no se distinguiría un problema real de la captura. Una trama se cuenta aparte solo si coincide en conexión, dirección, secuencia y contenido con un pedido original capturado como una única unidad Modbus/TCP completa. La hora no alcanza, y cualquier otro dato sigue siendo un problema.
+- **Verificación:** agregué pruebas de regresión. Al reprocesar el mismo pcap, las 15 copias quedaron identificadas aparte, el análisis dio `observado` y los dos balances conservaron sus valores (`docs/validation/resilience-tests/2026-12-02_024803-reproceso-prueba-saturacion-copias-tcp`; regla en `Registros-Modbus-De-Pcap`, `scripts/comun.ps1`).
