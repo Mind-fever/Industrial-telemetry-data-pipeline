@@ -1,0 +1,1 @@
+﻿codigo de salida de corrida-regimen.ps1: 0

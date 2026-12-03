@@ -1,0 +1,1 @@
+﻿Extraído en C:\Repos\Industrial-telemetry-data-pipeline\docs\validation\metrics-analysis\2026-12-03_020200-regimen-60min-corrida-2-intento-1: 1890 muestras de contadores, 746 de latencia, puntos de telemetría de 2 fuentes

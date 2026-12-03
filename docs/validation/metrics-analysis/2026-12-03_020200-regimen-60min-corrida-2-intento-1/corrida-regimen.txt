@@ -1,0 +1,8 @@
+﻿proyecto: ensayo-a13-2-i1
+estabilización: 300 s pedidos, desde el arranque de los simuladores
+medición: 3600 s pedidos; efectiva 3600.009 s (de la marca de inicio a la de fin)
+recursos: una toma de docker stats cada 5 s más lo que tarda la toma
+revision: f04d7ccb3ecd8033f7d3cfa95b2fd1c48a803676 (archivos con cambios sin commit: 2)
+inicio: 2026-12-03T02:02:01.485-03:00
+fin: 2026-12-03T03:09:37.523-03:00
+resultado: completa

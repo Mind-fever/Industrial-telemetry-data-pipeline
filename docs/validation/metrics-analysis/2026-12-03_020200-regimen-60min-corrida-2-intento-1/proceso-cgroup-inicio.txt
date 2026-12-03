@@ -1,0 +1,1 @@
+﻿cgroup (inicio) en C:\Repos\Industrial-telemetry-data-pipeline\docs\validation\metrics-analysis\2026-12-03_020200-regimen-60min-corrida-2-intento-1\cgroup-inicio.csv: 7 de 7 observados

@@ -1,0 +1,1 @@
+Recursos guardados en C:\Repos\Industrial-telemetry-data-pipeline\docs\validation\metrics-analysis\2026-12-03_020200-regimen-60min-corrida-2-intento-1. Muestras ausentes: 0. cobertura OOM completa: el observador de eventos corri¢ desde 2026-12-03T02:02:19.616-03:00 hasta el final. Eventos oom: 0 (del proyecto: 0).

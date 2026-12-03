@@ -1,0 +1,1 @@
+﻿Datos de la estación en C:\Repos\Industrial-telemetry-data-pipeline\docs\validation\metrics-analysis\2026-12-03_020200-regimen-60min-corrida-2-intento-1\estacion.txt

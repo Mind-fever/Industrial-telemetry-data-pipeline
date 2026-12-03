@@ -1,0 +1,7 @@
+﻿escenario: regimen-60min
+corrida: 2
+intento: 1
+proyecto: ensayo-a13-2-i1
+estabilización: 300 s
+medición: 3600 s
+intentos anteriores de esta corrida: detenidos antes de medir, con sus proyectos y volúmenes conservados (motivos en la bitácora del lanzador, fuera del repositorio)
