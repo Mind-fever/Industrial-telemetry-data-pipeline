@@ -1,0 +1,25 @@
+A13, paso 4 (03/12/2026): recursos y latencia durante el corte y la recuperación de las cinco corridas de A12. Todo sale de los archivos guardados en docs/validation/resilience-tests, sin levantar ningún servicio. leer-a12.py genera los CSV y lectura-a12.txt (python -X utf8 leer-a12.py; no sobrescribe). Esta es la segunda generación de las salidas, con los rótulos que pidió Santiago al aceptar el paso. La primera se borró sin commitear, y sus números eran los mismos.
+
+Definiciones:
+- Fases: antes, cruza la orden del corte, corte, recuperación y después. La recuperación va de la orden de restablecimiento al cruce del piso de confirmación (hitos.csv). En la saturación se extiende hasta la primera muestra con pendientes en 0 de los dos adaptadores (vaciado-adaptadores.csv, +19,5 s).
+- Latencia: la persistencia resume cada 10 s lo que confirmó desde su toma anterior. Por eso cada observación cae en la ventana en que se registró la escritura exitosa (metricas-bus.txt; en las cinco corridas el bus coincide con InfluxDB, según metricas-corte.txt). Una ventana se rotula "superpuesta con la recuperación" cuando su intervalo se superpone con la recuperación. Sus conteos y su p95 son los de la ventana completa, que puede empezar antes de la orden de restablecimiento o terminar después del fin de la recuperación. Clases por ventana y fuente:
+  - escrituras observadas: hay una fila de la fuente con eventos.
+  - sin escrituras observadas: no hay fila y el contador de escritos de telemetría de la persistencia no cambió entre las dos tomas, así que hay evidencia de que no se escribió.
+  - sin muestra de la fuente: no hay fila, pero hubo escritos de telemetría.
+  - sin evidencia: dos tomas separadas por más de 15 s, o un reinicio. No hubo ninguna.
+- Recursos: tomas de docker stats (recursos.csv), ubicadas por su hora de pedido, porque los recursos.csv de A12 no tienen hora_fin. Una toma pedida dentro de la recuperación se rotula "pedida durante la recuperación". Tiene "datos de los seis" si los seis componentes aparecen con memoria: un contenedor en pausa conserva su memoria y cuenta, uno detenido no. Grafana va aparte.
+- Relojes: las fases salen del reloj de la estación y las ventanas, del de Docker. La diferencia entre los dos solo se acotó en el escenario 3 de A12, entre −0,50 y +0,40 s alrededor del restablecimiento. En las otras cuatro corridas no se midió.
+
+Picos conjuntos de memoria por fase, identificados por la hora de pedido de la toma (detalle en lectura-a12.txt y recursos-fases.csv):
+
+| Corrida | Antes | Corte | Pedida durante la recuperación | Después |
+|---|---|---|---|---|
+| Escenario 1 | 106,3 MiB, 19:29:12,847 | sin tomas con los seis (InfluxDB detenido) | 152,6 MiB, 20:29:25,095 (+3,2 s) | 199,2 MiB, 20:31:00,155 (+98,2 s) |
+| Pausa 1 | 190,4 MiB, 22:00:49,311 | 226,5 MiB, 22:10:51,802 (−10,0 s) | ninguna toma | 232,2 MiB, 22:11:58,420 (+56,7 s) |
+| Pausa 2 | 225,9 MiB, 22:26:37,986 | 245,5 MiB, 22:37:18,565 (−0,3 s): toma de borde | ninguna toma | 244,6 MiB, 22:38:11,699 (+52,8 s) |
+| Pausa 3 | 226,8 MiB, 22:52:08,130 | 249,7 MiB, 23:01:01,747 (−147,2 s) | ninguna toma | 232,6 MiB, 23:04:22,010 (+53,1 s) |
+| Escenario 3 | 106,1 MiB, 02:57:25,579 | sin tomas con los seis (InfluxDB detenido) | 135,6 MiB, 03:07:44,946 (+5,0 s) | 130,1 MiB, 03:12:27,875 (+287,9 s) |
+
+Tomas de borde. En las pausas 2 y 3, la última toma de la fase "corte" se pidió 0,3 s y 0,2 s antes de la orden de restablecimiento. En esas filas el estado de InfluxDB figura "paused", porque se leyó con docker inspect antes de la toma, pero docker stats le da 8,2 % y 8,9 % de CPU, algo que un proceso en pausa no puede usar. En las mismas tomas, NATS tiene 0,29 y 0,26 núcleos y la persistencia 0,245 y 0,244, cerca de su cuota de 0,25. Eso indica que la medición ocurrió con la base ya reanudada, durante la recuperación. No se puede fijar su intervalo, porque no se guardó hora_fin, y leer-a12.py las deja en la fase "corte" por su hora de pedido. Por eso el pico de 245,5 MiB de la pausa 2 es el de una toma de borde, y no un pico acreditado del corte.
+
+Recuperación y muestreo. Con docker stats, cada toma empezó a unos 13,3 a 13,5 s de la anterior en las pausas y el escenario 3, y a 13,4 s de media en el escenario 1 (máximo 16,8 s). En las tres pausas ninguna toma empezó dentro de la recuperación, que duró unos 2,5 s. El escenario 1 tiene una toma pedida a +3,2 s, con los seis componentes en 0,658 núcleos y 152,6 MiB, y la persistencia en 0,251 núcleos. El escenario 3 tiene dos tomas, pedidas a +5,0 y +18,5 s.

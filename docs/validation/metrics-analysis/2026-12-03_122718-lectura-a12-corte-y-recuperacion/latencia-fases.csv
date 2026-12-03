@@ -1,0 +1,51 @@
+﻿corrida,fase,fuente,ventanas,escrituras observadas,solo excluidas,sin escrituras observadas,sin muestra de la fuente,sin evidencia,eventos,media_ponderada_ms,max_ms,p95_por_ventana_min_ms,p95_por_ventana_mediana_ms,p95_por_ventana_max_ms
+"escenario 1, corte de 60 min",antes,modbus-01,12,12,0,0,0,0,3570,84.231,655.140,110.938,133.810,444.601
+"escenario 1, corte de 60 min",antes,mqtt-01,12,12,0,0,0,0,3510,82.132,349.062,107.297,132.464,349.062
+"escenario 1, corte de 60 min",cruza la orden del corte,modbus-01,1,1,0,0,0,0,150,66.664,122.820,122.820,122.820,122.820
+"escenario 1, corte de 60 min",cruza la orden del corte,mqtt-01,1,1,0,0,0,0,150,68.441,111.178,111.178,111.178,111.178
+"escenario 1, corte de 60 min",corte,modbus-01,359,0,0,359,0,0,,,,,,
+"escenario 1, corte de 60 min",corte,mqtt-01,359,0,0,359,0,0,,,,,,
+"escenario 1, corte de 60 min",superpuesta con la recuperación,modbus-01,3,2,0,1,0,0,108732,1801744.752,3606460.439,1511285.720,2508971.808,3506657.897
+"escenario 1, corte de 60 min",superpuesta con la recuperación,mqtt-01,3,2,0,1,0,0,108750,1802003.802,3608019.870,1510846.009,2509031.851,3507217.693
+"escenario 1, corte de 60 min",después,modbus-01,33,28,0,5,0,0,8418,74.410,739.981,102.021,121.368,739.981
+"escenario 1, corte de 60 min",después,mqtt-01,33,28,0,5,0,0,8400,72.011,299.966,101.872,121.159,299.966
+"escenario 2, pausa 1",antes,modbus-01,12,12,0,0,0,0,3510,85.353,334.630,118.554,160.096,220.555
+"escenario 2, pausa 1",antes,mqtt-01,12,12,0,0,0,0,3480,85.470,357.705,107.413,137.902,248.915
+"escenario 2, pausa 1",cruza la orden del corte,modbus-01,1,1,0,0,0,0,180,68.841,117.769,117.769,117.769,117.769
+"escenario 2, pausa 1",cruza la orden del corte,mqtt-01,1,1,0,0,0,0,180,69.093,111.017,111.017,111.017,111.017
+"escenario 2, pausa 1",corte,modbus-01,59,0,0,59,0,0,,,,,,
+"escenario 2, pausa 1",corte,mqtt-01,59,0,0,59,0,0,,,,,,
+"escenario 2, pausa 1",superpuesta con la recuperación,modbus-01,2,1,0,1,0,0,18420,297973.852,603577.279,573669.031,573669.031,573669.031
+"escenario 2, pausa 1",superpuesta con la recuperación,mqtt-01,2,1,0,1,0,0,18420,298335.937,603955.528,574037.474,574037.474,574037.474
+"escenario 2, pausa 1",después,modbus-01,34,29,0,5,0,0,8700,65.734,129.098,98.817,113.232,121.428
+"escenario 2, pausa 1",después,mqtt-01,34,29,0,5,0,0,8700,68.455,130.475,104.697,115.512,126.987
+"escenario 2, pausa 2",antes,modbus-01,12,12,0,0,0,0,3562,65.298,134.653,95.148,111.090,126.461
+"escenario 2, pausa 2",antes,mqtt-01,12,12,0,0,0,0,3540,69.483,236.858,106.799,117.098,236.858
+"escenario 2, pausa 2",cruza la orden del corte,modbus-01,1,1,0,0,0,0,128,76.909,119.483,119.483,119.483,119.483
+"escenario 2, pausa 2",cruza la orden del corte,mqtt-01,1,1,0,0,0,0,120,65.720,123.970,123.970,123.970,123.970
+"escenario 2, pausa 2",corte,modbus-01,59,0,0,59,0,0,,,,,,
+"escenario 2, pausa 2",corte,mqtt-01,59,0,0,59,0,0,,,,,,
+"escenario 2, pausa 2",superpuesta con la recuperación,modbus-01,1,1,0,0,0,0,18176,300989.817,602671.042,572701.905,572701.905,572701.905
+"escenario 2, pausa 2",superpuesta con la recuperación,mqtt-01,1,1,0,0,0,0,18180,301362.881,603124.416,573143.526,573143.526,573143.526
+"escenario 2, pausa 2",después,modbus-01,35,30,0,5,0,0,8914,65.211,137.819,102.084,112.124,118.132
+"escenario 2, pausa 2",después,mqtt-01,35,30,0,5,0,0,8940,67.511,133.387,105.173,114.431,123.578
+"escenario 2, pausa 3",antes,modbus-01,12,12,0,0,0,0,3570,64.082,129.235,102.796,111.998,114.439
+"escenario 2, pausa 3",antes,mqtt-01,12,12,0,0,0,0,3540,66.697,131.031,100.206,114.456,123.522
+"escenario 2, pausa 3",cruza la orden del corte,modbus-01,1,1,0,0,0,0,120,60.788,121.766,101.132,101.132,101.132
+"escenario 2, pausa 3",cruza la orden del corte,mqtt-01,1,1,0,0,0,0,120,74.780,113.581,113.581,113.581,113.581
+"escenario 2, pausa 3",corte,modbus-01,59,0,0,59,0,0,,,,,,
+"escenario 2, pausa 3",corte,mqtt-01,59,0,0,59,0,0,,,,,,
+"escenario 2, pausa 3",superpuesta con la recuperación,modbus-01,1,1,0,0,0,0,18180,301134.399,602777.772,572877.179,572877.179,572877.179
+"escenario 2, pausa 3",superpuesta con la recuperación,mqtt-01,1,1,0,0,0,0,18180,301331.025,603057.077,573076.581,573076.581,573076.581
+"escenario 2, pausa 3",después,modbus-01,35,30,0,5,0,0,8910,63.939,146.549,96.491,111.959,146.549
+"escenario 2, pausa 3",después,mqtt-01,35,30,0,5,0,0,8910,66.694,165.091,96.786,113.962,123.192
+"escenario 3, saturación",antes,modbus-01,12,12,0,0,0,0,3480,65.731,136.176,100.212,112.678,121.551
+"escenario 3, saturación",antes,mqtt-01,12,12,0,0,0,0,3480,66.940,135.689,105.443,113.135,123.113
+"escenario 3, saturación",cruza la orden del corte,modbus-01,1,1,0,0,0,0,180,60.749,112.346,112.346,112.346,112.346
+"escenario 3, saturación",cruza la orden del corte,mqtt-01,1,1,0,0,0,0,180,67.362,118.974,118.974,118.974,118.974
+"escenario 3, saturación",corte,modbus-01,59,0,0,59,0,0,,,,,,
+"escenario 3, saturación",corte,mqtt-01,59,0,0,59,0,0,,,,,,
+"escenario 3, saturación",superpuesta con la recuperación,modbus-01,3,2,0,1,0,0,12265,396162.699,607014.256,275924.555,433418.232,590911.909
+"escenario 3, saturación",superpuesta con la recuperación,mqtt-01,3,2,0,1,0,0,12270,396117.377,606244.586,269049.388,429650.970,590252.552
+"escenario 3, saturación",después,modbus-01,33,28,0,5,0,0,8400,65.326,144.049,100.947,112.692,124.211
+"escenario 3, saturación",después,mqtt-01,33,28,0,5,0,0,8400,68.521,145.419,104.780,114.240,137.647

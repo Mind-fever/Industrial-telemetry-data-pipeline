@@ -1,0 +1,117 @@
+== escenario 1, corte de 60 min (2026-12-01_192611-escenario1-stop-60min)
+  orden del corte 2026-12-01T19:29:17.346-03:00; orden de restablecimiento 2026-12-01T20:29:21.929-03:00; cruce del piso 2026-12-01T20:29:37.735-03:00 (+15.806 s); fin de la recuperación 2026-12-01T20:29:37.735-03:00 (+15.806 s)
+  docker stats con las fuentes activas: 300 tomas, separación media 13.4 s, mínima 12.5 s y máxima 16.8 s (10 s pedidos más lo que tarda la toma)
+  recuperación (15.806 s): 1 tomas pedidas dentro: 2026-12-01T20:29:25.095-03:00 (+3.2 s)
+  pico conjunto de memoria, fase antes: 106.3 MiB en la toma pedida a las 2026-12-01T19:29:12.847-03:00 (-3609.1 s desde la orden de restablecimiento), 9 tomas completas de 9
+  pico conjunto de memoria, fase corte: sin tomas con datos de los seis (269 tomas)
+  pico conjunto de memoria, fase pedida durante la recuperación: 152.6 MiB en la toma pedida a las 2026-12-01T20:29:25.095-03:00 (+3.2 s desde la orden de restablecimiento), 1 tomas completas de 1
+  pico conjunto de memoria, fase después: 199.2 MiB en la toma pedida a las 2026-12-01T20:31:00.155-03:00 (+98.2 s desde la orden de restablecimiento), 21 tomas completas de 21
+  latencia por fase (ventana en que la persistencia registró la escritura exitosa; conteos y p95 de la ventana completa):
+    antes, modbus-01: 12 ventanas (observadas 12, sin escrituras observadas 0, sin muestra de la fuente 0, solo excluidas 0, sin evidencia 0); 3570 eventos, media 84.231 ms, máx. 655.140 ms, p95 por ventana 110.938 / 133.810 / 444.601 ms
+    antes, mqtt-01: 12 ventanas (observadas 12, sin escrituras observadas 0, sin muestra de la fuente 0, solo excluidas 0, sin evidencia 0); 3510 eventos, media 82.132 ms, máx. 349.062 ms, p95 por ventana 107.297 / 132.464 / 349.062 ms
+    cruza la orden del corte, modbus-01: 1 ventanas (observadas 1, sin escrituras observadas 0, sin muestra de la fuente 0, solo excluidas 0, sin evidencia 0); 150 eventos, media 66.664 ms, máx. 122.820 ms, p95 por ventana 122.820 / 122.820 / 122.820 ms
+    cruza la orden del corte, mqtt-01: 1 ventanas (observadas 1, sin escrituras observadas 0, sin muestra de la fuente 0, solo excluidas 0, sin evidencia 0); 150 eventos, media 68.441 ms, máx. 111.178 ms, p95 por ventana 111.178 / 111.178 / 111.178 ms
+    corte, modbus-01: 359 ventanas (observadas 0, sin escrituras observadas 359, sin muestra de la fuente 0, solo excluidas 0, sin evidencia 0)
+    corte, mqtt-01: 359 ventanas (observadas 0, sin escrituras observadas 359, sin muestra de la fuente 0, solo excluidas 0, sin evidencia 0)
+    superpuesta con la recuperación, modbus-01: 3 ventanas (observadas 2, sin escrituras observadas 1, sin muestra de la fuente 0, solo excluidas 0, sin evidencia 0); 108732 eventos, media 1801744.752 ms, máx. 3606460.439 ms, p95 por ventana 1511285.720 / 2508971.808 / 3506657.897 ms
+    superpuesta con la recuperación, mqtt-01: 3 ventanas (observadas 2, sin escrituras observadas 1, sin muestra de la fuente 0, solo excluidas 0, sin evidencia 0); 108750 eventos, media 1802003.802 ms, máx. 3608019.870 ms, p95 por ventana 1510846.009 / 2509031.851 / 3507217.693 ms
+    después, modbus-01: 33 ventanas (observadas 28, sin escrituras observadas 5, sin muestra de la fuente 0, solo excluidas 0, sin evidencia 0); 8418 eventos, media 74.410 ms, máx. 739.981 ms, p95 por ventana 102.021 / 121.368 / 739.981 ms
+    después, mqtt-01: 33 ventanas (observadas 28, sin escrituras observadas 5, sin muestra de la fuente 0, solo excluidas 0, sin evidencia 0); 8400 eventos, media 72.011 ms, máx. 299.966 ms, p95 por ventana 101.872 / 121.159 / 299.966 ms
+  ventanas que se superponen con la recuperación (conteos y p95 de la ventana completa):
+    modbus-01 20:29:12.119 a 20:29:22.121: sin escrituras observadas, escritos 0, eventos , media  ms, p95  ms, máx.  ms
+    mqtt-01 20:29:12.119 a 20:29:22.121: sin escrituras observadas, escritos 0, eventos , media  ms, p95  ms, máx.  ms
+    modbus-01 20:29:22.121 a 20:29:32.117: escrituras observadas, escritos 121410, eventos 60690, media 2599717.258 ms, p95 3506657.897 ms, máx. 3606460.439 ms
+    mqtt-01 20:29:22.121 a 20:29:32.117: escrituras observadas, escritos 121410, eventos 60720, media 2599777.204 ms, p95 3507217.693 ms, máx. 3608019.870 ms
+    modbus-01 20:29:32.117 a 20:29:42.118: escrituras observadas, escritos 96072, eventos 48042, media 793690.312 ms, p95 1511285.720 ms, máx. 1590997.921 ms
+    mqtt-01 20:29:32.117 a 20:29:42.118: escrituras observadas, escritos 96072, eventos 48030, media 793450.794 ms, p95 1510846.009 ms, máx. 1590557.240 ms
+== escenario 2, pausa 1 (2026-12-01_215826-escenario2-pausa-10min-corrida-1)
+  orden del corte 2026-12-01T22:00:58.239-03:00; orden de restablecimiento 2026-12-01T22:11:01.755-03:00; cruce del piso 2026-12-01T22:11:04.316-03:00 (+2.561 s); fin de la recuperación 2026-12-01T22:11:04.316-03:00 (+2.561 s)
+  docker stats con las fuentes activas: 77 tomas, separación media 13.4 s, mínima 12.6 s y máxima 14.1 s (10 s pedidos más lo que tarda la toma)
+  recuperación (2.561 s): ninguna toma pedida dentro. La última pedida antes, 2026-12-01T22:10:51.802-03:00 (-10.0 s), y la primera pedida después, 2026-12-01T22:11:05.146-03:00 (+3.4 s)
+  pico conjunto de memoria, fase antes: 190.4 MiB en la toma pedida a las 2026-12-01T22:00:49.311-03:00 (-612.4 s desde la orden de restablecimiento), 9 tomas completas de 9
+  pico conjunto de memoria, fase corte: 226.5 MiB en la toma pedida a las 2026-12-01T22:10:51.802-03:00 (-10.0 s desde la orden de restablecimiento), 45 tomas completas de 45
+  pico conjunto de memoria, fase después: 232.2 MiB en la toma pedida a las 2026-12-01T22:11:58.420-03:00 (+56.7 s desde la orden de restablecimiento), 23 tomas completas de 23
+  latencia por fase (ventana en que la persistencia registró la escritura exitosa; conteos y p95 de la ventana completa):
+    antes, modbus-01: 12 ventanas (observadas 12, sin escrituras observadas 0, sin muestra de la fuente 0, solo excluidas 0, sin evidencia 0); 3510 eventos, media 85.353 ms, máx. 334.630 ms, p95 por ventana 118.554 / 160.096 / 220.555 ms
+    antes, mqtt-01: 12 ventanas (observadas 12, sin escrituras observadas 0, sin muestra de la fuente 0, solo excluidas 0, sin evidencia 0); 3480 eventos, media 85.470 ms, máx. 357.705 ms, p95 por ventana 107.413 / 137.902 / 248.915 ms
+    cruza la orden del corte, modbus-01: 1 ventanas (observadas 1, sin escrituras observadas 0, sin muestra de la fuente 0, solo excluidas 0, sin evidencia 0); 180 eventos, media 68.841 ms, máx. 117.769 ms, p95 por ventana 117.769 / 117.769 / 117.769 ms
+    cruza la orden del corte, mqtt-01: 1 ventanas (observadas 1, sin escrituras observadas 0, sin muestra de la fuente 0, solo excluidas 0, sin evidencia 0); 180 eventos, media 69.093 ms, máx. 111.017 ms, p95 por ventana 111.017 / 111.017 / 111.017 ms
+    corte, modbus-01: 59 ventanas (observadas 0, sin escrituras observadas 59, sin muestra de la fuente 0, solo excluidas 0, sin evidencia 0)
+    corte, mqtt-01: 59 ventanas (observadas 0, sin escrituras observadas 59, sin muestra de la fuente 0, solo excluidas 0, sin evidencia 0)
+    superpuesta con la recuperación, modbus-01: 2 ventanas (observadas 1, sin escrituras observadas 1, sin muestra de la fuente 0, solo excluidas 0, sin evidencia 0); 18420 eventos, media 297973.852 ms, máx. 603577.279 ms, p95 por ventana 573669.031 / 573669.031 / 573669.031 ms
+    superpuesta con la recuperación, mqtt-01: 2 ventanas (observadas 1, sin escrituras observadas 1, sin muestra de la fuente 0, solo excluidas 0, sin evidencia 0); 18420 eventos, media 298335.937 ms, máx. 603955.528 ms, p95 por ventana 574037.474 / 574037.474 / 574037.474 ms
+    después, modbus-01: 34 ventanas (observadas 29, sin escrituras observadas 5, sin muestra de la fuente 0, solo excluidas 0, sin evidencia 0); 8700 eventos, media 65.734 ms, máx. 129.098 ms, p95 por ventana 98.817 / 113.232 / 121.428 ms
+    después, mqtt-01: 34 ventanas (observadas 29, sin escrituras observadas 5, sin muestra de la fuente 0, solo excluidas 0, sin evidencia 0); 8700 eventos, media 68.455 ms, máx. 130.475 ms, p95 por ventana 104.697 / 115.512 / 126.987 ms
+  ventanas que se superponen con la recuperación (conteos y p95 de la ventana completa):
+    modbus-01 22:10:51.801 a 22:11:01.796: sin escrituras observadas, escritos 0, eventos , media  ms, p95  ms, máx.  ms
+    mqtt-01 22:10:51.801 a 22:11:01.796: sin escrituras observadas, escritos 0, eventos , media  ms, p95  ms, máx.  ms
+    modbus-01 22:11:01.796 a 22:11:11.795: escrituras observadas, escritos 36840, eventos 18420, media 297973.852 ms, p95 573669.031 ms, máx. 603577.279 ms
+    mqtt-01 22:11:01.796 a 22:11:11.795: escrituras observadas, escritos 36840, eventos 18420, media 298335.937 ms, p95 574037.474 ms, máx. 603955.528 ms
+== escenario 2, pausa 2 (2026-12-01_222448-escenario2-pausa-10min-corrida-2)
+  orden del corte 2026-12-01T22:27:15.690-03:00; orden de restablecimiento 2026-12-01T22:37:18.902-03:00; cruce del piso 2026-12-01T22:37:21.418-03:00 (+2.516 s); fin de la recuperación 2026-12-01T22:37:21.418-03:00 (+2.516 s)
+  docker stats con las fuentes activas: 77 tomas, separación media 13.3 s, mínima 13.0 s y máxima 13.5 s (10 s pedidos más lo que tarda la toma)
+  recuperación (2.516 s): ninguna toma pedida dentro. La última pedida antes, 2026-12-01T22:37:18.565-03:00 (-0.3 s), y la primera pedida después, 2026-12-01T22:37:31.600-03:00 (+12.7 s)
+  pico conjunto de memoria, fase antes: 225.9 MiB en la toma pedida a las 2026-12-01T22:26:37.986-03:00 (-640.9 s desde la orden de restablecimiento), 9 tomas completas de 9
+  pico conjunto de memoria, fase corte: 245.5 MiB en la toma pedida a las 2026-12-01T22:37:18.565-03:00 (-0.3 s desde la orden de restablecimiento), 46 tomas completas de 46
+  pico conjunto de memoria, fase después: 244.6 MiB en la toma pedida a las 2026-12-01T22:38:11.699-03:00 (+52.8 s desde la orden de restablecimiento), 22 tomas completas de 22
+  latencia por fase (ventana en que la persistencia registró la escritura exitosa; conteos y p95 de la ventana completa):
+    antes, modbus-01: 12 ventanas (observadas 12, sin escrituras observadas 0, sin muestra de la fuente 0, solo excluidas 0, sin evidencia 0); 3562 eventos, media 65.298 ms, máx. 134.653 ms, p95 por ventana 95.148 / 111.090 / 126.461 ms
+    antes, mqtt-01: 12 ventanas (observadas 12, sin escrituras observadas 0, sin muestra de la fuente 0, solo excluidas 0, sin evidencia 0); 3540 eventos, media 69.483 ms, máx. 236.858 ms, p95 por ventana 106.799 / 117.098 / 236.858 ms
+    cruza la orden del corte, modbus-01: 1 ventanas (observadas 1, sin escrituras observadas 0, sin muestra de la fuente 0, solo excluidas 0, sin evidencia 0); 128 eventos, media 76.909 ms, máx. 119.483 ms, p95 por ventana 119.483 / 119.483 / 119.483 ms
+    cruza la orden del corte, mqtt-01: 1 ventanas (observadas 1, sin escrituras observadas 0, sin muestra de la fuente 0, solo excluidas 0, sin evidencia 0); 120 eventos, media 65.720 ms, máx. 123.970 ms, p95 por ventana 123.970 / 123.970 / 123.970 ms
+    corte, modbus-01: 59 ventanas (observadas 0, sin escrituras observadas 59, sin muestra de la fuente 0, solo excluidas 0, sin evidencia 0)
+    corte, mqtt-01: 59 ventanas (observadas 0, sin escrituras observadas 59, sin muestra de la fuente 0, solo excluidas 0, sin evidencia 0)
+    superpuesta con la recuperación, modbus-01: 1 ventanas (observadas 1, sin escrituras observadas 0, sin muestra de la fuente 0, solo excluidas 0, sin evidencia 0); 18176 eventos, media 300989.817 ms, máx. 602671.042 ms, p95 por ventana 572701.905 / 572701.905 / 572701.905 ms
+    superpuesta con la recuperación, mqtt-01: 1 ventanas (observadas 1, sin escrituras observadas 0, sin muestra de la fuente 0, solo excluidas 0, sin evidencia 0); 18180 eventos, media 301362.881 ms, máx. 603124.416 ms, p95 por ventana 573143.526 / 573143.526 / 573143.526 ms
+    después, modbus-01: 35 ventanas (observadas 30, sin escrituras observadas 5, sin muestra de la fuente 0, solo excluidas 0, sin evidencia 0); 8914 eventos, media 65.211 ms, máx. 137.819 ms, p95 por ventana 102.084 / 112.124 / 118.132 ms
+    después, mqtt-01: 35 ventanas (observadas 30, sin escrituras observadas 5, sin muestra de la fuente 0, solo excluidas 0, sin evidencia 0); 8940 eventos, media 67.511 ms, máx. 133.387 ms, p95 por ventana 105.173 / 114.431 / 123.578 ms
+  ventanas que se superponen con la recuperación (conteos y p95 de la ventana completa):
+    modbus-01 22:37:11.710 a 22:37:21.707: escrituras observadas, escritos 36356, eventos 18176, media 300989.817 ms, p95 572701.905 ms, máx. 602671.042 ms
+    mqtt-01 22:37:11.710 a 22:37:21.707: escrituras observadas, escritos 36356, eventos 18180, media 301362.881 ms, p95 573143.526 ms, máx. 603124.416 ms
+== escenario 2, pausa 3 (2026-12-01_225100-escenario2-pausa-10min-corrida-3)
+  orden del corte 2026-12-01T22:53:25.737-03:00; orden de restablecimiento 2026-12-01T23:03:28.914-03:00; cruce del piso 2026-12-01T23:03:31.458-03:00 (+2.544 s); fin de la recuperación 2026-12-01T23:03:31.458-03:00 (+2.544 s)
+  docker stats con las fuentes activas: 77 tomas, separación media 13.3 s, mínima 13.0 s y máxima 13.5 s (10 s pedidos más lo que tarda la toma)
+  recuperación (2.544 s): ninguna toma pedida dentro. La última pedida antes, 2026-12-01T23:03:28.758-03:00 (-0.2 s), y la primera pedida después, 2026-12-01T23:03:41.891-03:00 (+13.0 s)
+  pico conjunto de memoria, fase antes: 226.8 MiB en la toma pedida a las 2026-12-01T22:52:08.130-03:00 (-680.8 s desde la orden de restablecimiento), 9 tomas completas de 9
+  pico conjunto de memoria, fase corte: 249.7 MiB en la toma pedida a las 2026-12-01T23:01:01.747-03:00 (-147.2 s desde la orden de restablecimiento), 46 tomas completas de 46
+  pico conjunto de memoria, fase después: 232.6 MiB en la toma pedida a las 2026-12-01T23:04:22.010-03:00 (+53.1 s desde la orden de restablecimiento), 22 tomas completas de 22
+  latencia por fase (ventana en que la persistencia registró la escritura exitosa; conteos y p95 de la ventana completa):
+    antes, modbus-01: 12 ventanas (observadas 12, sin escrituras observadas 0, sin muestra de la fuente 0, solo excluidas 0, sin evidencia 0); 3570 eventos, media 64.082 ms, máx. 129.235 ms, p95 por ventana 102.796 / 111.998 / 114.439 ms
+    antes, mqtt-01: 12 ventanas (observadas 12, sin escrituras observadas 0, sin muestra de la fuente 0, solo excluidas 0, sin evidencia 0); 3540 eventos, media 66.697 ms, máx. 131.031 ms, p95 por ventana 100.206 / 114.456 / 123.522 ms
+    cruza la orden del corte, modbus-01: 1 ventanas (observadas 1, sin escrituras observadas 0, sin muestra de la fuente 0, solo excluidas 0, sin evidencia 0); 120 eventos, media 60.788 ms, máx. 121.766 ms, p95 por ventana 101.132 / 101.132 / 101.132 ms
+    cruza la orden del corte, mqtt-01: 1 ventanas (observadas 1, sin escrituras observadas 0, sin muestra de la fuente 0, solo excluidas 0, sin evidencia 0); 120 eventos, media 74.780 ms, máx. 113.581 ms, p95 por ventana 113.581 / 113.581 / 113.581 ms
+    corte, modbus-01: 59 ventanas (observadas 0, sin escrituras observadas 59, sin muestra de la fuente 0, solo excluidas 0, sin evidencia 0)
+    corte, mqtt-01: 59 ventanas (observadas 0, sin escrituras observadas 59, sin muestra de la fuente 0, solo excluidas 0, sin evidencia 0)
+    superpuesta con la recuperación, modbus-01: 1 ventanas (observadas 1, sin escrituras observadas 0, sin muestra de la fuente 0, solo excluidas 0, sin evidencia 0); 18180 eventos, media 301134.399 ms, máx. 602777.772 ms, p95 por ventana 572877.179 / 572877.179 / 572877.179 ms
+    superpuesta con la recuperación, mqtt-01: 1 ventanas (observadas 1, sin escrituras observadas 0, sin muestra de la fuente 0, solo excluidas 0, sin evidencia 0); 18180 eventos, media 301331.025 ms, máx. 603057.077 ms, p95 por ventana 573076.581 / 573076.581 / 573076.581 ms
+    después, modbus-01: 35 ventanas (observadas 30, sin escrituras observadas 5, sin muestra de la fuente 0, solo excluidas 0, sin evidencia 0); 8910 eventos, media 63.939 ms, máx. 146.549 ms, p95 por ventana 96.491 / 111.959 / 146.549 ms
+    después, mqtt-01: 35 ventanas (observadas 30, sin escrituras observadas 5, sin muestra de la fuente 0, solo excluidas 0, sin evidencia 0); 8910 eventos, media 66.694 ms, máx. 165.091 ms, p95 por ventana 96.786 / 113.962 / 123.192 ms
+  ventanas que se superponen con la recuperación (conteos y p95 de la ventana completa):
+    modbus-01 23:03:21.614 a 23:03:31.612: escrituras observadas, escritos 36360, eventos 18180, media 301134.399 ms, p95 572877.179 ms, máx. 602777.772 ms
+    mqtt-01 23:03:21.614 a 23:03:31.612: escrituras observadas, escritos 36360, eventos 18180, media 301331.025 ms, p95 573076.581 ms, máx. 603057.077 ms
+== escenario 3, saturación (2026-12-02_025511-escenario3-saturacion-4mib-buffer3600-600s)
+  orden del corte 2026-12-02T02:57:36.113-03:00; orden de restablecimiento 2026-12-02T03:07:39.964-03:00; cruce del piso 2026-12-02T03:07:45.027-03:00 (+5.063 s); fin de la recuperación 2026-12-02T03:07:59.476-03:00 (+19.512 s, vaciado de los adaptadores)
+  docker stats con las fuentes activas: 76 tomas, separación media 13.5 s, mínima 13.4 s y máxima 13.6 s (10 s pedidos más lo que tarda la toma)
+  recuperación (19.512 s): 2 tomas pedidas dentro: 2026-12-02T03:07:44.946-03:00 (+5.0 s), 2026-12-02T03:07:58.459-03:00 (+18.5 s)
+  pico conjunto de memoria, fase antes: 106.1 MiB en la toma pedida a las 2026-12-02T02:57:25.579-03:00 (-614.4 s desde la orden de restablecimiento), 9 tomas completas de 9
+  pico conjunto de memoria, fase corte: sin tomas con datos de los seis (45 tomas)
+  pico conjunto de memoria, fase pedida durante la recuperación: 135.6 MiB en la toma pedida a las 2026-12-02T03:07:44.946-03:00 (+5.0 s desde la orden de restablecimiento), 2 tomas completas de 2
+  pico conjunto de memoria, fase después: 130.1 MiB en la toma pedida a las 2026-12-02T03:12:27.875-03:00 (+287.9 s desde la orden de restablecimiento), 20 tomas completas de 20
+  latencia por fase (ventana en que la persistencia registró la escritura exitosa; conteos y p95 de la ventana completa):
+    antes, modbus-01: 12 ventanas (observadas 12, sin escrituras observadas 0, sin muestra de la fuente 0, solo excluidas 0, sin evidencia 0); 3480 eventos, media 65.731 ms, máx. 136.176 ms, p95 por ventana 100.212 / 112.678 / 121.551 ms
+    antes, mqtt-01: 12 ventanas (observadas 12, sin escrituras observadas 0, sin muestra de la fuente 0, solo excluidas 0, sin evidencia 0); 3480 eventos, media 66.940 ms, máx. 135.689 ms, p95 por ventana 105.443 / 113.135 / 123.113 ms
+    cruza la orden del corte, modbus-01: 1 ventanas (observadas 1, sin escrituras observadas 0, sin muestra de la fuente 0, solo excluidas 0, sin evidencia 0); 180 eventos, media 60.749 ms, máx. 112.346 ms, p95 por ventana 112.346 / 112.346 / 112.346 ms
+    cruza la orden del corte, mqtt-01: 1 ventanas (observadas 1, sin escrituras observadas 0, sin muestra de la fuente 0, solo excluidas 0, sin evidencia 0); 180 eventos, media 67.362 ms, máx. 118.974 ms, p95 por ventana 118.974 / 118.974 / 118.974 ms
+    corte, modbus-01: 59 ventanas (observadas 0, sin escrituras observadas 59, sin muestra de la fuente 0, solo excluidas 0, sin evidencia 0)
+    corte, mqtt-01: 59 ventanas (observadas 0, sin escrituras observadas 59, sin muestra de la fuente 0, solo excluidas 0, sin evidencia 0)
+    superpuesta con la recuperación, modbus-01: 3 ventanas (observadas 2, sin escrituras observadas 1, sin muestra de la fuente 0, solo excluidas 0, sin evidencia 0); 12265 eventos, media 396162.699 ms, máx. 607014.256 ms, p95 por ventana 275924.555 / 433418.232 / 590911.909 ms
+    superpuesta con la recuperación, mqtt-01: 3 ventanas (observadas 2, sin escrituras observadas 1, sin muestra de la fuente 0, solo excluidas 0, sin evidencia 0); 12270 eventos, media 396117.377 ms, máx. 606244.586 ms, p95 por ventana 269049.388 / 429650.970 / 590252.552 ms
+    después, modbus-01: 33 ventanas (observadas 28, sin escrituras observadas 5, sin muestra de la fuente 0, solo excluidas 0, sin evidencia 0); 8400 eventos, media 65.326 ms, máx. 144.049 ms, p95 por ventana 100.947 / 112.692 / 124.211 ms
+    después, mqtt-01: 33 ventanas (observadas 28, sin escrituras observadas 5, sin muestra de la fuente 0, solo excluidas 0, sin evidencia 0); 8400 eventos, media 68.521 ms, máx. 145.419 ms, p95 por ventana 104.780 / 114.240 / 137.647 ms
+  ventanas que se superponen con la recuperación (conteos y p95 de la ventana completa):
+    modbus-01 03:07:30.497 a 03:07:40.496: sin escrituras observadas, escritos 0, eventos , media  ms, p95  ms, máx.  ms
+    mqtt-01 03:07:30.497 a 03:07:40.496: sin escrituras observadas, escritos 0, eventos , media  ms, p95  ms, máx.  ms
+    modbus-01 03:07:40.496 a 03:07:50.496: escrituras observadas, escritos 20325, eventos 10045, media 441057.609 ms, p95 590911.909 ms, máx. 607014.256 ms
+    mqtt-01 03:07:40.496 a 03:07:50.496: escrituras observadas, escritos 20325, eventos 10280, media 437363.356 ms, p95 590252.552 ms, máx. 606244.586 ms
+    modbus-01 03:07:50.496 a 03:08:00.496: escrituras observadas, escritos 4210, eventos 2220, media 193023.344 ms, p95 275924.555 ms, máx. 279713.241 ms
+    mqtt-01 03:07:50.496 a 03:08:00.496: escrituras observadas, escritos 4210, eventos 1990, media 183047.694 ms, p95 269049.388 ms, máx. 271943.463 ms
