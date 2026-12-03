@@ -1,0 +1,8 @@
+Variante de la prueba corta 2026-12-02_201236-prueba-orquestador para mostrar cómo quedan señaladas las observaciones ausentes sobre datos reales (pedido de Santiago, 02/12/2026). No es una corrida: son copias de sus archivos de entrada con filas quitadas a mano, y analizar-regimen.ps1 corrido sobre ellas. La carpeta original no se tocó.
+
+Filas quitadas:
+- influx-contadores.csv: las muestras del núcleo con hora_ns 1796253355772582009 y 1796253365773404620, y las dos muestras de la persistencia (telemetria y metricas, son la misma toma) con hora_ns 1796253426539908533.
+- influx-latencia.csv: las dos filas de esa toma de la persistencia (1796253426539908533) y la fila de mqtt-01 con hora_ns 1796253506534744725 (la persistencia tomó esa muestra: queda como ventana sin observaciones).
+- recursos.csv: la fila de nucleo de la toma de 2026-12-02T20:16:28.411-03:00.
+
+Resultado (regimen.txt): estado observado, porque ningún número de las tres preguntas quedó sin calcular. La tasa del núcleo no cambia (60,004 eventos/s) y lleva la nota de 2 muestras ausentes. La latencia baja a 28 ventanas por fuente, con 1 muestra de métricas ausente y cobertura de 93,32 %, y mqtt-01 tiene 1 ventana sin observaciones. El pico conjunto se calcula con 34 tomas completas y 1 incompleta. regimen-ausencias.csv lista las cinco ausencias con su intervalo.

@@ -1,0 +1,1 @@
+﻿cgroup (inicio) en C:\Repos\Industrial-telemetry-data-pipeline\docs\validation\metrics-analysis\2026-12-02_211243-prueba-herramientas-codex\contenedor-cgroup\cgroup-inicio.csv: 1 de 1 observados

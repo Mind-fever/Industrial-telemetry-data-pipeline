@@ -1,0 +1,81 @@
+﻿estado: observado
+ventana de medici├│n: 2026-12-02T20:15:01.825-03:00 a 2026-12-02T20:20:01.837-03:00 (300.012 s, reloj de la estaci├│n)
+
+1. Eventos de telemetr├¡a por segundo (diferencia de contadores sobre el tiempo entre la primera y la ├║ltima muestra de la ventana)
+  prevista: 60 (modbus-01 30, mqtt-01 30)
+  adaptador modbus-01 leidas: 30.002 lecturas/s (incremento 8700 en 289.979 s, cobertura 96.66 %, entre muestras de 27 a 33.01)
+  adaptador mqtt-01 leidas: 30.002 lecturas/s (incremento 8700 en 289.979 s, cobertura 96.66 %, entre muestras de 30 a 30.01)
+  nucleo publicadas: 60.004 eventos/s (incremento 17400 en 289.979 s, cobertura 96.66 %, entre muestras de 60 a 60.02)
+  persistencia escritos: 60.004 eventos/s (incremento 17400 en 289.979 s, cobertura 96.66 %, entre muestras de 59.99 a 60.02)
+  influxdb modbus-01 puntos por timestamp: 29.999 eventos/s (incremento 9000 en 300.012 s, cobertura 100 %)
+  influxdb mqtt-01 puntos por timestamp: 29.999 eventos/s (incremento 9000 en 300.012 s, cobertura 100 %)
+  controles (incremento en la ventana o m├íximo instant├íneo):
+    adaptador-modbus-01 rechazadas: +0
+    adaptador-modbus-01 descartadas: +0
+    adaptador-modbus-01 metricas_no_publicadas: +0
+    adaptador-modbus-01 consultas_fallidas: +0
+    adaptador-modbus-01 pendientes: m├íximo 30 en 30 muestras (instant├íneo)
+    adaptador-mqtt-01 rechazadas: +0
+    adaptador-mqtt-01 descartadas: +0
+    adaptador-mqtt-01 metricas_no_publicadas: +0
+    adaptador-mqtt-01 pendientes: m├íximo 0 en 30 muestras (instant├íneo)
+    nucleo rechazadas: +0
+    nucleo rechazos_stream: +0
+    nucleo fallos_publicacion: +0
+    nucleo duplicadas: +0
+    nucleo metricas_no_publicadas: +0
+    persistencia|telemetria escrituras_fallidas: +0
+    persistencia|telemetria reentregas: +0
+    persistencia|telemetria rechazos_influx: +0
+    persistencia|telemetria rechazos_genericos: +0
+    persistencia|telemetria terminados: +0
+    persistencia|telemetria errores_confirmacion: +0
+    persistencia|telemetria metricas_no_publicadas: +0
+    persistencia|metricas escritos: +348
+    persistencia|metricas escrituras_fallidas: +0
+    consumidor persistencia de TELEMETRIA (/jsz, 30 observaciones): pendientes m├íximo 0, sin confirmar m├íximo 30
+
+2. Latencia de ingesta por fuente (del timestamp del dato al 204 de InfluxDB)
+  modbus-01: ventanas de 10 s dentro de la medici├│n 29 (observadas 29, sin observaciones 0, solo excluidas 0); muestras de m├®tricas ausentes 0; cobertura 96.66 %
+    media ponderada por eventos v├ílidos: 65.241 ms (8700 eventos v├ílidos, 0 observaciones excluidas)
+    m├íximo observado: 126.977 ms (ventana 2026-12-02T20:15:46.546-03:00 a 2026-12-02T20:15:56.545-03:00)
+    p95 por ventana de 10 s (s├¡ntesis de las ventanas, no un p95 de la corrida): m├¡nimo 95.606 ms, mediana 112.225 ms, m├íximo 122.034 ms; mediana de los p50 por ventana 63.227 ms
+  mqtt-01: ventanas de 10 s dentro de la medici├│n 29 (observadas 29, sin observaciones 0, solo excluidas 0); muestras de m├®tricas ausentes 0; cobertura 96.66 %
+    media ponderada por eventos v├ílidos: 70.241 ms (8700 eventos v├ílidos, 0 observaciones excluidas)
+    m├íximo observado: 169.911 ms (ventana 2026-12-02T20:16:56.539-03:00 a 2026-12-02T20:17:06.539-03:00)
+    p95 por ventana de 10 s (s├¡ntesis de las ventanas, no un p95 de la corrida): m├¡nimo 105.946 ms, mediana 114.782 ms, m├íximo 150.89 ms; mediana de los p50 por ventana 69.882 ms
+
+3. Recursos frente a la cuota efectiva (CPU en n├║cleos, memoria en MiB)
+  muestreo (docker stats): 35 tomas dentro de la ventana, 1 que cruzan un borde (fuera del c├ílculo), 0 fallidas, separaci├│n media 8.4 s y m├íxima 8.5 s
+  nats (middleware): cuota 0.5 n├║cleos y 192 MiB
+    muestreo, 35 tomas: CPU media 0.0443 y m├íxima 0.06; memoria media 27.9 y m├íxima 29.9 (15.6 % del l├¡mite)
+    cgroup, 300.08 s: CPU media 0.0429 (8.6 % de la cuota); per├¡odos frenados por la cuota 0 %, 0 s frenado
+    cgroup, memoria: m├íximo desde la creaci├│n 50.4; en la ventana: no super├│ 50.4 MiB (m├íximo anterior a la ventana); llegadas al l├¡mite +0; oom_kill +0
+  influxdb (middleware): cuota 0.5 n├║cleos y 352 MiB
+    muestreo, 35 tomas: CPU media 0.0051 y m├íxima 0.0114; memoria media 65 y m├íxima 66.4 (18.9 % del l├¡mite)
+    cgroup, 300.08 s: CPU media 0.0049 (1 % de la cuota); per├¡odos frenados por la cuota 0 %, 0 s frenado
+    cgroup, memoria: m├íximo desde la creaci├│n 153.3; en la ventana: 153.3 MiB (el m├íximo subi├│ durante la ventana); llegadas al l├¡mite +0; oom_kill +0
+  adaptador-modbus (middleware): cuota 0.25 n├║cleos y 32 MiB
+    muestreo, 35 tomas: CPU media 0.0072 y m├íxima 0.0122; memoria media 10.9 y m├íxima 11.1 (34.7 % del l├¡mite)
+    cgroup, 300.08 s: CPU media 0.0073 (2.9 % de la cuota); per├¡odos frenados por la cuota 0 %, 0 s frenado
+    cgroup, memoria: m├íximo desde la creaci├│n 21.2; en la ventana: no super├│ 21.2 MiB (m├íximo anterior a la ventana); llegadas al l├¡mite +0; oom_kill +0
+  adaptador-mqtt (middleware): cuota 0.25 n├║cleos y 32 MiB
+    muestreo, 35 tomas: CPU media 0.0089 y m├íxima 0.0191; memoria media 9.6 y m├íxima 10.2 (31.9 % del l├¡mite)
+    cgroup, 300.08 s: CPU media 0.0089 (3.6 % de la cuota); per├¡odos frenados por la cuota 0 %, 0 s frenado
+    cgroup, memoria: m├íximo desde la creaci├│n 19.5; en la ventana: no super├│ 19.5 MiB (m├íximo anterior a la ventana); llegadas al l├¡mite +0; oom_kill +0
+  nucleo (middleware): cuota 0.25 n├║cleos y 32 MiB
+    muestreo, 35 tomas: CPU media 0.0233 y m├íxima 0.038; memoria media 10.7 y m├íxima 10.8 (33.8 % del l├¡mite)
+    cgroup, 300.08 s: CPU media 0.0231 (9.2 % de la cuota); per├¡odos frenados por la cuota 0.08 %, 0.041 s frenado
+    cgroup, memoria: m├íximo desde la creaci├│n 24.8; en la ventana: no super├│ 24.8 MiB (m├íximo anterior a la ventana); llegadas al l├¡mite +0; oom_kill +0
+  persistencia (middleware): cuota 0.25 n├║cleos y 32 MiB
+    muestreo, 35 tomas: CPU media 0.0227 y m├íxima 0.0303; memoria media 12.3 y m├íxima 12.5 (39 % del l├¡mite)
+    cgroup, 300.08 s: CPU media 0.022 (8.8 % de la cuota); per├¡odos frenados por la cuota 0 %, 0 s frenado
+    cgroup, memoria: m├íximo desde la creaci├│n 27.2; en la ventana: no super├│ 27.2 MiB (m├íximo anterior a la ventana); llegadas al l├¡mite +0; oom_kill +0
+  grafana (aparte): cuota 1 n├║cleos y 512 MiB
+    muestreo, 35 tomas: CPU media 0.0055 y m├íxima 0.0258; memoria media 117 y m├íxima 117.1 (22.9 % del l├¡mite)
+    cgroup, 300.08 s: CPU media 0.0052 (0.5 % de la cuota); per├¡odos frenados por la cuota 0 %, 0 s frenado
+    cgroup, memoria: m├íximo desde la creaci├│n 378.5; en la ventana: no super├│ 378.5 MiB (m├íximo anterior a la ventana); llegadas al l├¡mite +0; oom_kill +0
+  middleware (seis contenedores), CPU media del cgroup: 0.1091 n├║cleos de 2 (5.5 %)
+  middleware, pico conjunto muestreado (35 tomas completas, 0 incompletas): memoria 137.6 de 672 MiB (20.5 %) a las 2026-12-02T20:17:18.892-03:00; CPU m├íxima 0.1499 de 2 n├║cleos a las 2026-12-02T20:16:53.584-03:00, media 0.1114
+
+4. Observaciones ausentes: 0 (detalle en regimen-ausencias.csv)

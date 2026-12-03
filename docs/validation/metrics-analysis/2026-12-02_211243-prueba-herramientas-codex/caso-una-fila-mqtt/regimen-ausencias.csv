@@ -1,0 +1,2 @@
+﻿"que","serie","desde","hasta","cantidad","detalle"
+"muestra de latencia de la fuente","latencia mqtt-01","2026-12-02T10:00:45.000-03:00","2026-12-02T10:00:55.000-03:00","1","la persistencia tomó la muestra y la fuente no tiene fila: no se sabe cuántos eventos de la fuente hubo"

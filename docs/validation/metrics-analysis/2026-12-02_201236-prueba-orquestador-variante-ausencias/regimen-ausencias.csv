@@ -1,0 +1,6 @@
+﻿"que","serie","desde","hasta","cantidad","detalle"
+"muestra de contadores","nucleo","2026-12-02T20:15:45.774-03:00","2026-12-02T20:16:15.773-03:00","2","dos observaciones separadas por 30 s (los bordes de la ventana cuentan como observación)"
+"muestra de contadores","persistencia|telemetria","2026-12-02T20:16:56.539-03:00","2026-12-02T20:17:16.540-03:00","1","dos observaciones separadas por 20 s (los bordes de la ventana cuentan como observación)"
+"muestra de contadores","persistencia|metricas","2026-12-02T20:16:56.539-03:00","2026-12-02T20:17:16.540-03:00","1","dos observaciones separadas por 20 s (los bordes de la ventana cuentan como observación)"
+"muestra de métricas de la persistencia","latencia","2026-12-02T20:16:56.539-03:00","2026-12-02T20:17:06.540-03:00","1","tomas separadas por 20 s"
+"toma incompleta","recursos","2026-12-02T20:16:28.411-03:00","2026-12-02T20:16:28.411-03:00","1","sin dato de nucleo"

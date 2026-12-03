@@ -1,0 +1,1 @@
+﻿Extra├¡do en C:\Repos\Industrial-telemetry-data-pipeline\docs\validation\metrics-analysis\2026-12-02_201236-prueba-orquestador: 240 muestras de contadores, 86 de latencia, puntos de telemetr├¡a de 2 fuentes

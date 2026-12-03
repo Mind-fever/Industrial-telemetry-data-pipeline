@@ -1,0 +1,1 @@
+﻿cgroup (fin) en C:\Repos\Industrial-telemetry-data-pipeline\docs\validation\metrics-analysis\2026-12-02_201150-prueba-herramientas\contenedor-cgroup\cgroup-fin.csv: 1 de 1 observados

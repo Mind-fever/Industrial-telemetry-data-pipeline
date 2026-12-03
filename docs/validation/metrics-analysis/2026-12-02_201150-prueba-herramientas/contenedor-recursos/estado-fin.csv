@@ -1,0 +1,2 @@
+﻿"hora","servicio","contenedor","id","estado","reinicios","terminado_por_memoria","inicio"
+"2026-12-02T20:12:19.782-03:00","nucleo","prueba-a13-herramientas-nucleo-1","9bde2bbe58e8fda9144d56d5a67d96c8d528aec0e5a22a078d358581ad98db42","running","0","False","2026-12-02T23:12:08.246505571Z"

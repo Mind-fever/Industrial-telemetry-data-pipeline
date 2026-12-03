@@ -1,0 +1,10 @@
+﻿El archivo C:\Repos\Industrial-telemetry-data-pipeline\docs\validation\metrics-analysis\2026-12-02_211243-prueba-herram
+ientas-codex\caso-completa\regimen-tasas.csv ya existe y no se sobrescribe. Usar otra carpeta (nueva-corrida.ps1).
+En C:\Repos\Industrial-telemetry-data-pipeline\scripts\comun.ps1: 51 Carácter: 9
++         throw "El archivo $ruta ya existe y no se sobrescribe. Usar o ...
++         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (El archivo C:\R...a-corrida.ps1).:String) [], RuntimeException
+    + FullyQualifiedErrorId : El archivo C:\Repos\Industrial-telemetry-data-pipeline\docs\validation\metrics-analysis\ 
+   2026-12-02_211243-prueba-herramientas-codex\caso-completa\regimen-tasas.csv ya existe y no se sobrescribe. Usar ot  
+  ra carpeta (nueva-corrida.ps1).
+ 

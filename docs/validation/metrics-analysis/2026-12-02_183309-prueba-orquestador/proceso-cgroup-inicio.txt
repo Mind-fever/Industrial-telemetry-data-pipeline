@@ -1,0 +1,1 @@
+﻿cgroup (inicio) en C:\Repos\Industrial-telemetry-data-pipeline\docs\validation\metrics-analysis\2026-12-02_183309-prueba-orquestador\cgroup-inicio.csv: 7 de 7 observados

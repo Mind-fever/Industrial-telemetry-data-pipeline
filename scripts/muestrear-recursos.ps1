@@ -2,7 +2,8 @@
 # registra los eventos oom de Docker durante toda la corrida (A4, 4.7; A13).
 #
 # Archivos: recursos.csv (una fila por contenedor y muestra, con la hora de la
-# estación, el estado del contenedor y el dato crudo de Docker),
+# estación al pedir la toma y al recibirla, hora_fin, agregada en A13, el
+# estado del contenedor y el dato crudo de Docker),
 # muestras-ausentes.csv (las tomas en que docker stats falló, con hora y
 # causa), estado-inicio.csv y estado-fin.csv (reinicios y terminación por
 # memoria de cada contenedor), eventos-oom.jsonl (los eventos tal como los da
@@ -85,8 +86,13 @@ try {
         $contenedores = Inspeccionar
         $nombres = @($contenedores.Keys)
         $salida = Ejecutar-Nativo { docker stats --no-stream --format '{{json .}}' $nombres }
-        if ($LASTEXITCODE -ne 0) {
-            [pscustomobject]@{ hora = $hora; causa = "docker stats falló (código $LASTEXITCODE): $(($salida | Select-Object -First 2) -join ' ')" } |
+        $codigoStats = $LASTEXITCODE
+        # docker stats tarda varios segundos: la toma ocurre entre hora y
+        # hora_fin. A13 lo usa para saber si una toma cruza un borde de la
+        # ventana de medición.
+        $horaFin = Hora
+        if ($codigoStats -ne 0) {
+            [pscustomobject]@{ hora = $hora; causa = "docker stats falló (código $codigoStats): $(($salida | Select-Object -First 2) -join ' ')" } |
                 Export-Csv -LiteralPath $rutaAus -Append -NoTypeInformation -Encoding UTF8
         }
         else {
@@ -99,7 +105,7 @@ try {
                     cpu_pct_100_es_un_nucleo = $m.CPUPerc.TrimEnd('%')
                     limite_cpu_pct_100_es_un_nucleo = $(if ($l.cpu -gt 0) { [string]$l.cpu } else { 'sin límite' })
                     memoria_bytes = Bytes $uso; limite_memoria_bytes = $(if ($l.memoria -gt 0) { $l.memoria } else { 'sin límite' })
-                    pids = $m.PIDs; cpu_texto = $m.CPUPerc; memoria_texto = $m.MemUsage
+                    pids = $m.PIDs; cpu_texto = $m.CPUPerc; memoria_texto = $m.MemUsage; hora_fin = $horaFin
                 } | Export-Csv -LiteralPath $rutaRec -Append -NoTypeInformation -Encoding UTF8
             }
         }

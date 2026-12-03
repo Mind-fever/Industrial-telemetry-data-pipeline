@@ -1,0 +1,1 @@
+Observaciones guardadas en C:\Repos\Industrial-telemetry-data-pipeline\docs\validation\metrics-analysis\2026-12-02_201236-prueba-orquestador\streams.csv y C:\Repos\Industrial-telemetry-data-pipeline\docs\validation\metrics-analysis\2026-12-02_201236-prueba-orquestador\consumidores.csv

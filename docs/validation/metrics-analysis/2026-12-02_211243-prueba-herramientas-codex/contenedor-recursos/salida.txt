@@ -1,0 +1,1 @@
+﻿Recursos guardados en C:\Repos\Industrial-telemetry-data-pipeline\docs\validation\metrics-analysis\2026-12-02_211243-prueba-herramientas-codex\contenedor-recursos. Muestras ausentes: 0. cobertura OOM completa: el observador de eventos corrió desde 2026-12-02T21:13:04.498-03:00 hasta el final. Eventos oom: 0 (del proyecto: 0).

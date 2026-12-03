@@ -1,0 +1,1 @@
+Recursos guardados en C:\Repos\Industrial-telemetry-data-pipeline\docs\validation\metrics-analysis\2026-12-02_201236-prueba-orquestador. Muestras ausentes: 0. cobertura OOM completa: el observador de eventos corri¢ desde 2026-12-02T20:12:58.393-03:00 hasta el final. Eventos oom: 0 (del proyecto: 0).

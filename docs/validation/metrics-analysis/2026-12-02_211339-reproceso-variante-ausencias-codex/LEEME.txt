@@ -1,0 +1,14 @@
+﻿Reprocesamiento de 2026-12-02_201236-prueba-orquestador-variante-ausencias con analizar-regimen.ps1 después de la revisión de Codex del paso 1 de A13 (02/12/2026): cobertura de latencia por fuente, «sin muestra de la fuente» e intervalo del cgroup separado de la ventana nominal. La carpeta original no se tocó y queda como referencia.
+
+Entradas copiadas (SHA-256 igual al original):
+- linea-de-tiempo.csv 6EDF6EDB189828655D4A3A0D0F33B2B0DA2F30B2CE409AD90DD52F1BFB0FBC92
+- influx-contadores.csv B506371FDCFB39E3FDDEEE02E314CB4C53AC6F7CF43735ABAE8674D3180E2665
+- influx-latencia.csv 426796ACE1BD12CDFF1F761BEF69E135D9AA937F74A8159FA9CF543F7422CB8F
+- influx-telemetria-conteo.csv 074FC8A0BE90E96370E535D6BF801A87AADD22668DAC259D73E75A3E36562A24
+- recursos.csv F68AC670EBA16E1DEE87D89AFFF2D593D9AC08573248CBC27ECA16E131387478
+- contenedores.csv 30F3D75CB9C420E0ED1A182ED5B1B9D35FB6621BED878395D127481DF7BA84DE
+- cgroup-inicio.csv 0EAC32A6DBB1A7EC805751C06707637A66DCF489886DC10DA3BEAC94D5617930
+- cgroup-fin.csv 9F45A1B216D14CFA53DF5B86E000E5C1933F6685A7881DF3F518F19E5F2D32E5
+- consumidores.csv 54C4D83577B6861DB228E320EDA85800DEB0FA01786964A4F0791C5626D95A41
+
+Las entradas de la variante son copias de la prueba corta con filas quitadas a mano (ver el LEEME.txt de la variante original).

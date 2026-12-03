@@ -1,0 +1,8 @@
+﻿proyecto: prueba-a13-orquestador
+estabilización: 120 s pedidos, desde el arranque de los simuladores
+medición: 300 s pedidos; efectiva 300.012 s (de la marca de inicio a la de fin)
+recursos: una toma de docker stats cada 5 s más lo que tarda la toma
+revision: 53bcec9c3add2a83032c98ec8b08a9d89b3234d5 (archivos con cambios sin commit: 9)
+inicio: 2026-12-02T20:12:38.279-03:00
+fin: 2026-12-02T20:22:12.161-03:00
+resultado: completa

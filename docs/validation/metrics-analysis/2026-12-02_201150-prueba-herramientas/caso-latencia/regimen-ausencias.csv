@@ -1,0 +1,4 @@
+﻿"que","serie","desde","hasta","cantidad","detalle"
+"muestra de contadores","persistencia|telemetria","2026-12-02T10:01:05.000-03:00","2026-12-02T10:01:25.000-03:00","1","dos observaciones separadas por 20 s (los bordes de la ventana cuentan como observación)"
+"muestra de contadores","persistencia|metricas","2026-12-02T10:01:05.000-03:00","2026-12-02T10:01:25.000-03:00","1","dos observaciones separadas por 20 s (los bordes de la ventana cuentan como observación)"
+"muestra de métricas de la persistencia","latencia","2026-12-02T10:01:05.000-03:00","2026-12-02T10:01:15.000-03:00","1","tomas separadas por 20 s"

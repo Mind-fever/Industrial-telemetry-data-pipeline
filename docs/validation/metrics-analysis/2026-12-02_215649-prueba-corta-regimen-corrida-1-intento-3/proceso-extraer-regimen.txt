@@ -1,0 +1,1 @@
+﻿Extraído en C:\Repos\Industrial-telemetry-data-pipeline\docs\validation\metrics-analysis\2026-12-02_215649-prueba-corta-regimen-corrida-1-intento-3: 240 muestras de contadores, 86 de latencia, puntos de telemetría de 2 fuentes

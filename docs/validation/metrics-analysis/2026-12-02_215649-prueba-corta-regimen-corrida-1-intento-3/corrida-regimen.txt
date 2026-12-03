@@ -1,0 +1,8 @@
+﻿proyecto: prueba-a13-lanzador-1-i3
+estabilización: 120 s pedidos, desde el arranque de los simuladores
+medición: 300 s pedidos; efectiva 300.003 s (de la marca de inicio a la de fin)
+recursos: una toma de docker stats cada 5 s más lo que tarda la toma
+revision: 53bcec9c3add2a83032c98ec8b08a9d89b3234d5 (archivos con cambios sin commit: 9)
+inicio: 2026-12-02T21:56:51.358-03:00
+fin: 2026-12-02T22:06:26.407-03:00
+resultado: completa

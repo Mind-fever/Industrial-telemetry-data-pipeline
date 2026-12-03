@@ -1,0 +1,5 @@
+Primera prueba corta de punta a punta de A13 (02/12/2026): 120 s de estabilización y 300 s de medición en prueba-a13-orquestador. Terminó con código 0 y el análisis observado.
+
+Esta corrida usó la primera versión de cgroup-recursos.ps1, que leía el cgroup con docker exec dentro de cada contenedor. Eso le carga al contenedor medido la memoria y la CPU del sh y del cat. Entre las dos lecturas, el máximo de memoria del cgroup subió en los seis contenedores del middleware: NATS 5,57 MiB, InfluxDB 3,27, adaptador Modbus 0,08, adaptador MQTT 1,02, núcleo 0,35 y persistencia 2,08 (Grafana, 0). Con esa lectura no se puede separar lo que subió por el pipeline de lo que subió por la lectura misma. Por eso cgroup-recursos.ps1 pasó a leer desde afuera, con un contenedor auxiliar que monta la jerarquía de cgroups en solo lectura (scripts/README.md, A13, paso 1). La prueba corta se repitió con esa versión.
+
+Esta carpeta queda como evidencia del cambio: sus cgroup-*.csv y la columna "memoria_max_en_ventana" de regimen-recursos.csv no se usan. Las tasas, la latencia y el muestreo de docker stats no dependen de cómo se lee el cgroup.

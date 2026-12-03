@@ -1,0 +1,3 @@
+﻿cgroup (inicio) en C:\Repos\Industrial-telemetry-data-pipeline\docs\validation\metrics-analysis\2026-12-02_211243-prueba-herramientas-codex\contenedor-detenido\cgroup-inicio.csv: 0 de 2 observados
+  nucleo: sin observación: el contenedor no corre (Status=exited)
+  nats: sin observación: el proyecto no tiene el servicio nats

@@ -1,0 +1,16 @@
+﻿hora: 2026-12-02T20:12:44.974-03:00
+procesador: 13th Gen Intel(R) Core(TM) i5-1345U, 10 núcleos, 12 hilos, 1600 MHz nominales
+memoria del equipo: 15.69 GiB
+sistema: Microsoft Windows 11 Pro 10.0.26300, 64 bits
+Docker: 27.5.1 en Docker Desktop
+máquina de Docker: kernel 5.15.167.4-microsoft-standard-WSL2, arquitectura x86_64, 12 CPU y 7.61 GiB de memoria asignados, cgroup v1 (cgroupfs)
+imagen de adaptador-modbus: linux/amd64
+imagen de adaptador-mqtt: linux/amd64
+imagen de grafana: linux/amd64
+imagen de influxdb: linux/amd64
+imagen de mosquitto: linux/amd64
+imagen de nats: linux/amd64
+imagen de nucleo: linux/amd64
+imagen de persistencia: linux/amd64
+imagen de simulador-modbus: linux/amd64
+imagen de simulador-mqtt: linux/amd64

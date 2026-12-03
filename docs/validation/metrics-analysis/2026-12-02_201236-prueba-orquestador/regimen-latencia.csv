@@ -1,0 +1,3 @@
+﻿"fuente","ventanas","observadas","sin_observaciones","solo_excluidas","muestras_ausentes","cobertura_pct","eventos_validos","excluidas","media_ponderada_ms","maximo_ms","maximo_en","p95_por_ventana_min_ms","p95_por_ventana_mediana_ms","p95_por_ventana_max_ms","p50_por_ventana_mediana_ms","nota"
+"modbus-01","29","29","0","0","0","96.66","8700","0","65.241","126.977","2026-12-02T20:15:46.546-03:00 a 2026-12-02T20:15:56.545-03:00","95.606","112.225","122.034","63.227",""
+"mqtt-01","29","29","0","0","0","96.66","8700","0","70.241","169.911","2026-12-02T20:16:56.539-03:00 a 2026-12-02T20:17:06.539-03:00","105.946","114.782","150.89","69.882",""

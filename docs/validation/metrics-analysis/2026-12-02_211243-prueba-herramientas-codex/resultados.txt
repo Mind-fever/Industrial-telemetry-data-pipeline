@@ -1,0 +1,13 @@
+﻿PASA  corrida completa: tasas, latencia y recursos con los valores calculados a mano
+PASA  muestras de contadores ausentes: se señalan y la tasa acumulativa no cambia
+PASA  reinicio de un componente en la ventana: tasa sin observación e INCONCLUSO
+PASA  latencia: sin muestra de la fuente, solo excluidas y muestra de métricas ausente se distinguen
+PASA  latencia: falta solo una fila MQTT; baja solo la cobertura de MQTT y el período queda identificado
+PASA  recursos: toma incompleta fuera del pico conjunto y toma fallida señalada
+PASA  cgroup de otro contenedor al fin: CPU sin observación e INCONCLUSO
+PASA  recursos.csv sin hora_fin (formato de A12): se señala y se ubica cada toma por su hora
+PASA  el análisis no sobrescribe
+PASA  cgroup-recursos: lee la cuota, el límite y el cgroup del contenedor
+PASA  cgroup-recursos: servicio ausente y contenedor detenido quedan sin observación
+PASA  muestrear-recursos: cada toma lleva hora y hora_fin
+PASA  datos-estacion: equipo, máquina de Docker con cgroup y arquitectura de las imágenes

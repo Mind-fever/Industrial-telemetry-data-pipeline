@@ -1,0 +1,8 @@
+﻿"servicio","grupo","cuota_cpu_nucleos","limite_memoria_mib","tomas","cpu_media_muestreada_nucleos","cpu_max_muestreada_nucleos","memoria_media_muestreada_mib","memoria_max_muestreada_mib","memoria_max_muestreada_pct_limite","cgroup_intervalo_s","cgroup_cpu_media_nucleos","cgroup_cpu_media_pct_cuota","periodos_frenados_pct","tiempo_frenado_s","memoria_max_desde_creacion_mib","memoria_max_en_ventana","llegadas_al_limite","oom_kill","nota"
+"nats","middleware","0.5","192","12","0.1","0.1","50","50","26","","","","","","","","","","cgroup: sin observación (las dos lecturas no son del mismo contenedor y arranque)"
+"influxdb","middleware","0.5","352","12","0.2","0.2","208.3","300","85.2","120","0.2","40","1","0","20","no superó 20 MiB (máximo anterior a la ventana)","0","0",""
+"adaptador-modbus","middleware","0.25","32","12","0.02","0.02","10","10","31.2","120","0.1","40","1","0","22","22 MiB (el máximo subió durante la ventana)","0","0",""
+"adaptador-mqtt","middleware","0.25","32","12","0.02","0.02","11","11","34.4","120","0.1","40","1","0","22","22 MiB (el máximo subió durante la ventana)","0","0",""
+"nucleo","middleware","0.25","32","12","0.03","0.03","12","12","37.5","120","0.1","40","1","0","22","22 MiB (el máximo subió durante la ventana)","0","0",""
+"persistencia","middleware","0.25","32","12","0.03","0.03","13","13","40.6","120","0.1","40","1","0","22","22 MiB (el máximo subió durante la ventana)","0","0",""
+"grafana","aparte","1","512","12","0.01","0.01","100","100","19.5","120","0.4","40","1","0","20","no superó 20 MiB (máximo anterior a la ventana)","0","0",""

@@ -1,0 +1,4 @@
+﻿"hora","servicio","contenedor","estado","cpu_pct_100_es_un_nucleo","limite_cpu_pct_100_es_un_nucleo","memoria_bytes","limite_memoria_bytes","pids","cpu_texto","memoria_texto","hora_fin"
+"2026-12-02T20:12:09.329-03:00","nucleo","prueba-a13-herramientas-nucleo-1","running","26.30","25","339968","33554432","1","26.30%","332KiB / 32MiB","2026-12-02T20:12:11.332-03:00"
+"2026-12-02T20:12:12.365-03:00","nucleo","prueba-a13-herramientas-nucleo-1","running","24.62","25","339968","33554432","1","24.62%","332KiB / 32MiB","2026-12-02T20:12:14.383-03:00"
+"2026-12-02T20:12:15.395-03:00","nucleo","prueba-a13-herramientas-nucleo-1","running","24.64","25","339968","33554432","1","24.64%","332KiB / 32MiB","2026-12-02T20:12:17.397-03:00"

@@ -1,0 +1,7 @@
+﻿escenario: prueba-corta-regimen
+corrida: 1
+intento: 3
+proyecto: prueba-a13-lanzador-1-i3
+estabilización: 120 s
+medición: 300 s
+intentos anteriores de esta corrida: detenidos antes de medir, con sus proyectos y volúmenes conservados (motivos en la bitácora del lanzador, fuera del repositorio)

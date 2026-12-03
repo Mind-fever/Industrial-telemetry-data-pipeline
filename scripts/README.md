@@ -568,3 +568,142 @@ Once hallazgos, verificados por Santiago contra el código y aplicados todos, ca
 - Las corridas del orquestador duraron unos 13 a 15 minutos cada una. El escenario de 1 h no se probó entero: su procesamiento sí, con la prueba de escala.
 - La escala usa una sola fuente (Modbus por el pcap). Los mensajes MQTT a esa escala se midieron solo en `perfilar.ps1`.
 - `metricas-del-corte.ps1` no se midió a la escala de 1 h. Se esperan unas 6.000 muestras, con pocos grupos.
+
+# A13, paso 1. Herramientas del análisis de métricas
+
+Plan aprobado el 02/12/2026: tres corridas de régimen nominal de 60 minutos, con 5 minutos previos de estabilización, cada una en su proyecto Compose con volúmenes nuevos (`ensayo-a13-1`, `-2` y `-3`), tablero cerrado. Mide latencia de ingesta, eventos por segundo y recursos (anteproyecto, VII.B). El porcentaje persistido lo acreditó A11, y los tiempos de recuperación y el buffer, A12: en estas corridas no hay capturas de red, que cargarían la estación.
+
+## Qué se decidió
+
+**Ventana de medición (`corrida-regimen.ps1`):** dos marcas explícitas en `linea-de-tiempo.csv`, "Inicio de la medición" y "Fin de la medición", con la hora de la estación. La estabilización queda antes (desde el arranque de los simuladores) y el drenaje, después (simuladores detenidos, adaptadores con `pendientes` en 0). Recursos, tasas y latencia se calculan solo dentro de esas marcas.
+1. Configuración efectiva con 0 diferencias y datos de la estación (`datos-estacion.ps1`).
+2. Simuladores detenidos y drenaje: la corrida empieza desde un estado quieto, como en A12.
+3. Observadores: `muestrear-recursos.ps1` (una toma cada 5 s más lo que tarda `docker stats`) y `observar-streams.ps1` (cada 10 s). Se espera su primer archivo.
+4. Simuladores en marcha y estabilización.
+5. Marca de inicio y lectura del cgroup (`cgroup-recursos.ps1 -Momento inicio`).
+6. Medición, marca de fin y lectura del cgroup de fin.
+7. Simuladores detenidos y drenaje, fuera de la ventana. Terminan los observadores.
+8. Logs, extracción de InfluxDB (`extraer-regimen.ps1`) y análisis (`analizar-regimen.ps1`, solo con archivos: se puede repetir sin servicios).
+
+El orquestador copia las funciones de espera, lanzamiento y drenaje de `corrida-corte.ps1` sin la parte del corte, para no tocar el script con que se hicieron los ensayos de A12. Termina con código 0 si la corrida está completa y el análisis observado, 2 si el análisis quedó INCONCLUSO y 1 si la corrida no sirve.
+
+**Cobertura:** cada número dice qué intervalo entró en el cálculo.
+- **Tasas:** de la primera a la última muestra de contadores dentro de la ventana. Cada componente publica cada 10 s, así que quedan afuera hasta unos 10 s del principio y otros tantos del final.
+- **Latencia:** solo los períodos de la persistencia que caen enteros dentro de la ventana. Se informan dos coberturas sobre la misma ventana nominal, en segundos y en porcentaje: la de las tomas de la persistencia y la de cada fuente (sus períodos observados o con solo excluidas).
+- **Muestreo de recursos:** solo las tomas que empiezan y terminan dentro de la ventana. `muestrear-recursos.ps1` registra ahora `hora_fin` (cuando volvió `docker stats`), además de `hora` (cuando se pidió la toma). Las tomas que cruzan un borde se cuentan aparte. En un `recursos.csv` sin `hora_fin` (los de A12), cada toma se ubica por su `hora` y el análisis lo señala.
+- **cgroup:** su propio intervalo, de la lectura externa de inicio a la de fin, que no coincide con la ventana nominal: cada lectura empieza alrededor de 1 s después de su marca (en la prueba corta, de 20:15:02,692 a 20:20:03,385, con la ventana de 20:15:01,825 a 20:20:01,837). `linea-de-tiempo.csv` guarda las marcas de cada lectura ("Lectura externa del cgroup", con la hora de la estación y `/proc/uptime`), y el análisis informa ese intervalo aparte. La CPU media del cgroup corresponde al tiempo efectivo entre sus dos lecturas.
+
+**Tasa (pregunta 1):** la unidad es el evento de telemetría por segundo. Se distinguen:
+- la carga nominal prevista (30 lecturas/s por fuente, A8);
+- la observada en los adaptadores (`leidas`; una lectura es un evento cuando tiene mapeo);
+- los eventos publicados por el núcleo (`publicadas`);
+- los escritos por la persistencia (`escritos` del stream de telemetría).
+
+Cada tasa es el incremento del contador acumulativo entre la primera y la última muestra de la ventana, sobre el tiempo entre sus timestamps. Si el componente se reinició en la ventana (cambió `arranque`), la tasa es "sin observación". Se informan también la mínima y la máxima entre muestras consecutivas. El contraste es la cantidad de puntos de `telemetria` con timestamp dentro de la ventana (`influx-telemetria-conteo.csv`): son lecturas tomadas en la ventana, no escritas en ella, y sus timestamps son del reloj de Docker. Rechazos, descartes, pendientes, fallos de escritura, reentregas y el consumidor (`/jsz`) son controles que interpretan la corrida.
+
+**Latencia (pregunta 2):** la persistencia resume cada 10 s lo que confirmó desde su toma anterior (`cmd/persistencia/latencia.go` y `tomador.go`), con el mismo timestamp para los contadores y la latencia. La muestra con timestamp p cubre el período (q, p], con q la toma anterior. Las tomas salen de los contadores de la persistencia y de las muestras de latencia. Se distinguen:
+- **observada:** la fuente tiene fila con eventos;
+- **sin muestra de la fuente:** la persistencia tomó la muestra (hay contadores en ese instante) y la fuente no tiene fila. La toma acredita que hubo un resumen, pero no cuántos eventos de esa fuente hubo, así que no se afirma "sin observaciones" (revisión de Codex). El período queda en `regimen-ausencias.csv` ("muestra de latencia de la fuente", serie `latencia <fuente>`) y no entra en la cobertura de esa fuente;
+- **solo excluidas:** fila con `eventos` en 0 y `excluidas` mayor que 0 (observaciones fuera del rango de `time.Duration`). El período se observó y cuenta para la cobertura de la fuente, pero no aporta latencia a la media ni a los percentiles;
+- **muestra de métricas ausente:** dos tomas separadas por más de 15 s. La toma que sigue resume solo desde la anterior que se tomó, y esa no se conoce: su período se toma como sus últimos 10 s y el resto cuenta como ausente (redondeo(separación / 10 s) − 1).
+
+Por fuente se informan:
+- la media ponderada por eventos válidos: suma de `media_ns` × `eventos` sobre la suma de `eventos`, exacta salvo el truncado a nanosegundos de cada media;
+- el máximo observado, con su ventana;
+- una síntesis de los p95 por ventana (mínimo, mediana y máximo), rotulada "síntesis de las ventanas, no un p95 de la corrida": los percentiles de ventanas distintas no se combinan.
+
+**Recursos (pregunta 3):** cada uno de los seis contenedores del middleware (NATS, InfluxDB, los dos adaptadores, el núcleo y la persistencia) contra su cuota efectiva (`contenedores.csv`), y el conjunto contra el presupuesto de A4, 4.7 (672 MiB y 2 núcleos). Grafana va aparte; Mosquitto y los simuladores, fuera.
+- **Muestreo (`docker stats`):** CPU y memoria medias y máximas por contenedor. El pico conjunto es la suma de los seis en cada toma completa (los seis corriendo con dato), el máximo. Una toma incompleta queda fuera y se señala. El pico que encuentra el muestreo depende de su intervalo.
+- **cgroup (`cgroup-recursos.ps1`):** el detalle va en el párrafo que sigue.
+
+**cgroup v1:** Docker Desktop de la estación usa cgroup v1 (`docker info`: `CgroupVersion 1`, kernel `5.15.167.4-microsoft-standard-WSL2`), así que no hay `memory.peak` de cgroup v2. Los siete contenedores se leen desde afuera, con un solo comando, en un contenedor auxiliar descartable (`alpine:3.24.4`, la base de las imágenes propias, fijada por digest, sin red) que monta la jerarquía de cgroups de la máquina de Docker en solo lectura (`/sys/fs/cgroup`). De cada contenedor, en `/docker/<ID>` de cada controlador, se lee:
+- `cpuacct.usage`: los ns de CPU usados desde que arrancó el contenedor;
+- `cpu.stat`: `nr_periods`, `nr_throttled` y `throttled_time`. Son los períodos de 100 ms de la cuota (`cpu.cfs_quota_us` / `cpu.cfs_period_us`) y cuántos terminaron con el contenedor frenado;
+- `memory.max_usage_in_bytes`: el máximo histórico desde la creación del cgroup, del uso total (caché de archivos y memoria del kernel incluidas). El auxiliar monta la jerarquía en solo lectura, así que el máximo se conserva y no se reinicia;
+- `memory.failcnt`: los encuentros con el límite de memoria (cada vez que una carga de memoria chocó con el límite y el kernel tuvo que liberar, por ejemplo, caché). No es una terminación;
+- `oom_kill` de `memory.oom_control`: las terminaciones de procesos por falta de memoria (OOM);
+- `memory.usage_in_bytes`, `memory.limit_in_bytes`, los equivalentes `memsw` y la caché de `memory.stat`;
+- `/proc/uptime` de la máquina de Docker, antes y después de las siete lecturas: el mismo reloj que cuenta la CPU, con centésimas de segundo. En la prueba, las siete lecturas entraron en 80 ms.
+
+- **CPU media del intervalo del cgroup:** el incremento de `cpuacct.usage` sobre el tiempo de `/proc/uptime` entre las dos lecturas, tomando el punto medio de cada una. Corresponde a ese intervalo, no a la ventana nominal. Solo se calcula si las dos lecturas son del mismo contenedor y del mismo arranque: el mismo ID, el mismo `State.StartedAt` y una ruta de cgroup que termina en ese ID. Si no, queda "sin observación".
+- **Máximo de memoria:** se guarda el máximo histórico en cada lectura. Si aumentó, el del fin es el "máximo alcanzado entre las dos lecturas del cgroup". Si quedó igual, entre las dos lecturas no se superó el máximo histórico inicial, y dos valores iguales no permiten determinar el pico exacto de ese intervalo. Para la ventana nominal vale el máximo muestreado de `docker stats`, y el total del middleware usa solo tomas enteras dentro de la ventana con datos válidos de los seis.
+- **Por qué desde afuera:** la primera versión leía con `docker exec` dentro de cada contenedor. Eso le carga al contenedor medido la memoria y la CPU del `sh` y del `cat`, y su máximo de memoria puede subir por la lectura misma. En la primera prueba corta (`2026-12-02_183309-prueba-orquestador`, con su `LEEME.txt`), el máximo de los seis contenedores del middleware subió entre las dos lecturas, entre 0,08 y 5,6 MiB, y con esa lectura no se puede separar la carga del pipeline de la de la lectura. Desde afuera no se crea ningún proceso dentro de los contenedores medidos.
+- **Qué mide cada memoria:** en esta estación, con cgroup v1, `docker stats` informa `memory.usage_in_bytes` menos `total_inactive_file` de `memory.stat`. Se comprobó el 02/12/2026 con NATS e InfluxDB de `prueba-a13-orquestador` (solo esos dos servicios arrancados), con tres pares de `docker stats` y lectura externa inmediata: NATS dio 6,13 MiB en `docker stats` y 6,13 a 6,14 MiB en el cálculo; InfluxDB, 62,11 y 62,11 MiB, y 60,86 y 60,86 MiB (la segunda toma coincidió con la lectura anterior, por la demora entre los dos comandos). El máximo histórico del cgroup, en cambio, es del uso total. En la prueba corta definitiva (`2026-12-02_201236-prueba-orquestador`), InfluxDB tiene:
+  - **máximo histórico del cgroup:** 150,6 MiB en la lectura de inicio (20:15:02,692) y 153,3 MiB en la de fin (20:20:02,763). Es uso total, con 94,7 MiB de caché en la lectura de fin;
+  - **uso sin la caché inactiva**, en la lectura de fin: 66,3 MiB (148,0 MiB de uso total menos `total_inactive_file`);
+  - **máximo muestreado de `docker stats`** en la ventana nominal: 66,4 MiB. La toma posterior más cercana a la lectura de fin (de 20:20:07,103 a 20:20:10,274, fuera de la ventana) dio 66,3 MiB.
+
+  En cgroup v1 la caché cuenta contra el límite del contenedor, y el kernel la libera cuando hace falta. Por eso un máximo histórico cercano al límite no es, por sí solo, una falta de memoria. Los encuentros con el límite se ven en `failcnt`, y las terminaciones por OOM, en `oom_kill`. (Los 126,6 y 47 MiB que figuraban antes eran de la primera prueba corta, leída con `docker exec`, y comparaban el uso total de una lectura con una toma de `docker stats` posterior. Se reemplazaron por las cifras de arriba.)
+
+**Una observación que falta nunca es un cero.** Las ausencias quedan en `regimen-ausencias.csv`, con qué falta, de qué serie, entre qué horas, cuántas y por qué:
+- muestras de contadores (huecos de más de 15 s, con los bordes de la ventana como observación);
+- muestras de métricas de la persistencia (latencia) y períodos sin muestra de una fuente;
+- tomas de `docker stats` fallidas (`muestras-ausentes.csv`) o incompletas;
+- `hora_fin` faltante.
+
+Con huecos, la tasa sigue siendo exacta, porque los contadores son acumulativos; lo que baja es la cobertura de la latencia. Si falta un número de una de las tres preguntas, el estado queda INCONCLUSO con el motivo. Esos números son una tasa, la latencia de una fuente, la CPU del cgroup de uno de los seis o el pico conjunto (ninguna toma completa).
+
+**Datos de la estación (`datos-estacion.ps1`):** procesador, núcleos, memoria del equipo, sistema y Docker. De la máquina de Docker registra el kernel de WSL, la arquitectura, la CPU y la memoria asignadas y la versión de cgroup, y de cada imagen del proyecto, su arquitectura. No registra el plan de energía ni la batería. El banco y la energía se comprueban antes de cada corrida y van solo a la bitácora del lanzador, fuera del repositorio (`.claude/a13/`, decisión de Santiago).
+
+**Trampas de PowerShell 5.1 encontradas al escribir estas herramientas:**
+- `R` es un alias de `Invoke-History`, y le gana a una función con ese nombre: la función de redondeo se llama `Redondear`.
+- Las variables no distinguen mayúsculas. `$ventanaS` y `$ventanas` eran la misma variable, igual que una constante `$S` y el `$s` de un `foreach`. Además, el parámetro `$Nombre` de `Prueba` tapaba la variable `$nombre` del script dentro del bloque de la prueba.
+- Un diccionario `[ordered]` indexado con una clave tomada de su propio `.Keys` intenta el indexador entero: se indexa con `[string]`.
+- Con `powershell -File`, el argumento `nucleo,nats` llega como un solo texto: `cgroup-recursos.ps1` lo separa.
+
+| Script | Qué hace | Archivos |
+|---|---|---|
+| `corrida-regimen.ps1` | La corrida completa, con las marcas de la ventana | `linea-de-tiempo.csv`, `procesos.csv`, `proceso-*.txt`, `<servicio>-corrida.log`, `corrida-regimen.txt` |
+| `cgroup-recursos.ps1` | Contadores del cgroup al inicio y al fin, leídos desde un contenedor auxiliar | `cgroup-<momento>.csv`, `cgroup-<momento>-crudo.txt` |
+| `datos-estacion.ps1` | Equipo y Docker | `estacion.txt` |
+| `extraer-regimen.ps1` | Contadores, latencia y conteo de telemetría de InfluxDB, con las respuestas crudas | `influx-contadores.csv`, `influx-latencia.csv`, `influx-telemetria-conteo.csv`, `influx-regimen/` |
+| `analizar-regimen.ps1` | Las tres preguntas, solo con archivos | `regimen-tasas.csv`, `regimen-latencia.csv`, `regimen-latencia-ventanas.csv`, `regimen-recursos.csv`, `regimen-ausencias.csv`, `regimen.txt` |
+| `muestrear-recursos.ps1` (A13) | Suma la columna `hora_fin` | `recursos.csv` |
+| `probar-herramientas-a13.ps1` | Las pruebas de esta sección | `resultados.txt` y una subcarpeta por caso |
+
+## Cómo se verifica
+
+`probar-herramientas-a13.ps1` tiene dos partes:
+- **`analisis`:** corre `analizar-regimen.ps1` sobre carpetas armadas con datos inventados de una corrida de 120 s, con el resultado esperado calculado a mano.
+  - Una corrida completa: tasas de 30, 60 y 60 por segundo, media ponderada de 54,839 ms (con una ventana de 100 eventos a 200 ms), pico conjunto de 396 MiB y CPU del cgroup de 0,8 de 2 núcleos.
+  - Una variante por cada observación que puede faltar: muestras de contadores ausentes; un reinicio; períodos de latencia sin muestra de la fuente, solo excluidas o con la muestra de métricas ausente; una sola fila MQTT faltante (la toma de la persistencia y la fila Modbus siguen; la cobertura de las tomas y la de Modbus quedan en 110 s y la de MQTT baja a 100 s, con el período identificado, y la media y los percentiles salen solo de las ventanas válidas); una toma incompleta y una fallida; un cgroup de otro contenedor; un `recursos.csv` sin `hora_fin`.
+  - Que el análisis no sobrescribe.
+- **`contenedores`:** usa un contenedor de juguete (`alpine:3.24.4`, la base de las imágenes propias) con 0,25 núcleos y 32 MiB sin swap, que gira sin parar.
+  - `cgroup-recursos.ps1` lee desde afuera la cuota, el límite y su cgroup, y entre dos lecturas da cerca de 0,25 núcleos, con períodos frenados.
+  - Un servicio ausente y un contenedor detenido quedan sin observación.
+  - La columna `hora_fin` de `muestrear-recursos.ps1`.
+  - `datos-estacion.ps1`, que tampoco registra la energía.
+
+**Pruebas:** 13 de 13 en `docs/validation/metrics-analysis/2026-12-02_211243-prueba-herramientas-codex`, con los casos de la revisión de Codex. La corrida anterior, `2026-12-02_201150-prueba-herramientas` (12 de 12), es de la versión previa del análisis.
+
+**Prueba corta de punta a punta (`2026-12-02_201236-prueba-orquestador`):** `corrida-regimen.ps1` con el stack real, en `prueba-a13-orquestador`: 120 s de estabilización y 300 s de medición (300,012 s efectivos). Terminó con código 0, "completa", con el análisis observado y 0 observaciones ausentes. Contesta las tres preguntas:
+- **Eventos por segundo:** 30,002 lecturas/s en cada adaptador, 60,004 eventos/s publicados por el núcleo y escritos por la persistencia (de 289,979 s, cobertura 96,66 %), y 29,999 por fuente en el contraste de InfluxDB. Sin rechazos, descartes ni reentregas.
+- **Latencia:** Modbus, media ponderada de 65,241 ms y máximo de 126,977 ms; MQTT, 70,241 y 169,911 ms. Son 29 ventanas observadas por fuente.
+- **Recursos:** CPU media del cgroup de los seis contenedores, 0,109 de 2 núcleos; pico conjunto muestreado de memoria, 137,6 de 672 MiB. Ninguno llegó al límite de memoria y no hubo OOM. El núcleo quedó frenado por la cuota en el 0,08 % de los períodos.
+
+`docker stats` tomó una muestra cada 8,4 s en promedio, con 5 s pedidos. En la ventana, solo subió el máximo de memoria del cgroup de InfluxDB (su caché); el de los demás no superó el anterior.
+
+**Observación ausente sobre datos reales:** `2026-12-02_201236-prueba-orquestador-variante-ausencias` copia los archivos de entrada de esa prueba, quita a mano muestras de contadores, una toma de la persistencia, una fila de latencia de MQTT y una fila de `docker stats`, y corre `analizar-regimen.ps1` (el detalle está en su `LEEME.txt`). Las cinco ausencias quedan en `regimen-ausencias.csv` con su intervalo. La tasa no cambia y lleva la nota, la latencia baja de cobertura y el pico conjunto informa la toma incompleta.
+
+**La primera prueba corta (`2026-12-02_183309-prueba-orquestador`)** usó la lectura del cgroup con `docker exec` y queda como evidencia del cambio (su `LEEME.txt`).
+
+**Reprocesamiento después de la revisión de Codex:** `.claude/a13/reprocesar.ps1` copia las entradas guardadas (con el SHA-256 comprobado) a una carpeta nueva y corre el análisis actual. Los originales quedan como referencia.
+- `2026-12-02_211338-reproceso-prueba-orquestador-codex`: las mismas tasas (`regimen-tasas.csv` idéntico), medias, máximos y p95. Cobertura: tomas de la persistencia 289,979 s (96,66 %), Modbus 289,979 s y MQTT 289,979 s.
+- `2026-12-02_211339-reproceso-variante-ausencias-codex`: el período MQTT sin fila pasa de "sin observaciones" a "sin muestra de la fuente". Las tomas de la persistencia y Modbus cubren 279,979 s (93,32 %), y MQTT, 269,981 s (89,99 %): antes la cobertura era una sola, 93,32 %, para las dos fuentes. Las medias y los percentiles no cambian.
+
+**Lanzador (`.claude/a13/regimen.ps1`, fuera del repositorio):** separa la corrida lógica (1, 2, 3) del intento. Cada intento usa el proyecto `<prefijo>-<corrida>-i<intento>`, con volúmenes nuevos: el número de intento es el primero cuyo proyecto no tiene contenedores ni volúmenes. Si el banco (más de 16 s) o la energía rechazan después de levantar el proyecto, el intento termina antes de medir. Su proyecto se detiene con `stop`, comprobando el código, y conserva los volúmenes. El intento siguiente de la misma corrida levanta otro proyecto, hasta `-MaxIntentos`. Comprueba el código de `docker ps`, `docker ps -a`, `docker volume ls`, `docker compose up` y `stop` y del banco: una consulta que falla termina la serie, porque no acredita una lista vacía. Si corre un contenedor de otro proyecto, la serie termina y lo nombra. La bitácora (fuera del repositorio) registra la corrida, el intento, el proyecto y el motivo de cada detención. El banco y la energía quedan solo ahí. La carpeta de un intento que mide lleva el nombre `<escenario>-corrida-<n>-intento-<k>` y un `intento.txt` con la corrida, el intento, el proyecto y los argumentos. `-RechazarBancoEnIntento` simula un rechazo del banco en esos intentos, para probar el reintento: el banco corre igual y su valor real queda en la bitácora. `.claude/a13/registrar-tarea.ps1` registra la tarea con la ventana visible y muestra los argumentos efectivos antes de lanzarla.
+- **Primer lanzamiento de la tarea de prueba (21:15:00):** terminó en el primer control con "docker ps falló (código 1)". `--format '{{.Names}}|{{.Label "com.docker.compose.project"}}'` llega mal desde PowerShell 5.1, que pasa mal las comillas internas a un programa nativo (`function "com" not defined`). Comprobar el código lo atajó: sin esa comprobación, la lista habría quedado vacía. Ahora se pide `{{.Labels}}` y se busca la etiqueta del proyecto.
+- **Segundo lanzamiento (21:15:43):** terminó en el primer control nombrando `pp-ucse-martinez-db-1`, un contenedor de otro proyecto en marcha. No creó proyecto ni volúmenes.
+
+**Límites de esta verificación:**
+- La prueba corta duró 5 minutos de medición. La hora entera no se probó, aunque el volumen del análisis es pequeño: unas 2.200 muestras de contadores y unas 3.000 filas de `docker stats`.
+- **Regla del banco (decisión de Santiago, 02/12/2026):** `banco-comparar.ps1` no se toca. En el tercer lanzamiento (21:34:47), el intento 1 midió 13,5 y 15,1 s, pero el banco terminó con código 1 por `System.OutOfMemoryException` en su comparación final, la que corre después de medir los dos tiempos. Con la regla de entonces el lanzador frenó, y el intento quedó interrumpido antes de medir. Ahora el lanzador evalúa el banco con `Evaluar-Banco` (`.claude/a13/banco.ps1`):
+  - exige los dos tiempos del mismo intento y una variante de 16 s o menos (si es mayor, se aplica el rechazo habitual por rendimiento);
+  - frena si el banco informa diferencias entre las salidas, si terminó con otro error o si terminó con código 0 sin la línea de la comparación;
+  - acepta solo una excepción: la falta de memoria conocida después de los dos tiempos. En ese caso anota en la bitácora los dos tiempos, el código de salida y "comparación final incompleta por falta de memoria".
+
+  `.claude/a13/probar-banco.ps1` la prueba con 10 casos controlados, 10 de 10 (`.claude/a13/probar-banco-resultados.txt`). Incluyen la salida real del intento 1 (se acepta) y los mismos tiempos con otra excepción (se frena).
+- **Cuarto lanzamiento (21:50:55), con `-RechazarBancoEnIntento 2`:**
+  - **Intento 2** (`prueba-a13-lanzador-1-i2`): el banco real dio 12,1 y 14,7 s, con código 0 y la comparación completa sin diferencias. Después se aplicó el rechazo simulado y el intento se detuvo antes de medir.
+  - **Intento 3** (`prueba-a13-lanzador-1-i3`, otro proyecto con volúmenes nuevos): su banco dio 11,4 y 13,5 s, con código 0 y la comparación completa. La energía pasó (enchufada, modo "Mejor rendimiento") y el intento midió. El resultado está en `2026-12-02_215649-prueba-corta-regimen-corrida-1-intento-3`, con 120 s de estabilización y 300,003 s de medición: código 0, "completa", análisis observado y 0 ausencias.
+  - Los proyectos de los tres intentos quedaron detenidos con sus volúmenes.

@@ -1,0 +1,8 @@
+﻿"servicio","grupo","cuota_cpu_nucleos","limite_memoria_mib","tomas","cpu_media_muestreada_nucleos","cpu_max_muestreada_nucleos","memoria_media_muestreada_mib","memoria_max_muestreada_mib","memoria_max_muestreada_pct_limite","cgroup_intervalo_s","cgroup_cpu_media_nucleos","cgroup_cpu_media_pct_cuota","periodos_frenados_pct","tiempo_frenado_s","memoria_max_desde_creacion_mib","memoria_max_en_ventana","llegadas_al_limite","oom_kill","nota"
+"nats","middleware","0.5","192","35","0.0443","0.06","27.9","29.9","15.6","300.08","0.0429","8.6","0","0","50.4","no superó 50.4 MiB (máximo anterior a la ventana)","0","0",""
+"influxdb","middleware","0.5","352","35","0.0051","0.0114","65","66.4","18.9","300.08","0.0049","1","0","0","153.3","153.3 MiB (el máximo subió durante la ventana)","0","0",""
+"adaptador-modbus","middleware","0.25","32","35","0.0072","0.0122","10.9","11.1","34.7","300.08","0.0073","2.9","0","0","21.2","no superó 21.2 MiB (máximo anterior a la ventana)","0","0",""
+"adaptador-mqtt","middleware","0.25","32","35","0.0089","0.0191","9.6","10.2","31.9","300.08","0.0089","3.6","0","0","19.5","no superó 19.5 MiB (máximo anterior a la ventana)","0","0",""
+"nucleo","middleware","0.25","32","35","0.0233","0.038","10.7","10.8","33.8","300.08","0.0231","9.2","0.08","0.041","24.8","no superó 24.8 MiB (máximo anterior a la ventana)","0","0",""
+"persistencia","middleware","0.25","32","35","0.0227","0.0303","12.3","12.5","39","300.08","0.022","8.8","0","0","27.2","no superó 27.2 MiB (máximo anterior a la ventana)","0","0",""
+"grafana","aparte","1","512","35","0.0055","0.0258","117","117.1","22.9","300.08","0.0052","0.5","0","0","378.5","no superó 378.5 MiB (máximo anterior a la ventana)","0","0",""
