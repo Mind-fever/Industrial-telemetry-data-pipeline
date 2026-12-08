@@ -1,8 +1,30 @@
-# A10. Módulo de persistencia y métricas
+# Módulo de persistencia y métricas (`cmd/persistencia`)
+
+## Estado actual
+
+**Qué es:** el componente que lleva los eventos de JetStream a InfluxDB. Consume `TELEMETRIA` con el consumidor durable `persistencia`, escribe cada evento en la medición `telemetria` y lo confirma recién después del 204 de InfluxDB. No transforma ni reintenta por su cuenta: ante un fallo común pide la reentrega con 2 s de demora, y un evento que no cumple el MDC recibe Term. Además crea el stream `METRICAS` y su consumidor, escribe las muestras de los cuatro componentes propios con su timestamp, calcula la latencia de ingesta y publica cada 10 s sus contadores, la latencia por fuente y el estado de NATS.
+
+**Archivos:** `main.go`, `lote.go`, `evento.go`, `metricas.go`, `monitoreo.go`, `tomador.go`, `influx.go` y `latencia.go`, con sus pruebas y `testdata/`. La muestra y el publicador están en `internal/metricas/`.
+
+**Cómo se ejecuta:** es el servicio `persistencia` de `docker-compose.yml` (32 MiB sin swap, 0,25 núcleos, sin puerto publicado). Arranca cuando el núcleo está sano y no espera a InfluxDB, porque tiene que seguir corriendo durante un corte de la base. Se levanta con el entorno (`docker compose up -d --build --wait`).
+
+**Cómo se verifica:** la verificación 1 del registro son las pruebas unitarias (`go test ./cmd/persistencia ./internal/metricas`). Las 2 a 9 cubren el ack después del 204, el corte de InfluxDB, el evento escrito y no confirmado, los rechazos y el reinicio de NATS; las 10 a 13, las métricas («Métricas (paso 2)», dentro de «Cómo se verifica»).
+
+**Límites conocidos:**
+- El timeout de escritura no cancela una escritura que InfluxDB ya recibió: ante una superposición, la copia cae sobre el mismo punto.
+- Un evento válido que InfluxDB rechaza siempre queda pendiente hasta que se corrija la causa y ocupa uno de los 500 lugares sin confirmar.
+- Una reentrega puede aportar dos observaciones de latencia, y los percentiles de ventanas distintas no se combinan.
+- El fallo común y el 400 genérico durante el aislamiento se comprueban solo con pruebas unitarias.
+
+## Registro de verificación
+
+Lo que sigue es el registro de la construcción y las verificaciones de la persistencia, con las fechas y los resultados de cada corrida.
+
+### A10. Módulo de persistencia y métricas
 
 La persistencia pide eventos al stream `TELEMETRIA`, los escribe en InfluxDB como puntos de la medición `telemetria` y confirma cada evento recién después de que InfluxDB respondió 204 (A4, 4.6; A5, 5.5; A6, 6.4). No transforma, no cambia el timestamp y no reintenta por su cuenta: la que vuelve a entregar es JetStream. Desde el paso 2 consume además el stream `METRICAS`, donde los cuatro componentes propios publican sus contadores cada 10 s, y escribe cada muestra con su propio timestamp (A4, 4.8; A6, 6.5). Las primeras secciones son las del paso 1; las métricas están en "Métricas (paso 2)".
 
-## Qué se decidió
+#### Qué se decidió
 
 **Consumidor:** pull y durable (`persistencia`), con ack explícito, espera de confirmación de 30 s, entregas sin límite y como máximo 500 eventos entregados sin confirmar. La persistencia solo crea su consumidor: el stream es del núcleo (A9) y nunca se reconfigura desde acá. Si el stream todavía no existe, espera.
 
@@ -33,7 +55,7 @@ Un 400 de InfluxDB 1.13.2 puede ser una escritura parcial: algunos puntos entrar
 
 **Recursos:** 32 MiB de memoria sin swap, 0,25 núcleos y `GOMEMLIMIT` de 28 MiB (A4, 4.7). Sin puerto publicado: `/salud` responde dentro de la red, y una InfluxDB caída no lo marca como enfermo, porque la persistencia tiene que seguir corriendo durante un corte.
 
-## Métricas (paso 2)
+#### Métricas (paso 2)
 
 **Muestra (`internal/metricas`):** un JSON con medición, etiquetas, campos enteros, campos reales y su propio timestamp, fijado al tomarla. Los campos van separados por tipo y cada productor los arma con tipos fijos, así un campo es siempre entero (`123i` en el formato de escritura) o siempre real, aunque valga 3 (la CPU de `/varz` llega sin decimales). Los enteros se decodifican directo a `int64` y nunca pasan por float64, que no representa exacto un entero mayor que 2^53. Una muestra con la misma clave como entero y como real, sin campos, con nombres fuera del alfabeto de A5, 5.3 o con el timestamp fuera de rango recibe Term. Si una muestra se reentrega, cae sobre el mismo punto.
 
@@ -63,7 +85,7 @@ Un 400 de InfluxDB 1.13.2 puede ser una escritura parcial: algunos puntos entrar
 
 Las muestras de una toma comparten su timestamp, también las de NATS (la consulta a `/varz` y `/jsz` termina hasta 2 s después), y el log de la toma lo escribe como `ts`. Si el monitoreo de NATS no responde, no hay muestra de NATS y suma `monitoreo_fallido`. Si en una ventana todas las observaciones de latencia de una fuente quedaron excluidas, la muestra lleva solo `eventos` (0) y `excluidas`, sin media ni percentiles. Una muestra sin timestamp o con `null` recibe Term (un 0 explícito es válido), y ninguna puede escribir en la medición `telemetria`.
 
-## Archivos
+#### Archivos
 
 | Archivo | Contenido |
 |---|---|
@@ -78,7 +100,7 @@ Las muestras de una toma comparten su timestamp, también las de NATS (la consul
 | `testdata/` | Respuestas reales de `/varz` y `/jsz` (18/11/2026) para las pruebas |
 | `../../internal/metricas/` | La muestra, el estado de conexión y el publicador |
 
-## Cómo se verifica
+#### Cómo se verifica
 
 Los comandos son de PowerShell y se corren desde la raíz del repositorio, con Docker Desktop abierto. Entre paréntesis, lo que se obtuvo el 18/11/2026.
 
@@ -118,7 +140,7 @@ Consulta "SELECT valor, unidad FROM telemetria WHERE activo='compresor-1' AND ti
 docker compose -p ensayo-a10 logs persistencia --tail 1
 ```
 
-(204. El stream avanzó una secuencia y quedó con 0 mensajes y 0 sin confirmar: el ack lo retiró. El punto tiene el mismo timestamp, 125 kPa. El log dice "InfluxDB respondió 204 ... se confirman 1 eventos". Repetida el mismo día después de la revisión de Codex, con el cliente que no sigue redirecciones: 204, la última secuencia pasó de 5612 a 5613 con 0 mensajes y 0 sin confirmar, el punto `1795054190218000000 125 kPa` y, a los 10 s, `recibidos=1 escritos=1 escrituras_204=1` y el resto de los contadores en 0.)
+(204. El stream avanzó una secuencia y quedó con 0 mensajes y 0 sin confirmar: el ack lo retiró. El punto tiene el mismo timestamp, 125 kPa. El log dice "InfluxDB respondió 204 ... se confirman 1 eventos". Repetida el mismo día después de la revisión externa, con el cliente que no sigue redirecciones: 204, la última secuencia pasó de 5612 a 5613 con 0 mensajes y 0 sin confirmar, el punto `1795054190218000000 125 kPa` y, a los 10 s, `recibidos=1 escritos=1 escrituras_204=1` y el resto de los contadores en 0.)
 
 **4. Ejemplo de A5 y dos mediciones separadas por 1 ns.**
 
@@ -177,7 +199,7 @@ Consulta "SELECT valor, activo FROM telemetria WHERE fuente='ensayo'"
 docker compose -p ensayo-a10 logs persistencia --tail 4
 ```
 
-(Term para las secuencias 33 y 35, con "faltan campos del MDC: [valor]" y "[timestamp]"; el log de ese día decía "evento descartado", y desde la revisión de Codex dice "Term enviado". Un 204 con 2 eventos: los puntos `valor-cero` con valor 0 y `timestamp-cero` en el instante 0. `terminados=2`, `escritos=2`. Pasar el JSON por la entrada estándar de PowerShell 5.1 le agrega una marca de orden de bytes: esos cuatro eventos, de un intento anterior, recibieron Term por ilegibles, que también es el comportamiento esperado.)
+(Term para las secuencias 33 y 35, con "faltan campos del MDC: [valor]" y "[timestamp]"; el log de ese día decía "evento descartado", y desde la revisión externa dice "Term enviado". Un 204 con 2 eventos: los puntos `valor-cero` con valor 0 y `timestamp-cero` en el instante 0. `terminados=2`, `escritos=2`. Pasar el JSON por la entrada estándar de PowerShell 5.1 le agrega una marca de orden de bytes: esos cuatro eventos, de un intento anterior, recibieron Term por ilegibles, que también es el comportamiento esperado.)
 
 Escritura parcial con eventos válidos. Una política de retención de 1 h como predeterminada hace que InfluxDB rechace un punto del 16/11 y acepte los actuales:
 
@@ -226,7 +248,7 @@ docker compose -p ensayo-a10 logs persistencia --tail 3
 
 Al terminar, `docker compose -p ensayo-a10 down` detiene el ensayo y conserva sus volúmenes. `docker compose -p ensayo-a10 down -v` los borra.
 
-### Métricas (paso 2)
+##### Métricas (paso 2)
 
 Se corren en otro proyecto de ensayo, `ensayo-a10-p2`, con volúmenes propios y el pipeline completo. Se baja antes el entorno principal (`docker compose stop`).
 
@@ -316,4 +338,4 @@ Q "SELECT mensajes, bytes FROM jetstream_stream WHERE stream='metricas' AND time
 
 Al terminar, `docker compose -p ensayo-a10-p2 down` detiene el ensayo y conserva sus volúmenes.
 
-Salvo la repetición de la verificación 3, las verificaciones 2 a 9 se corrieron antes de la revisión de Codex (redirecciones, 400 genérico, Term contado después del envío, latencia con valores extremos y registro del primer fallo al arrancar). Esos cambios están cubiertos por las pruebas unitarias; el comportamiento verificado en el ensayo no cambió. Dos comandos se ajustaron después de la corrida: la consulta de la verificación 6 filtra además por el timestamp de esa corrida, y la verificación 8 espera a que NATS esté sano antes de reanudar la persistencia (en la corrida, la persistencia se reanudó 5 s después del reinicio y conectó).
+Salvo la repetición de la verificación 3, las verificaciones 2 a 9 se corrieron antes de la revisión externa (redirecciones, 400 genérico, Term contado después del envío, latencia con valores extremos y registro del primer fallo al arrancar). Esos cambios están cubiertos por las pruebas unitarias; el comportamiento verificado en el ensayo no cambió. Dos comandos se ajustaron después de la corrida: la consulta de la verificación 6 filtra además por el timestamp de esa corrida, y la verificación 8 espera a que NATS esté sano antes de reanudar la persistencia (en la corrida, la persistencia se reanudó 5 s después del reinicio y conectó).

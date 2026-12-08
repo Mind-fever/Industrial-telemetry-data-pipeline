@@ -1,10 +1,4 @@
-# Configuración de Claude Code (local, no se sube)
-CLAUDE.md
-.claude/
-
 # Archivos temporales de Word (se crean al abrir un .docx)
 ~$*
 
-# Instrucciones para Codex (local, no se sube)
-AGENTS.md
 /docs/report/

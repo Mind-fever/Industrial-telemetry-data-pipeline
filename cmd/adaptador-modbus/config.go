@@ -28,8 +28,8 @@ type registro struct {
 	Tipo      string `yaml:"tipo"`
 }
 
-// tamanio devuelve cuántos registros de 16 bits ocupa cada tipo.
-var tamanio = map[string]int{
+// registrosPorTipo devuelve cuántos registros de 16 bits ocupa cada tipo.
+var registrosPorTipo = map[string]int{
 	"int16":  1,
 	"uint16": 1,
 	"uint32": 2,
@@ -64,7 +64,7 @@ func (c configuracion) validar() error {
 	}
 	ocupado := map[int]bool{}
 	for _, r := range c.Registros {
-		n, ok := tamanio[r.Tipo]
+		n, ok := registrosPorTipo[r.Tipo]
 		if !ok {
 			return fmt.Errorf("registro %d: tipo %q desconocido (int16, uint16 o uint32)", r.Direccion, r.Tipo)
 		}
@@ -94,7 +94,7 @@ func (c configuracion) bloque() (inicio uint16, cantidad int) {
 		if int(r.Direccion) < primero {
 			primero = int(r.Direccion)
 		}
-		if fin := int(r.Direccion) + tamanio[r.Tipo]; fin > ultimo {
+		if fin := int(r.Direccion) + registrosPorTipo[r.Tipo]; fin > ultimo {
 			ultimo = fin
 		}
 	}

@@ -12,9 +12,9 @@ import (
 	"github.com/Mind-fever/Industrial-telemetry-data-pipeline/internal/lectura"
 )
 
-// tamanioMaximo de una petición. Una lectura ocupa unos 150 bytes; el límite
+// maxCuerpo es el tamaño máximo de una petición. Una lectura ocupa unos 150 bytes; el límite
 // solo evita que un cuerpo enorme ocupe la memoria de un contenedor de 32 MiB.
-const tamanioMaximo = 64 << 10
+const maxCuerpo = 64 << 10
 
 // contadores del núcleo, acumulativos desde el arranque (A4, 4.8). Cada
 // petición termina en exactamente uno de los cinco últimos.
@@ -45,7 +45,7 @@ type servidor struct {
 func (s *servidor) recibir(w http.ResponseWriter, r *http.Request) {
 	s.c.recibidas.Add(1)
 
-	l, err := decodificar(http.MaxBytesReader(w, r.Body, tamanioMaximo))
+	l, err := decodificar(http.MaxBytesReader(w, r.Body, maxCuerpo))
 	if err != nil {
 		s.rechazar(w, fmt.Errorf("lectura ilegible: %w", err))
 		return

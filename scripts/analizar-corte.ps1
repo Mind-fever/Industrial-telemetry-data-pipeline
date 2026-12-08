@@ -7,7 +7,7 @@
 # simuladores detenidos (evento "Inicio de la ventana" de linea-de-tiempo.csv,
 # que escribe corrida-corte.ps1) hasta la hora del cierre guardado
 # (cierre-guardado.txt, guardar-cierre.ps1). La fija la corrida, no el
-# momento en que se corre el análisis (revisión de Codex del paso 1 de A12).
+# momento en que se corre el análisis (revisión externa del paso 1 de A12).
 # Como la corrida arranca con las fuentes quietas y termina después del
 # drenaje, todo punto de telemetría con timestamp en la ventana tiene que
 # corresponder a una identidad esperada.

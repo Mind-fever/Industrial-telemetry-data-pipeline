@@ -1,6 +1,6 @@
 # A13. Análisis de métricas y resultados: corridas y evidencia
 
-El entregable es `metrics-analysis.md`. Este README dice dónde está la evidencia de cada resultado y guarda el detalle técnico que no entra en el capítulo. Las herramientas (qué hace cada script, sus pruebas, la prueba corta y la revisión de Codex) están en `scripts/README.md`, sección "A13, paso 1".
+El entregable es `metrics-analysis.md`. Este README dice dónde está la evidencia de cada resultado y guarda el detalle técnico que no entra en el capítulo. Las herramientas (qué hace cada script, sus pruebas, la prueba corta y la revisión externa) están en `scripts/README.md`, sección "A13, paso 1".
 
 ## Corridas del entregable
 

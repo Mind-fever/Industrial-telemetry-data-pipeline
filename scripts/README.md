@@ -1,8 +1,62 @@
-# A10, paso 4. Scripts de medición y capacidades de los streams
+# Scripts de medición (`scripts/`)
+
+## Estado actual
+
+**Qué es:** los scripts de Windows PowerShell 5.1 que registran cada corrida de A10 a A13 y calculan sus resultados, más la imagen de captura de red y un script de Node.js para las figuras de Grafana. `nueva-corrida.ps1` crea la carpeta de cada corrida (`AAAA-MM-DD_HHMMSS-escenario`, con `-Base` y `-Escenario`), y los scripts de la corrida reciben esa carpeta con `-Carpeta`. La protección contra sobrescritura cubre los archivos de evidencia que el registro declara protegidos: `capturar-grafana.mjs`, por ejemplo, escribe su imagen con `writeFileSync` y puede reemplazar un archivo existente. Los scripts que miran contenedores reciben `-Proyecto`, y cada uno comprueba los puertos que usa: por ejemplo, `configuracion-efectiva.ps1` comprueba que 8222 lo publique el NATS del proyecto, y `contadores.ps1`, que 8086 lo publique su InfluxDB. Sin observación, el resultado es "sin observación" o "inconcluso", nunca un cero.
+
+| Archivo | Qué hace | Sección del registro |
+|---|---|---|
+| `comun.ps1` | Funciones compartidas: consultas a InfluxDB y a `/jsz`, puertos, comandos nativos con plazo y código de salida, mapeos, captura y decodificación, comparación de identidades, cierre | A10, A11 y A12 |
+| `nueva-corrida.ps1` | Crea la carpeta de la corrida | A10 |
+| `configuracion-efectiva.ps1` | Guarda la configuración efectiva, la compara con lo decidido y registra el tablero | A10 |
+| `muestrear-recursos.ps1` | `docker stats` periódico, estado de cada contenedor y eventos `oom` | A10 y A13 |
+| `observar-streams.ps1` | Streams y consumidores desde `/jsz` | A10 |
+| `medir-capacidad.ps1` | Corte de InfluxDB y regla de capacidad de los streams | A10 |
+| `hitos-corte.ps1` | Restablece InfluxDB y registra los hitos de la recuperación | A10 y A12 |
+| `capturar-red.ps1` | tcpdump en la red del núcleo o de Modbus; tshark decodifica | A11 y A12 |
+| `capturar-mqtt.ps1` | `mosquitto_sub` en el broker, con testigo | A11 |
+| `publicar-mqtt.ps1` | Publica un payload conocido con QoS 1, sin puntos previos, salvo repetición verificada con `-RepeticionDe` | A11 |
+| `contadores.ps1` | Última muestra de contadores, al inicio o al final | A11 |
+| `porcentaje-persistido.ps1` | Conjunto esperado, cierre y comparación con InfluxDB | A11 y A12 |
+| `captura/Dockerfile` | Imagen con tcpdump y tshark en versiones fijas | A11 |
+| `cortar-base.ps1` | Corta InfluxDB (`detener` o `pausar`) | A12 |
+| `decodificar-captura.ps1` | Decodifica después una captura pendiente | A12 |
+| `guardar-cierre.ps1` | Guarda el cierre con el ensayo levantado | A12 |
+| `capturar-metricas.ps1` | Captura `metricas.>` en el bus | A12 |
+| `corrida-corte.ps1` | Orquesta una corrida de corte | A12 |
+| `analizar-corte.ps1` | Sobrantes, tramos, vaciado, balances y primer fallo | A12 |
+| `metricas-del-corte.ps1` | Bus contra InfluxDB, huecos y ocupación de los streams | A12 |
+| `registrar-tablero.ps1` | Apertura y cierre del tablero | A12 |
+| `corrida-regimen.ps1` | Orquesta una corrida de régimen con su ventana | A13 |
+| `cgroup-recursos.ps1` | Contadores del cgroup, leídos desde afuera | A13 |
+| `datos-estacion.ps1` | Equipo y Docker | A13 |
+| `extraer-regimen.ps1` | Contadores, latencia y conteo de telemetría de InfluxDB | A13 |
+| `analizar-regimen.ps1` | Tasas, latencia y recursos, solo con archivos | A13 |
+| `probar-herramientas-a11.ps1`, `-a12`, `-a13` | Las pruebas de cada actividad | A11, A12 y A13 |
+| `capturar-grafana.mjs` | Captura un tablero de Grafana local con Chrome sin ventana, solo lectura | Sin sección: su uso está en el encabezado del archivo |
+
+**Cómo se ejecuta:** desde la raíz, con el proyecto de ensayo levantado (`docker compose -p <proyecto> up -d --build --wait`):
+
+```powershell
+$c = .\scripts\nueva-corrida.ps1 -Base docs\validation\<actividad> -Escenario <escenario>
+.\scripts\configuracion-efectiva.ps1 -Carpeta $c -Proyecto <proyecto> -Tablero cerrado
+```
+
+Los orquestadores (`corrida-corte.ps1`, `corrida-regimen.ps1`) lanzan los demás. Los procedimientos de cada ensayo están en los README de `docs/validation/`.
+
+**Cómo se verifica:** cada sección del registro tiene su «Cómo se verifica»: las verificaciones 20 a 24 y las pruebas de la revisión externa (A10); `probar-herramientas-a11.ps1` (A11, y como regresión en A12); `probar-herramientas-a12.ps1`, la prueba de escala y la prueba del orquestador (A12); `probar-herramientas-a13.ps1` y la prueba corta (A13). Las ejecuciones completas de los orquestadores son el escenario 1 de A12, con un corte de una hora (`docs/validation/resilience-tests/2026-12-01_192611-escenario1-stop-60min`), y la serie de A13, con una ventana nominal de una hora por corrida (las tres carpetas `*-regimen-60min-corrida-*` de `docs/validation/metrics-analysis/`).
+
+**Límites conocidos:** cada sección los declara. Entre ellos: la lectura de JSON del script no es la de Go; los instantes del pcap y de los logs salen del reloj de Docker Desktop; la protección contra sobrescritura no cubre dos scripts lanzados a la vez sobre el mismo archivo; y el restablecimiento de emergencia no cubre que se mate el orquestador desde afuera.
+
+## Registro de construcción y verificación
+
+Lo que sigue es el registro de cada script, en el orden en que se construyeron, con sus pruebas y los resultados de cada corrida.
+
+### A10, paso 4. Scripts de medición y capacidades de los streams
 
 Scripts de PowerShell (Windows PowerShell 5.1) para registrar cada corrida y dimensionar los dos streams. Los usan las verificaciones de A10 y las corridas de la Fase IV: A11 (`docs/validation/functional-tests/`), A12 (`resilience-tests/`) y A13 (`metrics-analysis/`). Las verificaciones de este paso no son ensayos formales: comprueban las herramientas y el dimensionamiento, y su evidencia queda en `docs/validation/a10-herramientas/`.
 
-## Qué se decidió
+#### Qué se decidió
 
 **Una carpeta por corrida:** `nueva-corrida.ps1` crea `AAAA-MM-DD_HHMMSS-escenario` dentro de la carpeta de la actividad y devuelve su ruta. Todos los scripts de la corrida reciben esa misma ruta con `-Carpeta` y guardan ahí sus propios archivos. Ninguno sobrescribe: si un archivo que va a escribir ya existe, se detiene con un aviso antes de tocarlo. Una repetición del ensayo usa otra carpeta. Cada archivo de salida tiene un solo escritor por corrida: `medir-capacidad.ps1` y `observar-streams.ps1` escriben los dos `streams.csv` y `consumidores.csv`, así que en una carpeta va uno u otro. La protección contra sobrescritura no cubre dos scripts lanzados a la vez sobre el mismo archivo. Las verificaciones 22 y 23 comparten carpeta porque escriben archivos distintos.
 
@@ -42,9 +96,9 @@ Scripts de PowerShell (Windows PowerShell 5.1) para registrar cada corrida y dim
 
 Si no existe el stream `TELEMETRIA` o el consumidor `persistencia`, o falta `ack_floor.stream_seq` o `state.last_seq`, la lectura queda "sin observación" (un 0 explícito es válido) y no se emite el hito. Un `docker compose start` fallido invalida ese intento de recuperación: el script lo registra y termina con código 1. `hitos.csv` ordena los hitos por instante, así queda el orden observado. Que se persistió todo el conjunto no lo afirma este script: lo comprueba A12 por identidades, valor, unidad y timestamp. Los instantes del log salen del reloj de Docker Desktop, que se sincroniza con el de la estación; los demás, del reloj de la estación.
 
-## Cómo se verifica
+#### Cómo se verifica
 
-Verificaciones de herramientas y dimensionamiento de A10, en el proyecto de ensayo `ensayo-a10-p4`, con volúmenes propios y el entorno principal bajado. Comandos corridos en Windows PowerShell 5.1, desde la raíz del repositorio. Corridas del 19/11/2026, horas de la estación (-03:00). Las verificaciones 20 a 24 se corrieron con la primera versión de los scripts; las correcciones de la revisión de Codex se probaron después con pruebas cortas (al final), sin repetir el corte largo. Los CSV y logs de cada corrida quedan como salieron.
+Verificaciones de herramientas y dimensionamiento de A10, en el proyecto de ensayo `ensayo-a10-p4`, con volúmenes propios y el entorno principal bajado. Comandos corridos en Windows PowerShell 5.1, desde la raíz del repositorio. Corridas del 19/11/2026, horas de la estación (-03:00). Las verificaciones 20 a 24 se corrieron con la primera versión de los scripts; las correcciones de la revisión externa se probaron después con pruebas cortas (al final), sin repetir el corte largo. Los CSV y logs de cada corrida quedan como salieron.
 
 ```powershell
 docker compose stop
@@ -148,7 +202,7 @@ Al terminar, `docker compose -p ensayo-a10-p4 down` detiene el ensayo y conserva
 
 **Una corrida de las verificaciones 22 y 23 falló y se descartó:** `medir-capacidad.ps1` leía el log del núcleo con `2>&1`, y en PowerShell 5.1, con `ErrorActionPreference` en `Stop`, cada línea de la salida de errores se vuelve un error que corta el script (el log de los componentes sale por ahí). Los scripts leen ahora los logs con `Ejecutar-Nativo` (`comun.ps1`), que además decodifica en UTF-8: sin eso, "respondió" llegaba como "respondi├│" y no se encontraba el primer 204. La carpeta de esa corrida, incompleta, se borró, y una prueba de 1 minuto fuera del repositorio confirmó la cadena antes de repetir.
 
-## Pruebas de la revisión de Codex
+#### Pruebas de la revisión externa
 
 Pruebas cortas de cada corrección, en PowerShell 5.1, sin repetir el corte largo. Para provocar un comando de Docker fallido se antepuso al `PATH` un `docker.cmd` de prueba (fuera del repositorio) que hace fallar una sola llamada y pasa las demás al Docker real.
 
@@ -169,11 +223,11 @@ Pruebas cortas de cada corrección, en PowerShell 5.1, sin repetir el corte larg
 
 (En la prueba de capacidad corta, las horas de las lecturas de rechazos salieron en UTC; después se pasaron a la hora local. Con el `docker.cmd` de prueba, el muestreo detiene el `cmd.exe` del observador y el `docker.exe` hijo sigue vivo: es un efecto del envoltorio, no del uso normal, donde el proceso es el propio `docker.exe`. El proyecto `ensayo-a10-p4b` se bajó con sus volúmenes conservados.)
 
-# A11, paso 1. Herramientas de las pruebas funcionales
+### A11, paso 1. Herramientas de las pruebas funcionales
 
 Scripts para armar, en cada corrida de A11, el conjunto esperado de identidades sin pasar por el middleware y compararlo con InfluxDB. Las corridas de A11 guardan su evidencia en `docs/validation/functional-tests/`, con la misma regla de una carpeta por corrida y ningún archivo sobrescrito.
 
-## Qué se decidió
+#### Qué se decidió
 
 **Lo esperado no sale del núcleo:** el valor, la unidad y el nombre canónico esperados salen del mapeo del repositorio (`Leer-Mapeo`) aplicado a lo observado antes del núcleo, nunca del evento que produjo el núcleo.
 - **Fuente MQTT:** lo que publicó la fuente, suscripto al broker con `mosquitto_sub` (`capturar-mqtt.ps1`). Es lo anterior al adaptador. Las lecturas se arman con las reglas del adaptador (`cmd/adaptador-mqtt/payload.go`): un campo numérico o booleano por lectura y ninguna si el timestamp no es RFC 3339 válido.
@@ -181,7 +235,7 @@ Scripts para armar, en cada corrida de A11, el conjunto esperado de identidades 
 
 **Captura y decodificación fuera del middleware:** tcpdump captura y tshark decodifica, en contenedores aparte. El de tcpdump comparte la red del contenedor observado (`--network container:...`); los dos corren sin límite y fuera del presupuesto de A4, 4.7, y no cambian el camino del dato ni los contenedores del ensayo. La imagen (`scripts/captura/Dockerfile`, `a11-captura:tcpdump-4.99.6-r1-tshark-4.6.9-r0`) fija, sobre la misma base que los componentes propios, cuatro paquetes de Alpine 3.24: `tcpdump=4.99.6-r1` y `libpcap=1.10.7-r0` (main), `tshark=4.6.9-r0` y `wireshark-common=4.6.9-r0` (community). Cada captura registra el nombre y el ID de la imagen y las versiones de tcpdump y de tshark. Alpine retira las revisiones viejas: si el build falla porque la versión ya no está, se fija la nueva, se cambia el nombre de la imagen en `comun.ps1` y se registra.
 
-**Por qué tshark (revisión de Codex):** el primer decodificador propio leía cada segmento TCP por separado. Una lectura cortada antes de `{"fuente":` desaparecía y la captura igual decía completa, y en Modbus las respuestas se unían a su pedido solo por número de transacción, así que dos conexiones con el mismo número se cruzaban. tshark rearma cada petición HTTP aunque llegue en varios segmentos y une cada respuesta Modbus con su pedido dentro de la misma conexión TCP (`modbus.request_frame`). Para Modbus hace falta indicarle el puerto con `-o mbtcp.tcp.port:5020`: con `-d` solo decodifica, sin distinguir pedido de respuesta.
+**Por qué tshark (revisión externa):** el primer decodificador propio leía cada segmento TCP por separado. Una lectura cortada antes de `{"fuente":` desaparecía y la captura igual decía completa, y en Modbus las respuestas se unían a su pedido solo por número de transacción, así que dos conexiones con el mismo número se cruzaban. tshark rearma cada petición HTTP aunque llegue en varios segmentos y une cada respuesta Modbus con su pedido dentro de la misma conexión TCP (`modbus.request_frame`). Para Modbus hace falta indicarle el puerto con `-o mbtcp.tcp.port:5020`: con `-d` solo decodifica, sin distinguir pedido de respuesta.
 
 **Una captura incompleta no da resultado:** cada captura termina con una línea `completa: si` o `completa: no (motivo)`. Es incompleta si:
 - falta la estadística de tcpdump, o el kernel descartó paquetes;
@@ -193,7 +247,7 @@ Scripts para armar, en cada corrida de A11, el conjunto esperado de identidades 
 
 `porcentaje-persistido.ps1` se niega a calcular con una captura que no diga `completa: si`.
 
-**Copias TCP de un pedido Modbus (A12, escenario 3):** si el simulador se detiene con un pedido en curso, el kernel del adaptador lo retransmite, y tshark no decodifica esas copias como Modbus. Se cuentan aparte (`copias-tcp-<servicio>.csv` y la línea "copias TCP de pedidos ya capturados (aparte)"), no como problema, solo si son verificables: misma conexión, mismos puertos de origen y destino, mismo número de secuencia y mismo contenido que un pedido Modbus capturado completo en una trama anterior. Un pedido cuenta como original solo si su segmento es una única unidad Modbus/TCP completa (cabecera MBAP con protocolo 0 y exactamente los bytes que indica su longitud); un pedido rearmado de varios segmentos no lo es. La hora no alcanza para excluir una trama. Un segmento faltante, datos con otro contenido o en otra secuencia, y la copia de un fragmento que tshark atribuye a un pedido ya rearmado en una trama anterior siguen siendo problemas (revisión de Codex, 02/12/2026). `Decodificar-Pcap` comprueba las rutas de `registros-modbus.csv`, `problemas-<servicio>.csv` y `copias-tcp-<servicio>.csv` antes de escribir cualquiera: si una existe, se detiene sin salida parcial. Pasó en la prueba corta de la saturación (`2026-12-01_235734-prueba-saturacion-1mib-buffer600-120s`): 15 copias de la transacción 554, mandada con el simulador ya detenido. Los reprocesamientos con esta regla están en `2026-12-02_003738-reproceso-prueba-saturacion-copias-tcp` y, después de la revisión de Codex, en `2026-12-02_024803-reproceso-prueba-saturacion-copias-tcp`.
+**Copias TCP de un pedido Modbus (A12, escenario 3):** si el simulador se detiene con un pedido en curso, el kernel del adaptador lo retransmite, y tshark no decodifica esas copias como Modbus. Se cuentan aparte (`copias-tcp-<servicio>.csv` y la línea "copias TCP de pedidos ya capturados (aparte)"), no como problema, solo si son verificables: misma conexión, mismos puertos de origen y destino, mismo número de secuencia y mismo contenido que un pedido Modbus capturado completo en una trama anterior. Un pedido cuenta como original solo si su segmento es una única unidad Modbus/TCP completa (cabecera MBAP con protocolo 0 y exactamente los bytes que indica su longitud); un pedido rearmado de varios segmentos no lo es. La hora no alcanza para excluir una trama. Un segmento faltante, datos con otro contenido o en otra secuencia, y la copia de un fragmento que tshark atribuye a un pedido ya rearmado en una trama anterior siguen siendo problemas (revisión externa, 02/12/2026). `Decodificar-Pcap` comprueba las rutas de `registros-modbus.csv`, `problemas-<servicio>.csv` y `copias-tcp-<servicio>.csv` antes de escribir cualquiera: si una existe, se detiene sin salida parcial. Pasó en la prueba corta de la saturación (`2026-12-01_235734-prueba-saturacion-1mib-buffer600-120s`): 15 copias de la transacción 554, mandada con el simulador ya detenido. Los reprocesamientos con esta regla están en `2026-12-02_003738-reproceso-prueba-saturacion-copias-tcp` y, después de la revisión externa, en `2026-12-02_024803-reproceso-prueba-saturacion-copias-tcp`.
 
 **El mismo caso en la captura del núcleo (comprobado el 02/12/2026, sin cambiar código):** `Lecturas-De-Pcap` también saltea una trama con `tcp.reassembled_in`, aunque apunte a una trama anterior. Se contaron, con la misma configuración de tshark (`-2 -n -d tcp.port==8080,http`, `Correr-Tshark`), las tramas que cumplen a la vez `tcp.len > 0`, sin `http.request` y con `tcp.reassembled_in` anterior a la trama actual, en las capturas del núcleo que sustentan resultados. Todas dieron 0. La columna "Tramas" cuenta las tramas con datos que devolvió tshark. En las nueve, cada una es una petición HTTP completa y su número coincide con el de lecturas decodificadas (`lecturas-nucleo.csv`): ninguna petición llegó fragmentada.
 
@@ -258,7 +312,7 @@ Si algo de eso no se cumple en el tiempo pedido, el resultado es INCONCLUSO.
 | `porcentaje-persistido.ps1` | Conjunto esperado, cierre, consulta y comparación | `esperadas.csv`, `persistido.csv`, `cierre.csv`, `porcentaje.txt`, y si hay, `faltantes.csv`, `no-validas.csv`, `no-interpretados.csv`, `cruce-mqtt.csv` |
 | `probar-herramientas-a11.ps1` | Las pruebas de esta sección | `resultados.txt` y una subcarpeta por caso |
 
-## Cómo se cierra una corrida de A11 (paso 4)
+#### Cómo se cierra una corrida de A11 (paso 4)
 
 Al terminar la ventana de observación:
 1. Dejar que terminen las capturas (`capturar-red.ps1` y `capturar-mqtt.ps1`).
@@ -276,7 +330,7 @@ docker compose -p ensayo-a11 stop simulador-modbus simulador-mqtt
 
 4. Volver a levantar los simuladores solo después.
 
-## Cómo se verifica
+#### Cómo se verifica
 
 Pruebas de las herramientas, sin el middleware ni un proyecto de ensayo, con el entorno principal bajado (la parte con contenedores usa 8086 y 8222). Corridas el 26/11/2026 en Windows PowerShell 5.1:
 
@@ -294,7 +348,7 @@ $c = .\scripts\nueva-corrida.ps1 -Base docs\validation\functional-tests -Escenar
   - dos conexiones Modbus con el mismo número de transacción y las respuestas en orden invertido: cada registro queda con la dirección de su pedido;
   - una conexión HTTP tomada por la mitad y un segmento perdido en medio de una petición: los dos van a problemas, y la petición completa de otra conexión se lee bien.
 - **Con contenedores descartables** (proyecto `prueba-a11-herramientas`, borrado al terminar; cada captura se espera por su archivo de lista, sin esperas fijas):
-  - `capturar-red` contra un servidor HTTP de juguete hecho con `nc`: cuatro lecturas exactas, con la captura completa. El corte de Codex, con el primer segmento terminado en `{"fu`, se rearma en una lectura y la captura queda completa.
+  - `capturar-red` contra un servidor HTTP de juguete hecho con `nc`: cuatro lecturas exactas, con la captura completa. El corte de la revisión externa, con el primer segmento terminado en `{"fu`, se rearma en una lectura y la captura queda completa.
   - `capturar-red` contra un servidor Modbus de juguete: cuatro registros unidos a su pedido, y una excepción informada como problema.
   - `capturar-mqtt` y `publicar-mqtt` contra un Mosquitto con la imagen del entorno:
     - lista por el testigo;
@@ -307,23 +361,23 @@ $c = .\scripts\nueva-corrida.ps1 -Base docs\validation\functional-tests -Escenar
     - corta con una captura incompleta.
   - `contadores` con una muestra escrita a mano.
 
-Resultado: 75 casos, 0 fallas, en la carpeta `2026-11-26_205633-prueba-herramientas-codex`. La carpeta `2026-11-26_151209-prueba-herramientas` es la de la primera versión, antes de la revisión de Codex (57 casos, con el decodificador propio). Los archivos de entrada de los casos son datos de prueba, no resultados de un ensayo: scripts de `nc`, pcaps sintéticos, `puntos-influx.txt` y las capturas inventadas de las subcarpetas `porcentaje*`, marcadas "datos inventados para la prueba".
+Resultado: 75 casos, 0 fallas, en la carpeta `2026-11-26_205633-prueba-herramientas-codex`. La carpeta `2026-11-26_151209-prueba-herramientas` es la de la primera versión, antes de la revisión externa (57 casos, con el decodificador propio). Los archivos de entrada de los casos son datos de prueba, no resultados de un ensayo: scripts de `nc`, pcaps sintéticos, `puntos-influx.txt` y las capturas inventadas de las subcarpetas `porcentaje*`, marcadas "datos inventados para la prueba".
 
 **Rendimiento:** medido con la primera versión, con un pcap armado replicando registros hasta 36.000 lecturas (el tamaño de una corrida de 10 minutos). El conjunto esperado tardó 9,4 s y la comparación 14,6 s. La decodificación con tshark no se midió a esa escala: se mide en la corrida del paso 4.
 
 **Fallas encontradas al probar, corregidas antes de la corrida final:**
 - Primera versión: los clientes de prueba mandaban antes de que tcpdump estuviera escuchando (0 paquetes capturados, y en Modbus faltaron los pedidos). Lo resolvió el archivo de lista.
 - Primera versión: en PowerShell 5.1, `$PSScriptRoot` está vacío en los valores por defecto de `param`.
-- Revisión de Codex: `Select-Object -First 1` sobre la salida de `tshark --version` cortaba la tubería y terminaba el proceso con código -1.
-- Revisión de Codex: la prueba de `contadores` escribía su muestra más de un minuto antes de consultar, y el script solo mira el último minuto.
+- Revisión externa: `Select-Object -First 1` sobre la salida de `tshark --version` cortaba la tubería y terminaba el proceso con código -1.
+- Revisión externa: la prueba de `contadores` escribía su muestra más de un minuto antes de consultar, y el script solo mira el último minuto.
 
 Las corridas con fallas fueron en el scratchpad. Una corrida de la primera versión quedó, por un error de escape de Git Bash, en una carpeta mal ubicada en la raíz del repositorio (`docsvalidationfunctional-tests`) y se borró sin usarla.
 
-# A12, paso 1. Herramientas de los ensayos de resiliencia
+### A12, paso 1. Herramientas de los ensayos de resiliencia
 
 Scripts para correr, en cada ensayo de A12, un corte de InfluxDB con las dos fuentes activas y comprobar después qué se persistió, cuándo se recuperó cada parte y qué pasó con las métricas. Los ensayos se limitan a "fallas lógicas y cortes temporales del servicio de base de datos" (anteproyecto, VIII.A). La evidencia va a `docs/validation/resilience-tests/`, con la misma regla de una carpeta por corrida y ningún archivo sobrescrito.
 
-## Qué se decidió
+#### Qué se decidió
 
 **Dos formas de cortar (`cortar-base.ps1`):**
 - `-Modo detener`: `docker compose stop influxdb`. Es el corte temporal del servicio.
@@ -342,7 +396,7 @@ El script registra la orden, el retorno del comando y el estado observado del co
 
 Cada espera tiene plazo máximo. Los procesos en paralelo se lanzan con `Start-Process -PassThru` y se detienen por su PID. Ninguna función del orquestador escribe en la salida más que lo que devuelve: en A11, `Lanzar` devolvía también la línea de la bitácora, y eso cortó la corrida. Si algo falla, el orquestador detiene lo lanzado, restablece InfluxDB si quedó cortada, lo registra como "restablecimiento de emergencia" y termina con código 1. Al final comprueba que el drenaje se observó antes de que terminara cada captura.
 
-**Plazos y restablecimiento de emergencia (revisión de Codex del paso 1):** todas las llamadas HTTP llevan `-TimeoutSec` (10 s para `/jsz`, 120 s para InfluxDB, en `comun.ps1`). Cada `docker compose` del orquestador, de `cortar-base.ps1` y de `hitos-corte.ps1` corre con `Nativo-Con-Plazo` (120 s por defecto, `-PlazoComposeSegundos`), y cada script hijo del orquestador con `Script-Con-Plazo`: si no termina, se lo detiene por su PID. En el `finally`, si la base se cortó, el orquestador mira el contenedor y, si sigue detenido o en pausa, lo restablece (`Restablecer-Si-Cortada`) y lo registra. Corre también si `hitos-corte.ps1` se colgó antes de restablecer, o si el orquestador se corta con Ctrl+C: InfluxDB no queda cortada indefinidamente. No cubre que se mate el proceso del orquestador desde afuera. En ese caso, además, el `docker events` que lanza `muestrear-recursos.ps1` sigue corriendo y retiene `eventos-oom.jsonl` y `eventos-oom.err`. Hay que buscarlo y detenerlo por su PID.
+**Plazos y restablecimiento de emergencia (revisión externa del paso 1):** todas las llamadas HTTP llevan `-TimeoutSec` (10 s para `/jsz`, 120 s para InfluxDB, en `comun.ps1`). Cada `docker compose` del orquestador, de `cortar-base.ps1` y de `hitos-corte.ps1` corre con `Nativo-Con-Plazo` (120 s por defecto, `-PlazoComposeSegundos`), y cada script hijo del orquestador con `Script-Con-Plazo`: si no termina, se lo detiene por su PID. En el `finally`, si la base se cortó, el orquestador mira el contenedor y, si sigue detenido o en pausa, lo restablece (`Restablecer-Si-Cortada`) y lo registra. Corre también si `hitos-corte.ps1` se colgó antes de restablecer, o si el orquestador se corta con Ctrl+C: InfluxDB no queda cortada indefinidamente. No cubre que se mate el proceso del orquestador desde afuera. En ese caso, además, el `docker events` que lanza `muestrear-recursos.ps1` sigue corriendo y retiene `eventos-oom.jsonl` y `eventos-oom.err`. Hay que buscarlo y detenerlo por su PID.
 
 **Tiempos, todos desde la orden de restablecimiento (`hitos-corte.ps1`):** cada hito lleva `desde_orden_ms` en `hitos.csv`.
 
@@ -392,7 +446,7 @@ No se informa ningún tiempo entre `/ping` y la primera escritura: el 204 de tel
   1. `docker compose -p <proyecto> stop`, con los volúmenes intactos.
   2. `decodificar-captura.ps1 -Carpeta $c -Servicio nucleo` (y `adaptador-modbus` si hubo captura Modbus). Escribe las lecturas o los registros y `decodificacion-<servicio>.txt`, sin tocar `captura-<servicio>.txt`.
   3. `docker compose -p <proyecto> start influxdb` (solo ese servicio: sin núcleo ni persistencia no entra telemetría nueva), `porcentaje-persistido.ps1 -CierreGuardado cierre-guardado.csv` y `analizar-corte.ps1`. Toman el estado de `decodificacion-<servicio>.txt` (`Estado-Captura`, en `comun.ps1`). Con `-CierreGuardado`, el porcentaje no observa el cierre: copia el guardado a `cierre.csv` y anota de dónde salió, y solo exige el puerto de InfluxDB.
-- `porcentaje-persistido.ps1` se detiene sin calcular si hay `captura-nucleo.txt` sin `lecturas-nucleo.csv`. Tampoco calcula si hay lecturas MQTT a la entrada del núcleo y falta la captura del broker, si está `mqtt-broker-info.txt` sin `mqtt-broker.txt` (o al revés), ni, con `-FuentesEsperadas`, si a una fuente esperada le falta su captura. Lo esperado de MQTT sale solo del broker: en A11 la entrada del núcleo hacía de respaldo, y ya no (revisión de Codex del paso 1). Una fuente esperada sin identidades deja el resultado INCONCLUSO y el total "sin calcular". `analizar-corte.ps1` deja INCONCLUSO el balance Modbus si la captura del adaptador no tiene registros decodificados.
+- `porcentaje-persistido.ps1` se detiene sin calcular si hay `captura-nucleo.txt` sin `lecturas-nucleo.csv`. Tampoco calcula si hay lecturas MQTT a la entrada del núcleo y falta la captura del broker, si está `mqtt-broker-info.txt` sin `mqtt-broker.txt` (o al revés), ni, con `-FuentesEsperadas`, si a una fuente esperada le falta su captura. Lo esperado de MQTT sale solo del broker: en A11 la entrada del núcleo hacía de respaldo, y ya no (revisión externa del paso 1). Una fuente esperada sin identidades deja el resultado INCONCLUSO y el total "sin calcular". `analizar-corte.ps1` deja INCONCLUSO el balance Modbus si la captura del adaptador no tiene registros decodificados.
 
 **Respuestas crudas:** `Consultar-Influx-Guardando` (`comun.ps1`) guarda cada respuesta de InfluxDB tal como llegó, comprimida. La usan `analizar-corte.ps1` y `metricas-del-corte.ps1`. `Consultar-Influx` no cambió por fuera: solo se separó la lectura de la respuesta en `Series-De-Respuesta`.
 
@@ -412,7 +466,7 @@ No se informa ningún tiempo entre `/ping` y la primera escritura: el 204 de tel
 | `registrar-tablero.ps1` | Apertura y cierre del tablero | `tablero.csv` |
 | `probar-herramientas-a12.ps1` | Las pruebas de esta sección | `resultados.txt` y una subcarpeta por caso |
 
-## Rendimiento: lo que no escalaba y cómo se corrigió
+#### Rendimiento: lo que no escalaba y cómo se corrigió
 
 La primera prueba de escala (240.000 lecturas, el tamaño del corte de 1 h) tardó casi dos horas en procesar: 16 min para decodificar, 49 min para el porcentaje y 45 min para `analizar-corte`. En A11, 36.000 lecturas tardaban menos de un minuto: el tiempo crecía mucho más rápido que los datos. Se corrigió cómo se calcula, no qué se calcula, siempre en PowerShell.
 
@@ -439,7 +493,7 @@ La primera prueba de escala (240.000 lecturas, el tamaño del corte de 1 h) tard
 
 **Etapa por etapa, después de la corrección:** medidas con un cronómetro por etapa (`perfilar.ps1`, sobre los mismos datos), en `2026-11-30_061734-medicion-etapas`. La más larga es la consulta completa de `analizar-corte` (169 s); ninguna pasa de 3 minutos. Suma dos etapas que la escala no tiene: 36.000 mensajes MQTT sintéticos, una hora de los diez compresores, en 119 s, y 144.000 registros Modbus agrupados por respuesta, una hora de captura en la saturación, en 6 s. Una versión intermedia, sin tuberías pero con `New-Object`, dejaba `Comparar-Identidades` en 337 s y 610 s. `Group-Object` de los registros Modbus no se midió antes de cambiarlo: se reemplazó como los demás recorridos, y la etapa tarda 6 s. Con el mismo banco de 240.000 identidades, la final tardó 12,7 s contra 314,4 s, con las 240.000 filas iguales campo por campo (`banco-comparar-salida.txt`).
 
-## Cómo se verifica
+#### Cómo se verifica
 
 Pruebas de las herramientas, sin el middleware ni un proyecto de ensayo, con el entorno principal bajado (la parte con contenedores usa 8086 y 8222). Corridas el 30/11/2026 en Windows PowerShell 5.1:
 
@@ -478,7 +532,7 @@ $a = .\scripts\nueva-corrida.ps1 -Base docs\validation\resilience-tests -Escenar
   - **Los tres CSV de 240.000 filas** (`lecturas-nucleo.csv`, `esperadas.csv` y `persistido.csv`, 99 MB) no están en el repositorio. El `LEEME.txt` de la carpeta tiene el tamaño en bytes, las filas y el SHA-256 de cada uno, el comando para regenerarlos y el resultado verificado. Regenerados no dan el mismo hash, porque los timestamps salen de la hora de la corrida.
 - **Regresión de A11:** los cambios tocan `comun.ps1`, `capturar-red.ps1` y `porcentaje-persistido.ps1`, que usa A11. `probar-herramientas-a11.ps1` completo dio 75 casos y 0 fallas, igual que en A11.
 
-Resultado antes de la revisión de Codex (las pruebas se repitieron después de los cambios de la prueba del orquestador, abajo; las corridas posteriores a la revisión están en «Revisión de Codex del paso 1»):
+Resultado antes de la revisión externa (las pruebas se repitieron después de los cambios de la prueba del orquestador, abajo; las corridas posteriores a la revisión están en «Revisión externa del paso 1»):
 - **A12:** 21 casos y 0 fallas, en `2026-11-30_190400-prueba-herramientas`. Antes, en `2026-11-30_063405-prueba-herramientas`, también 21 y 0.
 - **Escala:** 11 líneas, sin fallas, en `2026-11-30_062425-prueba-escala`. No se repitió: los cambios posteriores no tocan lo que mide.
 - **Regresión de A11:** 75 casos y 0 fallas, en `2026-11-30_185934-prueba-regresion-a11`. Antes, en `2026-11-30_061721-prueba-regresion-a11`, también 75 y 0.
@@ -496,7 +550,7 @@ Los archivos de entrada de los casos son datos de prueba, no resultados de un en
   - Un caso de `analizar-corte` (999 ms en lugar de 1000): la prueba armaba las horas de Docker dividiendo nanosegundos en `double`, que cerca de 1,8·10¹⁸ tiene 256 ns de resolución, y `Floor` restaba un milisegundo según el instante. Ahora divide en `decimal`. La misma cuenta estaba en `hitos-corte.ps1`, en la hora del arranque del contenedor, y en el `--since` de los logs de `corrida-corte.ps1`: se corrigió igual.
 - **Corrida `2026-11-30_185528-prueba-herramientas` (queda como evidencia, 1 falla):** `capturar-metricas` capturó las muestras 13 a 29, todas seguidas, y la prueba pedía al menos 20. El publicador de juguete arranca antes que la suscripción, y cuántas muestras se pierden al principio depende de lo que tarde en lanzarse PowerShell. Ahora la prueba exige al menos 5 y todas seguidas desde la primera capturada, que es lo que asegura la lista.
 
-## Prueba del orquestador sobre el stack real
+#### Prueba del orquestador sobre el stack real
 
 `corrida-corte.ps1` de punta a punta, con el `docker-compose.yml` del repositorio, en el proyecto descartable `prueba-a12-orquestador` (volúmenes propios, `COMPOSE_PARALLEL_LIMIT=1`, sin otro entorno en los puertos). No son escenarios de A12: los tiempos son cortos y solo prueban el orquestador. Corridas el 30/11/2026:
 
@@ -522,7 +576,7 @@ Los archivos de entrada de los casos son datos de prueba, no resultados de un en
 
 Al terminar se borraron los contenedores y los volúmenes de `prueba-a12-orquestador` (`docker compose down -v`), y nada más.
 
-## Revisión de Codex del paso 1
+#### Revisión externa del paso 1
 
 Once hallazgos, verificados por Santiago contra el código y aplicados todos, cada uno con un caso de prueba (30/11/2026):
 
@@ -569,11 +623,11 @@ Once hallazgos, verificados por Santiago contra el código y aplicados todos, ca
 - La escala usa una sola fuente (Modbus por el pcap). Los mensajes MQTT a esa escala se midieron solo en `perfilar.ps1`.
 - `metricas-del-corte.ps1` no se midió a la escala de 1 h. Se esperan unas 6.000 muestras, con pocos grupos.
 
-# A13, paso 1. Herramientas del análisis de métricas
+### A13, paso 1. Herramientas del análisis de métricas
 
 Plan aprobado el 02/12/2026: tres corridas de régimen nominal de 60 minutos, con 5 minutos previos de estabilización, cada una en su proyecto Compose con volúmenes nuevos (`ensayo-a13-1`, `-2` y `-3`), tablero cerrado. Mide latencia de ingesta, eventos por segundo y recursos (anteproyecto, VII.B). El porcentaje persistido lo acreditó A11, y los tiempos de recuperación y el buffer, A12: en estas corridas no hay capturas de red, que cargarían la estación.
 
-## Qué se decidió
+#### Qué se decidió
 
 **Ventana de medición (`corrida-regimen.ps1`):** dos marcas explícitas en `linea-de-tiempo.csv`, "Inicio de la medición" y "Fin de la medición", con la hora de la estación. La estabilización queda antes (desde el arranque de los simuladores) y el drenaje, después (simuladores detenidos, adaptadores con `pendientes` en 0). Recursos, tasas y latencia se calculan solo dentro de esas marcas.
 1. Configuración efectiva con 0 diferencias y datos de la estación (`datos-estacion.ps1`).
@@ -603,7 +657,7 @@ Cada tasa es el incremento del contador acumulativo entre la primera y la últim
 
 **Latencia (pregunta 2):** la persistencia resume cada 10 s lo que confirmó desde su toma anterior (`cmd/persistencia/latencia.go` y `tomador.go`), con el mismo timestamp para los contadores y la latencia. La muestra con timestamp p cubre el período (q, p], con q la toma anterior. Las tomas salen de los contadores de la persistencia y de las muestras de latencia. Se distinguen:
 - **observada:** la fuente tiene fila con eventos;
-- **sin muestra de la fuente:** la persistencia tomó la muestra (hay contadores en ese instante) y la fuente no tiene fila. La toma acredita que hubo un resumen, pero no cuántos eventos de esa fuente hubo, así que no se afirma "sin observaciones" (revisión de Codex). El período queda en `regimen-ausencias.csv` ("muestra de latencia de la fuente", serie `latencia <fuente>`) y no entra en la cobertura de esa fuente;
+- **sin muestra de la fuente:** la persistencia tomó la muestra (hay contadores en ese instante) y la fuente no tiene fila. La toma acredita que hubo un resumen, pero no cuántos eventos de esa fuente hubo, así que no se afirma "sin observaciones" (revisión externa). El período queda en `regimen-ausencias.csv` ("muestra de latencia de la fuente", serie `latencia <fuente>`) y no entra en la cobertura de esa fuente;
 - **solo excluidas:** fila con `eventos` en 0 y `excluidas` mayor que 0 (observaciones fuera del rango de `time.Duration`). El período se observó y cuenta para la cobertura de la fuente, pero no aporta latencia a la media ni a los percentiles;
 - **muestra de métricas ausente:** dos tomas separadas por más de 15 s. La toma que sigue resume solo desde la anterior que se tomó, y esa no se conoce: su período se toma como sus últimos 10 s y el resto cuenta como ausente (redondeo(separación / 10 s) − 1).
 
@@ -662,7 +716,7 @@ Con huecos, la tasa sigue siendo exacta, porque los contadores son acumulativos;
 | `muestrear-recursos.ps1` (A13) | Suma la columna `hora_fin` | `recursos.csv` |
 | `probar-herramientas-a13.ps1` | Las pruebas de esta sección | `resultados.txt` y una subcarpeta por caso |
 
-## Cómo se verifica
+#### Cómo se verifica
 
 `probar-herramientas-a13.ps1` tiene dos partes:
 - **`analisis`:** corre `analizar-regimen.ps1` sobre carpetas armadas con datos inventados de una corrida de 120 s, con el resultado esperado calculado a mano.
@@ -675,7 +729,7 @@ Con huecos, la tasa sigue siendo exacta, porque los contadores son acumulativos;
   - La columna `hora_fin` de `muestrear-recursos.ps1`.
   - `datos-estacion.ps1`.
 
-**Pruebas:** 13 de 13 en `docs/validation/metrics-analysis/2026-12-02_211243-prueba-herramientas-codex`, con los casos de la revisión de Codex. La corrida anterior, `2026-12-02_201150-prueba-herramientas` (12 de 12), es de la versión previa del análisis.
+**Pruebas:** 13 de 13 en `docs/validation/metrics-analysis/2026-12-02_211243-prueba-herramientas-codex`, con los casos de la revisión externa. La corrida anterior, `2026-12-02_201150-prueba-herramientas` (12 de 12), es de la versión previa del análisis.
 
 **Prueba corta de punta a punta (`2026-12-02_201236-prueba-orquestador`):** `corrida-regimen.ps1` con el stack real, en `prueba-a13-orquestador`: 120 s de estabilización y 300 s de medición (300,012 s efectivos). Terminó con código 0, "completa", con el análisis observado y 0 observaciones ausentes. Contesta las tres preguntas:
 - **Eventos por segundo:** 30,002 lecturas/s en cada adaptador, 60,004 eventos/s publicados por el núcleo y escritos por la persistencia (de 289,979 s, cobertura 96,66 %), y 29,999 por fuente en el contraste de InfluxDB. Sin rechazos, descartes ni reentregas.
@@ -688,11 +742,11 @@ Con huecos, la tasa sigue siendo exacta, porque los contadores son acumulativos;
 
 **La primera prueba corta (`2026-12-02_183309-prueba-orquestador`)** usó la lectura del cgroup con `docker exec` y queda como evidencia del cambio (su `LEEME.txt`).
 
-**Reprocesamiento después de la revisión de Codex:** `.claude/a13/reprocesar.ps1` copia las entradas guardadas (con el SHA-256 comprobado) a una carpeta nueva y corre el análisis actual. Los originales quedan como referencia.
+**Reprocesamiento después de la revisión externa:** Un script de reprocesamiento copia las entradas guardadas (con el SHA-256 comprobado) a una carpeta nueva y corre el análisis actual. Los originales quedan como referencia.
 - `2026-12-02_211338-reproceso-prueba-orquestador-codex`: las mismas tasas (`regimen-tasas.csv` idéntico), medias, máximos y p95. Cobertura: tomas de la persistencia 289,979 s (96,66 %), Modbus 289,979 s y MQTT 289,979 s.
 - `2026-12-02_211339-reproceso-variante-ausencias-codex`: el período MQTT sin fila pasa de "sin observaciones" a "sin muestra de la fuente". Las tomas de la persistencia y Modbus cubren 279,979 s (93,32 %), y MQTT, 269,981 s (89,99 %): antes la cobertura era una sola, 93,32 %, para las dos fuentes. Las medias y los percentiles no cambian.
 
-**Lanzador (`.claude/a13/regimen.ps1`, fuera del repositorio):** separa la corrida lógica (1, 2, 3) del intento. Cada intento usa el proyecto `<prefijo>-<corrida>-i<intento>`, con volúmenes nuevos: el número de intento es el primero cuyo proyecto no tiene contenedores ni volúmenes. Antes de medir, el lanzador comprueba las condiciones de la estación y que no haya otros contenedores en marcha. Si un control previo rechaza después de levantar el proyecto, el intento termina antes de medir. Su proyecto se detiene con `stop`, comprobando el código, y conserva los volúmenes. El intento siguiente de la misma corrida levanta otro proyecto, hasta un máximo de intentos. Comprueba el código de `docker ps`, `docker ps -a`, `docker volume ls`, `docker compose up` y `stop`: una consulta que falla termina la serie, porque no acredita una lista vacía. Si corre un contenedor de otro proyecto, la serie termina y lo nombra. La carpeta de un intento que mide lleva el nombre `<escenario>-corrida-<n>-intento-<k>` y un `intento.txt` con la corrida, el intento, el proyecto y los argumentos. Un parámetro del lanzador simula un rechazo de los controles previos, para probar el reintento. `.claude/a13/registrar-tarea.ps1` registra la tarea con la ventana visible y muestra los argumentos efectivos antes de lanzarla.
+**Lanzador (copia en cada carpeta de corrida de la serie, `regimen.ps1`):** separa la corrida lógica (1, 2, 3) del intento. Cada intento usa el proyecto `<prefijo>-<corrida>-i<intento>`, con volúmenes nuevos: el número de intento es el primero cuyo proyecto no tiene contenedores ni volúmenes. Antes de medir, el lanzador comprueba las condiciones de la estación y que no haya otros contenedores en marcha. Si un control previo rechaza después de levantar el proyecto, el intento termina antes de medir. Su proyecto se detiene con `stop`, comprobando el código, y conserva los volúmenes. El intento siguiente de la misma corrida levanta otro proyecto, hasta un máximo de intentos. Comprueba el código de `docker ps`, `docker ps -a`, `docker volume ls`, `docker compose up` y `stop`: una consulta que falla termina la serie, porque no acredita una lista vacía. Si corre un contenedor de otro proyecto, la serie termina y lo nombra. La carpeta de un intento que mide lleva el nombre `<escenario>-corrida-<n>-intento-<k>` y un `intento.txt` con la corrida, el intento, el proyecto y los argumentos. Un parámetro del lanzador simula un rechazo de los controles previos, para probar el reintento. Se lanza desde una tarea programada con la ventana visible; al registrarla se muestran los argumentos efectivos antes de lanzarla.
 
 **Prueba del lanzador:** en la prueba corta se simuló un rechazo de los controles previos. Ese intento terminó antes de medir. El siguiente usó otro proyecto con volúmenes nuevos y completó la medición. El resultado está en `2026-12-02_215649-prueba-corta-regimen-corrida-1-intento-3`, con 120 s de estabilización y 300,003 s de medición: código 0, "completa", análisis observado y 0 ausencias.
 

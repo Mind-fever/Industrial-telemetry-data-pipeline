@@ -130,5 +130,5 @@ El comando con que se levantó `ensayo-a12-saturacion` no quedó guardado en la 
 Las demás carpetas de esta actividad respaldan las herramientas y no los resultados del entregable. El detalle está en `scripts/README.md`.
 - **Pruebas del paso 1:** suites de A12 y regresión de A11, prueba de escala, medición por etapas y pruebas del orquestador, del 30/11/2026.
 - **Prueba corta de la saturación:** `2026-12-01_235734-prueba-saturacion-1mib-buffer600-120s` (1 MiB, buffer de 600, 120 s). Mostró las fases y cerró los dos balances. Quedó INCONCLUSO por 15 retransmisiones TCP de un pedido Modbus, y de ahí salió la regla de copias TCP.
-- **Reprocesamientos de esa prueba con la regla:** `2026-12-02_003738-reproceso-prueba-saturacion-copias-tcp` y `2026-12-02_024803-reproceso-prueba-saturacion-copias-tcp`. El segundo es posterior a la revisión de Codex de la regla.
+- **Reprocesamientos de esa prueba con la regla:** `2026-12-02_003738-reproceso-prueba-saturacion-copias-tcp` y `2026-12-02_024803-reproceso-prueba-saturacion-copias-tcp`. El segundo es posterior a la revisión externa de la regla.
 - **Suites con la regla:** `2026-12-02_002337` y `2026-12-02_003853` (A12), `2026-12-02_003336` (regresión de A11), y las finales `2026-12-02_023457` (A11, 79 casos sin fallas) y `2026-12-02_023812` (A12, 34 casos sin fallas).

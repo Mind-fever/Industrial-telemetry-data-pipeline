@@ -137,7 +137,7 @@ func TestRechazosDefinitivos(t *testing.T) {
 		"timestamp con exponente": {`{"fuente":"mqtt-01","origen":"planta/linea1/compresor-2:presion_bar","valor":1.25,"timestamp":1.7948304e18}`, "number 1.7948304e18"},
 		"timestamp como texto":    {`{"fuente":"mqtt-01","origen":"planta/linea1/compresor-2:presion_bar","valor":1.25,"timestamp":"1794830400250000000"}`, "cannot unmarshal string"},
 		"origen sin mapeo":        {`{"fuente":"mqtt-01","origen":"planta/linea1/compresor-1:vibracion","valor":3,"timestamp":1794830400250000000}`, `el origen "planta/linea1/compresor-1:vibracion" no tiene entrada`},
-		"cuerpo enorme":           {`{"fuente":"` + strings.Repeat("x", tamanioMaximo) + `"}`, "request body too large"},
+		"cuerpo enorme":           {`{"fuente":"` + strings.Repeat("x", maxCuerpo) + `"}`, "request body too large"},
 	}
 	for nombre, c := range casos {
 		t.Run(nombre, func(t *testing.T) {

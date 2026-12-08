@@ -89,7 +89,7 @@ func (a *adaptador) contarFallo(err error) {
 // No aplica escala: el valor sale tal como lo guarda el equipo (A5, 5.2).
 func decodificar(bloque []uint16, inicio uint16, r registro) (float64, error) {
 	i := int(r.Direccion) - int(inicio)
-	if i < 0 || i+tamanio[r.Tipo] > len(bloque) {
+	if i < 0 || i+registrosPorTipo[r.Tipo] > len(bloque) {
 		return 0, fmt.Errorf("la respuesta no incluye el registro (llegaron %d)", len(bloque))
 	}
 	switch r.Tipo {

@@ -7,6 +7,12 @@ Trabajo Final de Ingeniería en Informática, Universidad Católica de Santiago 
 - Autor: Santiago Nicolas Martinez
 - Director: Román Zenobi
 
-La documentación por fase y actividad está en [docs/](docs/README.md). El código del prototipo se suma en la Fase III.
+El repositorio contiene el prototipo del middleware y su documentación:
+
+- El código de los componentes propios y de los simuladores (`cmd/`, `internal/`), su configuración (`config/`) y el entorno contenerizado (`docker-compose.yml`, `Dockerfile`, `deployments/`).
+- Los scripts de medición (`scripts/`).
+- La documentación de cada actividad y la evidencia de los ensayos ([docs/](docs/README.md)).
+
+Cómo levantar el entorno: [deployments/README.md](deployments/README.md).
 
 Licencia: [MIT](LICENSE).

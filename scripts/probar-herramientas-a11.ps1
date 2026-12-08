@@ -524,7 +524,7 @@ enviar '{"fuente":"mqtt-01","origen":"planta/linea1/compresor-2:presion_bar","va
 enviar '{"fuente":"modbus-01","origen":"holding:0","valor":235,"timestamp":1794830400000000000}'
 enviar '{"fuente":"modbus-01","origen":"holding:2","valor":-1.5e-7,"timestamp":-1}'
 '@
-        # El corte de la revisión de Codex: el primer segmento termina en {"fu.
+        # El corte de la revisión externa: el primer segmento termina en {"fu.
         Escribir (Join-Path $Carpeta 'cliente-http-cortado.sh') @'
 cuerpo='{"fuente":"modbus-01","origen":"holding:0","valor":235,"timestamp":1794830400000000001}'
 { printf 'POST /lecturas HTTP/1.1\r\nHost: nucleo\r\nContent-Length: %s\r\n\r\n%s' "${#cuerpo}" '{"fu'; sleep 1; printf '%s' 'ente":"modbus-01","origen":"holding:0","valor":235,"timestamp":1794830400000000001}'; } | nc -w 2 prueba-a11-nucleo 8080

@@ -1,8 +1,33 @@
-# A9. Núcleo de procesamiento
+# Núcleo de procesamiento (`cmd/nucleo`)
+
+## Estado actual
+
+**Qué es:** el procesador central del middleware. Recibe las lecturas de los adaptadores (`POST /lecturas`), les aplica el mapeo de su fuente y publica el evento canónico en el stream `TELEMETRIA` de NATS JetStream, con la identidad del evento en `Nats-Msg-Id`. Responde 204 con la confirmación de JetStream, 422 si la lectura no se puede transformar y 503 si la publicación falló. Al arrancar crea o actualiza `TELEMETRIA`: cola de trabajo en disco, deduplicación de 2 minutos y 64 MiB por defecto.
+
+**Archivos:** `main.go`, `mapeo.go`, `transformar.go`, `servidor.go` y `publicador.go`, con sus pruebas y `testdata/`. Usa `internal/evento/` y los mapeos de `config/mapeos/`.
+
+**Cómo se ejecuta:** es el servicio `nucleo` de `docker-compose.yml` (32 MiB sin swap, 0,25 núcleos), con los mapeos montados en solo lectura y el puerto en 127.0.0.1:8090. Arranca cuando NATS está sano. Desde la raíz del repositorio:
+
+```powershell
+docker compose up -d --build --wait
+```
+
+**Cómo se verifica:** la verificación 1 del registro son las pruebas unitarias (`go test ./cmd/nucleo ./internal/evento`). Las verificaciones 3 a 9 cubren la deduplicación, los rechazos, NATS caído, el pipeline completo, los mapeos y el stream lleno con su recuperación.
+
+**Límites conocidos:**
+- No reintenta ni tiene buffer propio: reintenta el adaptador, y el buffer es el stream.
+- Un 503 sin confirmación es incierto: JetStream pudo haber guardado el evento. Pasados los 2 minutos de deduplicación, un reintento puede entrar como otra copia, que cae sobre el mismo punto de InfluxDB.
+- Comprueba el formato de la unidad (no vacía, sin espacios, comas, signos igual ni barras invertidas) y su coherencia entre mapeos; que el símbolo sea el del SI se revisa al escribir el mapeo.
+
+## Registro de verificación
+
+Lo que sigue es el registro de la construcción y las verificaciones del núcleo, con las fechas y los resultados de cada corrida.
+
+### A9. Núcleo de procesamiento
 
 El núcleo recibe por HTTP las lecturas de los adaptadores, les aplica el mapeo de su fuente y publica el evento canónico en NATS JetStream (A4, 4.3 y 4.4; A5, 5.3 y 5.4). Responde 204 recién cuando JetStream confirmó la publicación, 422 si la lectura no se puede transformar y 503 si la publicación falló. No reintenta, no cambia el timestamp y no tiene buffer propio: el buffer es el stream. Consumir el stream y escribir en InfluxDB es de A10.
 
-## Qué se decidió
+#### Qué se decidió
 
 **Dueño del stream:** el núcleo crea o actualiza al arrancar el stream `TELEMETRIA`, porque sus propiedades son parte del contrato 204/503 con los adaptadores: cola de trabajo en disco, que rechaza lo nuevo al llenarse y deduplica por identidad durante 2 minutos (A4, 4.6). La persistencia (A10) solo crea su consumidor y nunca lo reconfigura. El tamaño máximo (`TELEMETRIA_MAX_BYTES`) es de 64 MiB por defecto: A10 lo fijó midiendo el crecimiento del stream durante un corte de InfluxDB y proyectándolo a 1 h, el corte máximo de diseño (`scripts/README.md`, verificación 22). En A9 era de 256 MiB, provisorio. Mientras no exista el consumidor, el stream solo crece.
 
@@ -28,7 +53,7 @@ El núcleo recibe por HTTP las lecturas de los adaptadores, les aplica el mapeo 
 
 **Recursos:** 32 MiB de memoria sin swap, 0,25 núcleos y `GOMEMLIMIT` de 28 MiB (A4, 4.7). El puerto se publica solo en la estación, en 127.0.0.1:8090 (8080 está ocupado por otro programa en la estación de trabajo), para inyectar lecturas conocidas. Adentro de la red, los adaptadores usan `nucleo:8080`.
 
-## Archivos
+#### Archivos
 
 | Archivo | Contenido |
 |---|---|
@@ -41,7 +66,7 @@ El núcleo recibe por HTTP las lecturas de los adaptadores, les aplica el mapeo 
 | `../../config/mapeos/` | Mapeos de `modbus-01` y `mqtt-01` |
 | `testdata/` | Mapeo con el ejemplo literal de A5 y un caso inválido por carpeta |
 
-## Cómo se verifica
+#### Cómo se verifica
 
 Los comandos son de PowerShell y se corren desde la raíz del repositorio, con Docker Desktop abierto. Entre paréntesis, lo que se obtuvo el 18/11/2026.
 

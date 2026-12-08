@@ -17,7 +17,7 @@
 # Lo esperado de la fuente MQTT sale solo del broker: nunca de la entrada del
 # núcleo, que es posterior al adaptador. Si faltan mqtt-broker.txt o su
 # informe y hay lecturas MQTT a la entrada del núcleo, el script se detiene
-# sin calcular (revisión de Codex del paso 1 de A12; en A11 el núcleo hacía de
+# sin calcular (revisión externa del paso 1 de A12; en A11 el núcleo hacía de
 # respaldo). Con -FuentesEsperadas, cada fuente nombrada tiene que tener su
 # captura y sus identidades: si falta una, no se calcula ningún porcentaje,
 # tampoco el total con la otra sola. Cada captura tiene que decir "completa: si".

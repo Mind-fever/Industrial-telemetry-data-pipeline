@@ -14,7 +14,7 @@ Registro de los problemas reales que encontré durante el trabajo y de cómo los
 - **Problema:** el módulo de persistencia confirma cada mensaje recién cuando InfluxDB responde bien. Mi idea era que, si el timeout del cliente HTTP era menor que la espera de confirmación de NATS, una reentrega nunca se iba a superponer con una escritura en curso.
 - **Opciones:** confiar en esa regla de tiempos, o hacer que una escritura repetida no cambie el resultado.
 - **Decisión:** el timeout quedó como medida práctica y la garantía pasó a ser la idempotencia. Una revisión del código de InfluxDB 1.13.2 mostró que la escritura no recibe el contexto de la petición, así que cortar el cliente no cancela una escritura que la base ya recibió. Como InfluxDB sobrescribe el punto que repite medición, etiquetas y timestamp, una reentrega cae sobre el mismo punto.
-- **Verificación:** `services/httpd/handler.go` de InfluxDB 1.13.2, la FAQ de duplicados de InfluxDB ([42] en A4, 4.6) y la revisión de Codex del 16/11/2026.
+- **Verificación:** `services/httpd/handler.go` de InfluxDB 1.13.2, la FAQ de duplicados de InfluxDB ([42] en A4, 4.6) y la revisión externa del 16/11/2026.
 
 ### La identidad del evento sostiene la deduplicación (A5)
 
@@ -28,7 +28,7 @@ Registro de los problemas reales que encontré durante el trabajo y de cómo los
 - **Problema:** el timestamp se guarda en nanosegundos Unix, un número de 19 cifras. Un float64 representa enteros exactos solo hasta 2^53, unas 16 cifras.
 - **Opciones:** decodificar el JSON con los tipos por defecto de Go (los números pasan por float64) o leer el timestamp como entero desde la entrada.
 - **Decisión:** lo leo como entero (`json.Number` en Go). En el ejemplo MQTT de A5 (16/11/2026 12:00:00,25 UTC), pasarlo por float64 lo corre 128 ns. Y un timestamp corrido deja de coincidir con su copia, con lo que rompe la deduplicación de la entrada anterior.
-- **Verificación:** el valor `1794830400250000000`, convertido a float64 y de vuelta a entero, da 128 ns de diferencia. Está anotado en CLAUDE.md, "Notas para la Fase III".
+- **Verificación:** el valor `1794830400250000000`, convertido a float64 y de vuelta a entero, da 128 ns de diferencia. El timestamp exacto del ejemplo lo comprueba `TestNoRespondeAntesDelPubAck`, y `TestTimestampExacto` comprueba que el núcleo conserva el entero que recibe (`cmd/nucleo/servidor_test.go`).
 
 ### La prueba de A4 no fijó el límite de swap (A4 y A7)
 
@@ -42,20 +42,20 @@ Registro de los problemas reales que encontré durante el trabajo y de cómo los
 - **Problema:** el anteproyecto (VIII.A) pide "una red lógica interna cerrada", y la red de Docker por defecto deja salir a los contenedores.
 - **Opciones:** marcar la red con `internal: true`, armar dos redes, o dejar una sola red y publicar los puertos solo en 127.0.0.1.
 - **Decisión:** probé `internal: true`. La red quedó con Internal=true, pero desde la estación dejaron de responder Grafana, el monitoreo de NATS e InfluxDB. Volví a una sola red con los puertos solo en 127.0.0.1, e interpreté "cerrada" como sin acceso entrante desde fuera de la estación. Es una decisión de alcance: no armé dos redes para no sumar complejidad.
-- **Verificación:** prueba del 17/11/2026 con `docker network inspect` y curl a los tres puertos (registrada en CLAUDE.md, Decisiones de A7); `docker-compose.yml`.
+- **Verificación:** prueba del 17/11/2026 con `docker network inspect` y curl a los tres puertos; `docker-compose.yml`.
 
 ### Un 404 no puede vaciar el buffer del adaptador (A8)
 
 - **Problema:** el adaptador tiene que saber qué respuestas del núcleo significan "esta lectura no sirve" y cuáles "probá de nuevo". Si clasifica mal, un error de configuración (una ruta equivocada) haría que descarte datos buenos.
 - **Opciones:** tratar todo 4xx como rechazo definitivo, o reservar el rechazo definitivo para un solo código y reintentar todo lo demás. Primero se propuso la primera opción, y la revisión mostró que un 404 por una ruta equivocada descartaría lecturas válidas. Se corrigió antes de implementarlo.
 - **Decisión:** solo el 422 es rechazo definitivo y solo el 204 es aceptación. Cualquier otra respuesta se conserva y se reintenta, incluidos un 404 y una redirección, que el cliente no sigue. Un 404 no dice nada de la lectura, sino de la configuración: si vaciara el buffer, un error de despliegue descartaría datos válidos hasta que alguien corrigiera el despliegue, contándolos como rechazados aunque el problema fuera la configuración y no la lectura. El 404 queda registrado en el log una vez, como error de configuración.
-- **Verificación:** `internal/envio/envio.go` y sus pruebas (`TestRuta404NoEsRechazo`, `TestRedireccionNoSeSigue` y los casos 204, 422 y 503); la redirección salió de la revisión de Codex del 18/11/2026.
+- **Verificación:** `internal/envio/envio.go` y sus pruebas (`TestRuta404NoEsRechazo`, `TestRedireccionNoSeSigue` y los casos 204, 422 y 503); la redirección salió de la revisión externa del 18/11/2026.
 
 ### time.Parse de Go acepta timestamps que RFC 3339 no admite (A8)
 
 - **Problema:** A5 fijó que el adaptador MQTT acepta el timestamp en RFC 3339 con zona horaria y como máximo nueve decimales, y que uno inválido rechaza todo el payload. Al probar los casos límite apareció que `time.Parse` de Go acepta en silencio formas que RFC 3339 no admite: más de nueve decimales (los trunca), la coma como separador decimal, zonas como +24:00 o +03:60 y años fuera del rango de nanosegundos de 64 bits.
 - **Opciones:** confiar en `time.Parse` y aceptar el truncado, o validar la forma antes y rechazar lo que no corresponde.
-- **Decisión:** el adaptador valida la forma con una expresión regular (punto decimal, hasta nueve decimales, zona Z o ±hh:mm con hora de 00 a 23 y minutos de 00 a 59) y el rango de 64 bits, y deja a `time.Parse` solo la validación del calendario. Truncar no es inocuo: dos mediciones que difieren en el décimo decimal caerían en el mismo instante y una pisaría a la otra. Los diez decimales y el año 2300 aparecieron en las pruebas de la implementación; la coma y las zonas fuera de rango salieron de la revisión de Codex del 18/11/2026.
+- **Decisión:** el adaptador valida la forma con una expresión regular (punto decimal, hasta nueve decimales, zona Z o ±hh:mm con hora de 00 a 23 y minutos de 00 a 59) y el rango de 64 bits, y deja a `time.Parse` solo la validación del calendario. Truncar no es inocuo: dos mediciones que difieren en el décimo decimal caerían en el mismo instante y una pisaría a la otra. Los diez decimales y el año 2300 aparecieron en las pruebas de la implementación; la coma y las zonas fuera de rango salieron de la revisión externa del 18/11/2026.
 - **Verificación:** `cmd/adaptador-mqtt/payload.go` (`formaRFC3339`, `leerRFC3339`) y la prueba `TestRFC3339FueraDeLoAdmitido`, que espera cero lecturas y todos los campos rechazados en cada caso.
 
 ### La publicación en NATS no respetaba su tiempo máximo con NATS caído (A9)

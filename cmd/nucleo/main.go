@@ -138,14 +138,14 @@ func main() {
 	go func() { errServidor <- srv.ListenAndServe() }()
 	log.Printf("núcleo escuchando en %s", srv.Addr)
 
-	senial, detener := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	apagado, detener := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer detener()
-	pub.Arrancar(senial)
+	pub.Arrancar(apagado)
 	for {
 		select {
 		case err := <-errServidor:
 			log.Fatalf("servidor HTTP: %v", err)
-		case <-senial.Done():
+		case <-apagado.Done():
 			// Termina las peticiones en curso antes de cerrar NATS, para que
 			// ninguna quede sin su respuesta.
 			ctx, cancelar := context.WithTimeout(context.Background(), 5*time.Second)

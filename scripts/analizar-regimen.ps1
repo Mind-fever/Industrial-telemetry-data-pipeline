@@ -28,7 +28,7 @@
 #      - sin muestra de la fuente: la persistencia tomó la muestra (hay
 #        contadores en ese instante) y la fuente no tiene fila. La toma no
 #        dice cuántos eventos de esa fuente hubo, así que no se afirma que no
-#        hubo ninguno (revisión de Codex del paso 1 de A13);
+#        hubo ninguno (revisión externa del paso 1 de A13);
 #      - muestra de métricas ausente: dos tomas separadas por más de 15 s;
 #        el período de la que sigue se toma como sus últimos 10 s y el resto
 #        se cuenta como ausente (redondeo(separación / 10 s) - 1 muestras).

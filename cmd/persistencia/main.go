@@ -52,10 +52,10 @@ const (
 	consumidorTelemetria = "persistencia"
 	consumidorMetricas   = "persistencia-metricas"
 
-	// tamanoLote es el máximo de mensajes por escritura. Con la carga nominal
+	// maxLote es el máximo de mensajes por escritura. Con la carga nominal
 	// se escribe lo que llegó en esperaLote; durante una recuperación, lotes
 	// llenos, para no hacer una petición HTTP por mensaje.
-	tamanoLote = 500
+	maxLote    = 500
 	esperaLote = 100 * time.Millisecond
 
 	// esperaAck es la espera de confirmación de los consumidores (la de
@@ -103,10 +103,10 @@ func main() {
 		log.Fatalf("METRICAS_MAX_BYTES tiene que ser un entero positivo")
 	}
 
-	senial, detener := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	apagado, detener := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer detener()
 
-	ctx, cancelar := context.WithTimeout(senial, 10*time.Second)
+	ctx, cancelar := context.WithTimeout(apagado, 10*time.Second)
 	cfgMetricas, err := crearStreamMetricas(ctx, js, maxMetricas)
 	cancelar()
 	if err != nil {
@@ -117,11 +117,11 @@ func main() {
 	log.Printf("stream %s: subjects=%v retencion=%s almacenamiento=%s descarte=%s max_bytes=%d",
 		cfgMetricas.Name, cfgMetricas.Subjects, cfgMetricas.Retention, cfgMetricas.Storage, cfgMetricas.Discard, cfgMetricas.MaxBytes)
 
-	consTel, err := crearConsumidor(senial, js, streamTelemetria, consumidorTelemetria)
+	consTel, err := crearConsumidor(apagado, js, streamTelemetria, consumidorTelemetria)
 	if err != nil {
 		log.Fatalf("consumidor %s: %v", consumidorTelemetria, err)
 	}
-	consMet, err := crearConsumidor(senial, js, streamMetricas, consumidorMetricas)
+	consMet, err := crearConsumidor(apagado, js, streamMetricas, consumidorMetricas)
 	if err != nil {
 		log.Fatalf("consumidor %s: %v", consumidorMetricas, err)
 	}
@@ -166,15 +166,15 @@ func main() {
 		}
 	}()
 
-	pub.Arrancar(senial)
-	log.Printf("persistencia consumiendo %s y %s en lotes de hasta %d mensajes", streamTelemetria, streamMetricas, tamanoLote)
+	pub.Arrancar(apagado)
+	log.Printf("persistencia consumiendo %s y %s en lotes de hasta %d mensajes", streamTelemetria, streamMetricas, maxLote)
 	var wg sync.WaitGroup
 	wg.Add(1)
 	go func() {
 		defer wg.Done()
-		consumir(senial, consMet, pMet)
+		consumir(apagado, consMet, pMet)
 	}()
-	consumir(senial, consTel, pTel)
+	consumir(apagado, consTel, pTel)
 	wg.Wait()
 
 	// Los lotes en curso ya terminaron: consumir solo vuelve entre lotes.
@@ -199,7 +199,7 @@ func crearConsumidor(ctx context.Context, js jetstream.JetStream, stream, durabl
 		MaxDeliver: -1,
 		// Igual al lote: mientras un lote devuelto con Nak espera su demora,
 		// sus mensajes siguen contando como entregados sin confirmar.
-		MaxAckPending: tamanoLote,
+		MaxAckPending: maxLote,
 	}
 	for {
 		intento, cancelar := context.WithTimeout(ctx, 10*time.Second)
@@ -231,7 +231,7 @@ func consumir(ctx context.Context, cons jetstream.Consumer, p *procesador) {
 	var errAnterior string // para registrar solo los cambios de error
 	for ctx.Err() == nil {
 		entrega := time.Now()
-		lote, err := cons.Fetch(tamanoLote, jetstream.FetchMaxWait(esperaLote))
+		lote, err := cons.Fetch(maxLote, jetstream.FetchMaxWait(esperaLote))
 		if err == nil {
 			var msgs []jetstream.Msg
 			for m := range lote.Messages() {

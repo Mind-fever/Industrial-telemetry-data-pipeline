@@ -7,7 +7,7 @@ Evidencia y detalle del entregable de A11, [`functional-tests.md`](functional-te
 | Carpeta | Qué es | Commit en que corrió | Resultado |
 |---|---|---|---|
 | `2026-11-26_151209-prueba-herramientas` | Pruebas de la primera versión de las herramientas (decodificador propio) | `a2ab5a2`, con los scripts sin commitear | 57 casos, 0 fallas; reemplazada por la siguiente |
-| `2026-11-26_205633-prueba-herramientas-codex` | Pruebas de las herramientas con la revisión de Codex (tshark) | `a2ab5a2`, con los scripts que se commitearon después como `2c47235` | 75 casos, 0 fallas |
+| `2026-11-26_205633-prueba-herramientas-codex` | Pruebas de las herramientas con la revisión externa (tshark) | `a2ab5a2`, con los scripts que se commitearon después como `2c47235` | 75 casos, 0 fallas |
 | `2026-11-27_045859-escenario1-solo-modbus` | Escenario 1: pipeline desde la rama base, solo Modbus; traza Modbus | `b6853d8` (`a11-solo-modbus`) | 5 controles de traza coinciden |
 | `2026-11-27_123347-escenario2-dos-fuentes` | Escenario 2: MQTT sumado al pipeline en marcha; traza MQTT | `c928a77` (`main`) | 21 controles de traza coinciden; 0 diferencias de configuración |
 | `2026-11-27_130339-persistido-10min` | Porcentaje persistido, 10 minutos con las dos fuentes | `d251156` (`main`) | 36.000 de 36.000 identidades |
@@ -48,7 +48,7 @@ Cada una tiene al lado un `.txt` con la consulta y la hora.
 
 **Traza Modbus (`traza-modbus/resumen.txt`):**
 - **Las dos marcas de tiempo:** difieren en 0,145 ms. La captura marca el paquete en la interfaz del simulador, y el adaptador toma la hora cuando vuelve `ReadRegisters` (`cmd/adaptador-modbus/consulta.go`, líneas 42 a 54). Son dos relojes de dos puntos distintos del camino. `resumen.txt` dice que el adaptador puso el timestamp 0,145 ms después de la respuesta: se deja como está, porque es evidencia, y vale esta lectura.
-- **La transacción elegida:** el registro 0 vale 65418 en las transacciones 190 a 195 (seis consultas; la 196 ya da 65417), así que ese control por sí solo no distingue si el script eligió otra. Una versión anterior de este README y del entregable decía "190 a 193" (revisión del juez y de Codex). La 191 queda confirmada por la energía, en forma independiente. Sus registros 2 y 3 dan 1 × 65536 + 34666 = 100202, un valor único en la captura, y la lectura `holding:2` con 100202 tiene el mismo timestamp que la de `holding:0` (`1795766863848689407`).
+- **La transacción elegida:** el registro 0 vale 65418 en las transacciones 190 a 195 (seis consultas; la 196 ya da 65417), así que ese control por sí solo no distingue si el script eligió otra. Una versión anterior de este README y del entregable decía "190 a 193" (revisión externa). La 191 queda confirmada por la energía, en forma independiente. Sus registros 2 y 3 dan 1 × 65536 + 34666 = 100202, un valor único en la captura, y la lectura `holding:2` con 100202 tiene el mismo timestamp que la de `holding:0` (`1795766863848689407`).
 
 **Captura del tablero (`tablero-antes.png`):** es la segunda toma, con la barra de variables (`Fuente` en All), el rango de 05:05:00 a 05:10:00 y el panel `temperatura`, que solo tiene series de `modbus-01` en °C. La primera mostraba solo el panel `energia`, una variable que solo tiene Modbus y que no cambia al sumar MQTT. Se reemplazó por esta.
 
@@ -128,7 +128,7 @@ Se corrieron después del porcentaje, con los simuladores detenidos, para que no
 - **El conteo informativo:** `porcentaje.txt` informa 2 campos que el adaptador rechazaría, no 5. El script cuenta los campos presentes en un payload con timestamp inválido, no los campos declarados que faltan.
 - **Simuladores:** quedaron detenidos al terminar.
 
-### Para el paso 3 (revisión de Codex del paso 2)
+### Para el paso 3 (revisión externa del paso 2)
 
 **Comparación de contenedores:** va contra la foto tomada después del reinicio (`contenedores-despues-del-reinicio.csv`), no contra la primera. Tiene que mostrar que el núcleo, la persistencia y Grafana conservan los mismos IDs de contenedor e imagen, con un arranque nuevo solo en el núcleo y el mismo arranque en los otros dos. Que sigan siendo los mismos contenedores y la misma imagen es lo que sostiene que el núcleo que procesa MQTT es el compilado en la rama base. Las dos fotos muestran qué servicio volvió a arrancar entre una y otra, no cuántas veces arrancó el núcleo.
 

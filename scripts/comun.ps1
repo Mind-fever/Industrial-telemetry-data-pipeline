@@ -9,7 +9,7 @@
 $ErrorActionPreference = 'Stop'
 $InfluxUrl = 'http://127.0.0.1:8086'
 $NatsMonitoreo = 'http://127.0.0.1:8222'
-# Plazos de las llamadas HTTP (revisión de Codex del paso 1 de A12): sin
+# Plazos de las llamadas HTTP (revisión externa del paso 1 de A12): sin
 # plazo, una base en pausa deja colgada la consulta y, con ella, el script.
 # /jsz responde en milisegundos; una consulta de InfluxDB de 5 o 10 minutos de
 # telemetría tarda unos segundos (prueba de escala).
@@ -83,7 +83,7 @@ function Ejecutar-Nativo([scriptblock]$Comando) {
 # (salida y errores, en UTF-8) y si venció el plazo. Si vence, lo termina por
 # su PID. Para docker compose en el orquestador, cortar-base y hitos-corte: un
 # comando colgado no puede dejar la corrida, ni la base cortada, esperando sin
-# fin (revisión de Codex del paso 1 de A12).
+# fin (revisión externa del paso 1 de A12).
 function Nativo-Con-Plazo([string]$Programa, [string[]]$Argumentos, [int]$Segundos, [Text.Encoding]$Codificacion = [Text.Encoding]::UTF8) {
     $out = [IO.Path]::GetTempFileName()
     $err = [IO.Path]::GetTempFileName()
@@ -969,7 +969,7 @@ function Observar-Cierre([string]$Proyecto, [int]$EsperaMaximaSegundos) {
             $piso = $null
             # Sin state.last_seq o sin ack_floor.stream_seq no hay cierre: un
             # [int64] de un campo ausente daría 0 y el cierre se alcanzaría
-            # en falso (revisión de Codex del paso 1 de A12).
+            # en falso (revisión externa del paso 1 de A12).
             if ($t.Count -eq 1) {
                 if ($null -eq $objetivo -and $null -ne $t[0].state -and $null -ne $t[0].state.last_seq) { $objetivo = [int64]$t[0].state.last_seq }
                 $cons = @($t[0].consumer_detail | Where-Object { $_.name -ceq 'persistencia' })
@@ -1106,11 +1106,11 @@ function Incremento($Inicio, $Fin, [string]$Clave, [string]$Campo) {
 }
 
 # Bloque que lee el adaptador Modbus en cada consulta, desde su configuración
-# (cmd/adaptador-modbus/config.go, bloque y tamanio): primer registro,
+# (cmd/adaptador-modbus/config.go, bloque y registrosPorTipo): primer registro,
 # cantidad de registros y cantidad de variables. Se lee línea por línea, como
 # Leer-Mapeo: una línea con otra forma corta el script.
 function Leer-Bloque-Modbus([string]$Ruta) {
-    $tamanio = @{ 'int16' = 1; 'uint16' = 1; 'uint32' = 2 }
+    $registrosPorTipo = @{ 'int16' = 1; 'uint16' = 1; 'uint32' = 2 }
     $variables = 0; $primero = $null; $ultimo = 0
     $i = 0
     foreach ($l in [IO.File]::ReadAllLines($Ruta, [Text.Encoding]::UTF8)) {
@@ -1121,7 +1121,7 @@ function Leer-Bloque-Modbus([string]$Ruta) {
         $d = [int]$m.Groups['d'].Value
         $variables += 1
         if ($null -eq $primero -or $d -lt $primero) { $primero = $d }
-        if ($d + $tamanio[$m.Groups['t'].Value] -gt $ultimo) { $ultimo = $d + $tamanio[$m.Groups['t'].Value] }
+        if ($d + $registrosPorTipo[$m.Groups['t'].Value] -gt $ultimo) { $ultimo = $d + $registrosPorTipo[$m.Groups['t'].Value] }
     }
     if ($variables -eq 0) { throw "$(Split-Path -Leaf $Ruta): no tiene registros" }
     [pscustomobject]@{ inicio = $primero; cantidad = $ultimo - $primero; variables = $variables }

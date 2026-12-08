@@ -308,7 +308,7 @@ try {
     # Capturas obligatorias: sin el informe de una (por ejemplo, si falló su
     # docker cp), o sin sus datos, no se calcula el porcentaje. Nunca se toma
     # MQTT de la entrada del núcleo ni se calcula un total con una sola fuente
-    # (revisión de Codex del paso 1 de A12).
+    # (revisión externa del paso 1 de A12).
     $obligatorias = [ordered]@{ 'captura-nucleo.txt' = 'lecturas-nucleo.csv'; 'mqtt-broker-info.txt' = 'mqtt-broker.txt'; 'metricas-bus-info.txt' = 'metricas-bus.txt' }
     if ($CapturarModbus) { $obligatorias['captura-adaptador-modbus.txt'] = 'registros-modbus.csv' }
     $faltan = @()

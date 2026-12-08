@@ -151,7 +151,7 @@ De esta comparación surge que la combinación de un Modelo de Datos Canónico f
 
 [7] C. Dellisanti, "Design of an Open-Source Microservices IoT Infrastructure for Monitoring and Calibration of LoRa-based Industrial Sensor Networks," Tesis de Maestría, Rel. A. Carullo y S. Corbellini, Corso di laurea magistrale in Ingegneria Informatica, Politecnico di Torino, Turín, Italia, 2025. [En línea]. Disponible en: https://webthesis.biblio.polito.it/36356/
 
-[8] The Apache Software Foundation, "Apache NiFi Documentation" y "Apache MiNiFi," consultadas en oct. 2026. [En línea]. Disponible en: https://nifi.apache.org/documentation.html; https://nifi.apache.org/projects/minifi/
+[8] The Apache Software Foundation, "Apache NiFi Documentation" y "Apache MiNiFi," consultadas en oct. 2026. [En línea]. Disponible en: https://nifi.apache.org/documentation/; https://nifi.apache.org/projects/minifi/
 
 [9] Y. Su y J. Zhang, "A zero-copy lock-free data pipeline for edge streaming," Information Sciences, vol. 739, art. 123171, 2026, doi: 10.1016/j.ins.2026.123171.
 
