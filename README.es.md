@@ -77,10 +77,18 @@ Después del trabajo final medí lo que había quedado abierto: cuánta carga ag
 
 Lo que estos números no dicen:
 
-- **No se encontró el límite.** 2.400 fue la carga más alta que se probó, así que esto no muestra que el doble de CPU dé el doble de capacidad. Con los límites originales, 1.600 falló una vez y se sostuvo otra, y 2.000 y 2.400 se sostuvieron en una sola corrida de 5 minutos cada uno. Ninguno de los tres está confirmado.
-- **La memoria de NATS es un riesgo.** Llegó a 180 de 192 MiB (94 %) en la corrida de 15 minutos a 2.400, arriba del 85 % que mis reglas toman como agotada si la corrida falla. Esta no falló. Puede ser el próximo límite, pero no se probó.
-- **La espera de 20 ms cuesta CPU.** Suma 0,048 núcleos a 60 eventos por segundo, apenas debajo del máximo de 0,05 que había fijado, y 0,134 a 600 (una corrida), que lo supera. No se probó con un corte de la base.
+- **No se encontró el límite.** 2.400 fue la carga más alta que se probó, así que esto no muestra que el doble de CPU dé el doble de capacidad. Con los límites originales, 1.600 falló una vez y se sostuvo otra, y 2.000 y 2.400 se sostuvieron en una sola corrida de 5 minutos cada uno. Ninguno de los tres está confirmado. <!-- PENDIENTE: revisar con la 004 -->
+- **La memoria de NATS es un riesgo.** Llegó a 180 de 192 MiB (94 %) en la corrida de 15 minutos a 2.400, arriba del 85 % que mis reglas toman como agotada si la corrida falla. Esta no falló. Puede ser el próximo límite, pero no se probó. <!-- PENDIENTE: revisar con la 004 -->
+- **La espera de 20 ms cuesta CPU.** Suma 0,048 núcleos a 60 eventos por segundo, apenas debajo del máximo de 0,05 que había fijado, y 0,134 a 600 (una corrida), que lo supera. No se probó con un corte de la base. <!-- PENDIENTE: revisar con la 004 -->
 - **Una sola notebook, con InfluxDB.** La capacidad se midió del núcleo en adelante. Las corridas de latencia sí incluyen los adaptadores.
+
+**PENDIENTE: lo que se mide ahora.** Las reglas ya están fijadas en la [spec](docs/v2/004-limite-cpu-y-corte/spec.md).
+
+| Pregunta | Resultado |
+|---|---|
+| ¿Cuál es la primera carga que falla dos veces, y por qué? | PENDIENTE |
+| ¿En qué gasta CPU el núcleo? | PENDIENTE |
+| ¿La espera de 20 ms aguanta un corte de la base de 10 minutos? | PENDIENTE |
 
 Reglas, todas las corridas y datos crudos: [resultados](docs/v2/003-capacidad-y-latencia/resultados.md).
 

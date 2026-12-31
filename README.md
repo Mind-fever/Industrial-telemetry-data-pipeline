@@ -77,10 +77,18 @@ After the degree project I measured what it had left open: how much load the pip
 
 What these numbers do not say:
 
-- **The limit was not found.** 2,400 was the highest load tested, so this does not show that twice the CPU gives twice the capacity. With the original limits, 1,600 failed once and held once, and 2,000 and 2,400 held in a single 5-minute run each. None of the three is confirmed.
-- **NATS memory is a risk.** It reached 180 of 192 MiB (94%) in the 15-minute run at 2,400, above the 85% my rules treat as exhausted if a run fails. This one did not fail. It could be the next limit, but that was not tested.
-- **The 20 ms wait costs CPU.** It adds 0.048 cores at 60 events per second, just under the 0.05 I had set as the maximum, and 0.134 at 600 (one run), well over it. It was not tested with a database outage.
+- **The limit was not found.** 2,400 was the highest load tested, so this does not show that twice the CPU gives twice the capacity. With the original limits, 1,600 failed once and held once, and 2,000 and 2,400 held in a single 5-minute run each. None of the three is confirmed. <!-- PENDIENTE: revisar con la 004 -->
+- **NATS memory is a risk.** It reached 180 of 192 MiB (94%) in the 15-minute run at 2,400, above the 85% my rules treat as exhausted if a run fails. This one did not fail. It could be the next limit, but that was not tested. <!-- PENDIENTE: revisar con la 004 -->
+- **The 20 ms wait costs CPU.** It adds 0.048 cores at 60 events per second, just under the 0.05 I had set as the maximum, and 0.134 at 600 (one run), well over it. It was not tested with a database outage. <!-- PENDIENTE: revisar con la 004 -->
 - **One laptop, with InfluxDB.** Capacity is measured from the core onwards. The latency runs do include the adapters.
+
+**PENDIENTE (pending): what is measured next.** The rules are already fixed in the [spec](docs/v2/004-limite-cpu-y-corte/spec.md) (in Spanish).
+
+| Question | Result |
+|---|---|
+| Which is the first load that fails twice, and why? | PENDIENTE |
+| Where does the core spend its CPU? | PENDIENTE |
+| Does the 20 ms wait survive a 10-minute database outage? | PENDIENTE |
 
 Rules, every run and raw data (in Spanish): [results](docs/v2/003-capacidad-y-latencia/resultados.md).
 
