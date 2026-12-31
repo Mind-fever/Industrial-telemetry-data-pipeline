@@ -50,8 +50,9 @@ La carga entra por HTTP al núcleo, con el generador de la etapa 2.
 - **Qué se agotó:** se guarda por contenedor la CPU, el tiempo frenado por su límite (`cpu.stat`) y la memoria. La causa solo se afirma si el
   paso 2 la prueba.
 - **Límite de la notebook:** en cada corrida se registran la CPU total y la frecuencia del procesador. Si un escalón falla con la CPU total
-  arriba del 85 % o con la frecuencia caída de forma sostenida, el límite puede ser de la notebook: se informa así, no se le atribuye al
-  middleware y no se hace el paso 2 sobre esa falla.
+  arriba del 85 %, el límite puede ser de la notebook: se informa así, no se le atribuye al middleware y no se hace el paso 2 sobre esa falla.
+  Cambio del 31/12/2026, antes de medir: la frecuencia queda como dato informado y no decide. En la prueba corta, con 600 eventos por segundo
+  constantes, su mediana por minuto fue 189, 196 y 213 % de la nominal: varió un 13 % sin que cambiara la carga.
 - **Cómo se informa:** "sostuvo X durante 15 minutos", y qué escalón falló. No se dice "la capacidad máxima es X": entre dos escalones no se
   sabe dónde está el límite, y más allá de 15 min no se midió.
 
@@ -101,13 +102,13 @@ No hay un valor bueno para todos: esperar junta lotes grandes y cuida la base; e
 |---|---|---|
 | Más escrituras y lotes más chicos | Escrituras por segundo y eventos por lote | Se informa |
 | Más CPU en persistencia, NATS e InfluxDB | CPU de los seis servicios, a cada carga | Hasta 0,05 núcleos más que con 100 ms |
-| Más escritura en disco, que desgasta la memoria de un equipo de borde | Bytes escritos por InfluxDB y NATS (`blkio`; Docker usa cgroup v1 en esta PC) | Se informa, con lo que se pueda medir |
+| Más escritura en disco, que desgasta la memoria de un equipo de borde | Bytes que InfluxDB y NATS mandaron al disco (`/proc/1/io` de cada uno) | Se informa, con lo que se pueda medir |
 | Menos capacidad | El escalón confirmado en el paso 1 | Lo tiene que sostener |
 | Recuperación más lenta después de un corte | Tiempo hasta ponerse al día, un corte con el elegido | Se informa |
 
 Durante la recuperación la cola está llena y los lotes salen completos sin esperar, así que ahí no debería cambiar. El corte comprueba que no
 se pierden datos; no permite comparar la recuperación con la de 100 ms, porque no se repite con ese valor.
-`blkio` puede contar de menos lo que NATS escribe en diferido; si la prueba corta lo confirma, se informa solo InfluxDB.
+`blkio` no sirvió: en esta PC no trae contadores (prueba corta, 30/12/2026).
 
 - **Es configurable:** cada instalación puede elegir. Una planta que lee cada un segundo puede preferir 100 ms y cuidar el disco.
 - **Alternativa, solo si ningún valor fijo sirve en las dos cargas:** escribir apenas llega algo y juntar lo que se acumule mientras

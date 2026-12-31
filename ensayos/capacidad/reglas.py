@@ -15,7 +15,6 @@ REINTENTOS_MAXIMOS = 0.0001         # fracción de los eventos
 RSS_AGOTADO = 0.85                  # del límite de memoria
 FRENADO_MINIMO = 0.05               # de los períodos de CPU
 CPU_NOTEBOOK = 85                   # %, mediana de un minuto
-CAIDA_FRECUENCIA = 0.20
 OBJETIVO_P95_MS = 50
 TOPE_CPU = 0.05                     # núcleos de más que con 100 ms
 CONTROL_MEDIA_MS = (60, 75)         # 100 ms a 60 ev/s, como en A13
@@ -86,14 +85,9 @@ def estado(r: dict) -> tuple[str, list[str]]:
 
 def limite_de_notebook(r: dict) -> list[str]:
     """Motivos para pensar que el límite pudo ser de la notebook."""
-    n, m = r["notebook"], []
-    altos = [x for x in n["cpu_por_minuto"] if x is not None and x > CPU_NOTEBOOK]
-    if altos:
-        m.append(f"CPU total de la notebook en {max(altos):.0f} %")
-    antes, despues = n["frecuencia_segundo_minuto"], n["frecuencia_ultimo_minuto"]
-    if antes and despues is not None and despues < (1 - CAIDA_FRECUENCIA) * antes:
-        m.append(f"la frecuencia cayó de {antes:.0f} a {despues:.0f} % de la nominal")
-    return m
+    # La frecuencia se guarda y se informa, pero no decide: varía entre minutos con la misma carga.
+    altos = [x for x in r["notebook"]["cpu_por_minuto"] if x is not None and x > CPU_NOTEBOOK]
+    return [f"CPU total de la notebook en {max(altos):.0f} %"] if altos else []
 
 
 def recurso_agotado(r: dict) -> tuple[str, str] | None:

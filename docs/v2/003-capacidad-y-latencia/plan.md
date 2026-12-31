@@ -19,6 +19,7 @@ Cómo se hace lo que pide la [spec](spec.md). Rama `v2-capacidad`, desde `main`.
    contenedor. Sin la variable, las métricas son las de la tesis.
 7. **Las lecturas se reparten por DNS de Docker,** sin balanceador. La prueba corta comprueba el 40 a 60 %. Si no se cumple, el generador
    reparte sus peticiones por turnos entre las direcciones del núcleo (`REPARTO=turnos`), y se informa así.
+   Resultado de la prueba corta, a 600 ev/s: 45/55, 53/47 y 52/48. Se usa DNS.
 8. **La base queda detrás de `--base`:** archivos de Compose, servicio y lectura de lo guardado. `timescale` se conserva de la etapa 2, sin
    probar acá, y avisa si falta su archivo de Compose, que está en la otra rama.
 
@@ -39,11 +40,10 @@ sin que falte memoria. NATS e InfluxDB escriben a disco, así que podría dar un
 ## Cuándo el límite puede ser de la notebook
 
 La PC tiene un i5-1345U (2 núcleos rápidos y 8 de bajo consumo, 12 hilos) y 16 GB; Docker usa 12 hilos y 7,6 GiB. Cada 5 s se guardan la CPU
-total y la frecuencia, como porcentaje de la nominal. Antes de aplicar la regla anterior a un escalón que falló, se mira si se cumple alguna:
+total y la frecuencia, como porcentaje de la nominal. Antes de aplicar la regla anterior a un escalón que falló, se mira la CPU:
 
 - **CPU total:** la mediana de algún minuto completo de la corrida pasó del 85 %.
-- **Frecuencia:** la mediana del último minuto quedó más de un 20 % por debajo de la del segundo minuto. El primero no cuenta, porque el
-  procesador arranca acelerado.
+- **Frecuencia:** se informa y no decide. En la prueba corta varió un 13 % entre minutos con la misma carga.
 
 Si se cumple, la falla se informa como posible límite de la notebook.
 
@@ -69,8 +69,10 @@ Si se cumple, la falla se informa como posible límite de la notebook.
 | `ensayos/capacidad/informe.py` | Tablas y figura, desde los datos guardados |
 
 - **Proyecto de Compose propio,** `v2-capacidad`. Los scripts borran solo los volúmenes de ese proyecto, nunca los de otros ensayos.
-- **CPU, memoria y disco:** contadores del cgroup cada 5 s, leídos desde afuera como en `scripts/cgroup-recursos.ps1`, con un solo contenedor
+- **CPU y memoria:** contadores del cgroup cada 5 s, leídos desde afuera como en `scripts/cgroup-recursos.ps1`, con un solo contenedor
   auxiliar que queda en marcha toda la corrida. Hace falta la serie, y no solo el final, para ver si `total_rss` llegó al 85 %.
+- **Disco:** `write_bytes` de `/proc/1/io` en NATS e InfluxDB, a los 20 s y al final. Solo en las corridas de latencia, porque hay que entrar al
+  contenedor. El `blkio` del cgroup no trae contadores en esta PC.
 - **Cada corrida guarda** el commit, los archivos modificados, los límites efectivos y los datos crudos. No pisa una anterior.
 
 ## Orden y tiempo

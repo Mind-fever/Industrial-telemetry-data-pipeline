@@ -1,6 +1,6 @@
 """Encadena las corridas de docs/v2/003-capacidad-y-latencia y aplica sus reglas (reglas.py).
 
-    python serie.py corta      prueba de cada tipo de corrida, unos 12 min; no cuenta
+    python serie.py corta      prueba de cada tipo de corrida, unos 15 min; no cuenta (--solo TIPO para repetir algunos)
     python serie.py a1         límites de la tesis. Después se frena para mirar qué se agotó
     python serie.py a2         el límite agotado, duplicado
     python serie.py b1         latencia: candidatos, elección y confirmación
@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import traceback
 from datetime import datetime
 from pathlib import Path
 
@@ -177,38 +178,46 @@ class Serie:
                                    "motivos": escalon["motivos"] + corte["motivos"]})
 
 
-def corta(raiz: Path) -> None:
+def corta(raiz: Path, solo: list[str]) -> None:
     """Un ejemplar de cada tipo, con minutos de 10 s. Sirve para ver que todo se mide, no para concluir nada."""
     k = {"raiz": raiz, "minuto": 10, "descarte": 5}
-    rs = [
-        ensayo.correr("capacidad-600", "capacidad", 600, 60, **k),
-        ensayo.correr("capacidad-2400", "capacidad", 2400, 40, **k),
-        ensayo.correr("duplicado", "capacidad", 600, 40, cambios=reglas.duplicar("nucleo", "cpu"), **k),
-        ensayo.correr("copias-dns", "capacidad", 600, 40, copias=2, reparto="dns", **k),
-        ensayo.correr("copias-turnos", "capacidad", 600, 40, copias=2, reparto="turnos", **k),
-        ensayo.correr("latencia-adaptadores", "latencia", "adaptadores", 60, espera=20, **k),
-        ensayo.correr("latencia-generador", "latencia", 600, 40, espera=20, **k),
-        ensayo.correr("corte", "corte", 60, 0, espera=20, corte=(15, 30, 30), **k),
-    ]
-    print("\nPara revisar:")
-    for r in rs:
+    tipos = {
+        # Con minutos de verdad, para ver si la frecuencia de la notebook es estable con carga.
+        "capacidad-600": lambda n: ensayo.correr(n, "capacidad", 600, 240, raiz=raiz),
+        "capacidad-2400": lambda n: ensayo.correr(n, "capacidad", 2400, 40, **k),
+        "duplicado": lambda n: ensayo.correr(n, "capacidad", 600, 40, cambios=reglas.duplicar("nucleo", "cpu"), **k),
+        "copias-dns": lambda n: ensayo.correr(n, "capacidad", 600, 40, copias=2, reparto="dns", **k),
+        "copias-turnos": lambda n: ensayo.correr(n, "capacidad", 600, 40, copias=2, reparto="turnos", **k),
+        "latencia-adaptadores": lambda n: ensayo.correr(n, "latencia", "adaptadores", 60, espera=20, **k),
+        "latencia-generador": lambda n: ensayo.correr(n, "latencia", 600, 40, espera=20, **k),
+        "corte": lambda n: ensayo.correr(n, "corte", 60, 0, espera=20, corte=(15, 30, 30), **k),
+    }
+    rotos = []
+    for nombre in solo or tipos:
+        try:
+            r = tipos[nombre](nombre)
+        except Exception:  # para ver los errores de todos los tipos en una sola pasada
+            traceback.print_exc()
+            rotos.append(nombre)
+            continue
         lat = (r.get("latencia") or {}).get("todas") or next(iter((r.get("latencia") or {}).values()), {})
-        medias = " | ".join(f"{t} {x.get('media')}" for t, x in lat.items())
-        nats = r["contenedores"].get("nats", {})
-        print(f"- {r['nombre']}: {r['estado']}; CPU {r['cpu_total']}; ms de media: {medias}; NATS escribió {nats.get('escritura_mib')} MiB en "
-              f"{nats.get('ventana_s')} s" + (f"; copias {r['reparto_copias']}" if r.get("reparto_copias") else ""))
+        print(f"    CPU {r['cpu_total']}; ms de media: " + " | ".join(f"{t} {x.get('media')}" for t, x in lat.items())
+              + f"; disco {r.get('disco')}; copias {r.get('reparto_copias')}", flush=True)
+    if rotos:
+        raise SystemExit(f"con error: {', '.join(rotos)}")
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("tanda", choices=["corta", "a1", "a2", "a3", "b1", "b2"])
     ap.add_argument("--reparto", choices=["dns", "turnos"], default="dns", help="a3: lo que haya mostrado la prueba corta")
+    ap.add_argument("--solo", nargs="*", default=[], help="corta: solo estos tipos")
     a = ap.parse_args()
     if ensayo.ajenos():
         raise SystemExit(f"hay otros contenedores en marcha: {', '.join(ensayo.ajenos())}. Detenelos antes de medir.")
     ensayo.construir()
     if a.tanda == "corta":
-        return corta(ensayo.RESULTADOS / f"corta-{datetime.now():%Y%m%d-%H%M%S}")
+        return corta(ensayo.RESULTADOS / f"corta-{datetime.now():%Y%m%d-%H%M%S}", a.solo)
     ensayo.RESULTADOS.mkdir(exist_ok=True)
     s = Serie(ensayo.RESULTADOS)
     s.a3(a.reparto) if a.tanda == "a3" else getattr(s, a.tanda)()

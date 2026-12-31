@@ -55,7 +55,7 @@ def tablas(rs: list[dict], tandas: dict[str, dict]) -> str:
                 "## Lo que cuesta esperar menos\n",
                 tabla(["Corrida", "Espera", "Escrituras por s", "Eventos por lote", "CPU de los contenedores", "InfluxDB escribió (MiB)", "NATS escribió (MiB)", "En (s)"],
                       [[r["nombre"], r["espera_ms"], r.get("escrituras_por_s"), r.get("eventos_por_lote"), r["cpu_total"],
-                        *(r["contenedores"].get(s, {}).get("escritura_mib") for s in ("influxdb", "nats")), r["contenedores"].get("nats", {}).get("ventana_s")] for r in latencia])]
+                        *((r.get("disco") or {}).get(k) for k in ("influxdb_mib", "nats_mib", "segundos"))] for r in latencia])]
     cortes = [r for r in rs if r["tipo"] == "corte"]
     if cortes:
         out += ["## Corte de la base\n", tabla(["Corrida", "Espera", "Corte (s)", "Cola al volver", "Al día en (s)", "Faltan", "Resultado"],

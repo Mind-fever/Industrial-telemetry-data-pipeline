@@ -202,7 +202,6 @@ while true; do
     echo "failcnt $(cat $m/memory.failcnt)"
     grep '^oom_kill ' $m/memory.oom_control
     grep -E '^total_(rss|cache) ' $m/memory.stat
-    echo "escritura $(awk '$2=="Write"{{s+=$3}} END{{printf "%.0f", s}}' /cg/blkio/docker/$i/blkio.throttle.io_service_bytes)"
   done
   echo "FIN"
   sleep 5
@@ -259,7 +258,7 @@ done"""
                 csv.writer(f).writerows([cabecera, *filas])
         escribir("cola.csv", ["segundo", "mensajes"], ((round(t - t0, 1), m) for t, m in self.cola))
         escribir("notebook.csv", ["segundo", "cpu_total_pct", "frecuencia_pct_de_la_nominal"], ((round(t - t0, 1), c, f) for t, c, f in self.notebook))
-        campos = ["uptime", "contenedor", "cpu_ns", "nr_periods", "nr_throttled", "throttled_time", "total_rss", "total_cache", "failcnt", "oom_kill", "escritura"]
+        campos = ["uptime", "contenedor", "cpu_ns", "nr_periods", "nr_throttled", "throttled_time", "total_rss", "total_cache", "failcnt", "oom_kill"]
         escribir("cgroup.csv", ["segundo", *campos], ([round(x["hora"] - t0, 1), *(x.get(c) for c in campos)] for x in self.cgroup))
 
 
@@ -284,10 +283,10 @@ def resumir_contenedores(muestras: list[dict], inspeccion: list[dict], nombres: 
         if todas:
             x |= {"rss_max_mib": round(max(m["total_rss"] for m in todas) / 2**20, 1), "failcnt": max(m["failcnt"] for m in todas)}
         if len(ventana) > 1:
-            dif = {k: suma_de_subidas([m[k] for m in ventana]) for k in ("cpu_ns", "nr_periods", "nr_throttled", "throttled_time", "escritura")}
+            dif = {k: suma_de_subidas([m[k] for m in ventana]) for k in ("cpu_ns", "nr_periods", "nr_throttled", "throttled_time")}
             segundos = ventana[-1]["uptime"] - ventana[0]["uptime"]
             x |= {"cpu_nucleos": round(dif["cpu_ns"] / 1e9 / segundos, 4), "frenado": round(dif["nr_throttled"] / max(1, dif["nr_periods"]), 4),
-                  "frenado_s": round(dif["throttled_time"] / 1e9, 2), "escritura_mib": round(dif["escritura"] / 2**20, 2), "ventana_s": round(segundos, 1)}
+                  "frenado_s": round(dif["throttled_time"] / 1e9, 2), "ventana_s": round(segundos, 1)}
         out[nombre] = x
     return out
 
@@ -295,7 +294,9 @@ def resumir_contenedores(muestras: list[dict], inspeccion: list[dict], nombres: 
 def resumir_notebook(muestras: list[tuple[float, float, float]], t0: float, fin: float, minuto: float) -> dict:
     cpu = [(t - t0, c) for t, c, _ in muestras]
     frec = [(t - t0, f) for t, _, f in muestras]
-    return {"cpu_por_minuto": [reglas.mediana(cpu, i * minuto, (i + 1) * minuto) for i in range(int(fin // minuto))],
+    # El envío termina apenas antes del minuto justo (299,99 s): sin el margen se perdería el último, el que más importa.
+    minutos = int((fin + 0.05 * minuto) // minuto)
+    return {"cpu_por_minuto": [reglas.mediana(cpu, i * minuto, (i + 1) * minuto) for i in range(minutos)],
             "frecuencia_segundo_minuto": reglas.mediana(frec, minuto, 2 * minuto),
             "frecuencia_ultimo_minuto": reglas.mediana(frec, fin - minuto, fin)}
 
@@ -394,25 +395,32 @@ def correr(nombre: str, tipo: str, carga: int | str, segundos: int, espera: int 
         if con_adaptadores:
             t0 = time.time()
             lat0 = _latencias_en(t0 + descarte)
+            disco0 = _disco(s, tipo)
             time.sleep(max(0, t0 + segundos - time.time()))
             fin, lat1 = t0 + segundos, leer_json(LATENCIAS)
+            disco1 = _disco(s, tipo)
             inspeccion = s.contenedores()  # antes de detener nada
             _cerrar_adaptadores(s, r)
         else:
             s.compose("up", "-d", "--no-build", "--no-deps", "generador")
             t0 = _inicio_del_generador(s)
             lat0 = _latencias_en(t0 + descarte)
+            disco0 = _disco(s, tipo)
             if corte:
                 _cortar(s, r, t0, corte)
             _esperar_generador(s, r, carpeta, t0 + segundos)
             fin = t0 + r["generador"]["fin_envio_s"] if r["generador"] else time.time()
             r["cola_vacia_al_final"] = s.esperar_cola(0, 120)
             lat1 = _intentar(r, "latencias", lambda: leer_json(LATENCIAS))
+            disco1 = _disco(s, tipo)
             inspeccion = s.contenedores()
         o.cerrar()
         o.guardar(carpeta, t0)
         r["contenedores"] = resumir_contenedores(o.cgroup, inspeccion, o.nombres, t0 + min(descarte, segundos / 4), fin)
         r["cpu_total"] = round(sum(c.get("cpu_nucleos", 0) for c in r["contenedores"].values()), 4)
+        if disco0:
+            r["disco"] = {"segundos": round(disco1["hora"] - disco0["hora"], 1)} | {
+                f"{x}_mib": round((disco1[x] - disco0[x]) / 2**20, 2) for x in disco0 if x != "hora"}
         r["notebook"] = resumir_notebook(o.notebook, t0, fin - t0, minuto)
         r["muestras_de_cola_perdidas"] = o.cola_perdidas
         if not con_adaptadores and not corte:
@@ -421,8 +429,8 @@ def correr(nombre: str, tipo: str, carga: int | str, segundos: int, espera: int 
             r["cola_ultimo_minuto"] = reglas.mediana(relativa, fin - t0 - minuto, fin - t0)
             r["sin_observacion"] += [c for c in ("cola_segundo_minuto", "cola_ultimo_minuto") if r[c] is None]
         r["sin_observacion"] += [f"cgroup de {n}" for n, c in r["contenedores"].items() if "cpu_nucleos" not in c]
-        if r["notebook"]["frecuencia_ultimo_minuto"] is None or None in r["notebook"]["cpu_por_minuto"]:
-            r["sin_observacion"].append("CPU o frecuencia de la notebook")
+        if None in r["notebook"]["cpu_por_minuto"]:
+            r["sin_observacion"].append("CPU de la notebook")
         if lat1:
             (carpeta / "latencias.json").write_text(json.dumps({"desde": lat0, "hasta": lat1}), encoding="utf-8")
             r["latencia"] = _intentar(r, "latencia", lambda: reglas.resumir_latencia(reglas.restar(lat0, lat1)))
@@ -464,6 +472,18 @@ def _intentar(r: dict, que: str, f):
     except Exception as e:
         r["sin_observacion"].append(f"{que}: {e}")
         return None
+
+
+def _disco(s: Sistema, tipo: str) -> dict | None:
+    """Bytes que NATS y la base mandaron al disco desde que arrancaron. El cgroup blkio de esta PC no trae contadores.
+
+    Entra a los contenedores, así que se lee solo dos veces y solo en las corridas de latencia, que son las que lo informan."""
+    if tipo != "latencia":
+        return None
+    d = {"hora": time.time()}
+    for x in ("nats", s.base.servicio):
+        d[x] = int(re.search(r"^write_bytes: (\d+)", docker("exec", f"{PROYECTO}-{x}-1", "cat", "/proc/1/io"), re.M)[1])
+    return d
 
 
 def _latencias_en(hora: float) -> dict:

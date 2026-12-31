@@ -14,8 +14,8 @@ Los commits los hace Santiago. Las marcadas con (S) son suyas.
 - [x] T08 `ensayo.py`, `serie.py` e `informe.py`, con pruebas de las reglas: sostenido, no válida, elección, recurso agotado y
       límite de la notebook.
 - [x] T09 `gofmt`, `go vet` y `go test ./...` sin errores.
-- [ ] T10 Prueba corta de cada tipo de corrida, que no cuenta. Tiene que mostrar los tres tramos, el reparto entre copias y si `blkio` sirve
-      para NATS.
+- [x] T10 Prueba corta de cada tipo de corrida, que no cuenta. Tiene que mostrar los tres tramos, el reparto entre copias y si `blkio` sirve
+      para NATS (no sirve: se lee `/proc/1/io`).
 - [ ] T11 (S) Commit de condiciones, código y scripts, antes de medir.
 
 ## Medición, 1 y 2/1

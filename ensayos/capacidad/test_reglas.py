@@ -58,8 +58,7 @@ def test_limite_de_notebook():
     assert reglas.limite_de_notebook(corrida()) == []
     assert reglas.limite_de_notebook(corrida(notebook={"cpu_por_minuto": [85, None, 85]})) == []
     assert len(reglas.limite_de_notebook(corrida(notebook={"cpu_por_minuto": [40, 86, 40]}))) == 1
-    assert reglas.limite_de_notebook(corrida(notebook={"frecuencia_ultimo_minuto": 160})) == []
-    assert len(reglas.limite_de_notebook(corrida(notebook={"frecuencia_ultimo_minuto": 159}))) == 1
+    assert reglas.limite_de_notebook(corrida(notebook={"frecuencia_ultimo_minuto": 20})) == []  # se informa, no decide
 
 
 def test_recurso_agotado():

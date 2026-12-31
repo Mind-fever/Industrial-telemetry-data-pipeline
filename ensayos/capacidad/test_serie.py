@@ -136,7 +136,7 @@ def test_contadores_con_el_log_real():
 
 def test_resumen_de_cgroup():
     fila = lambda hora, cpu, rss: {"hora": hora, "uptime": hora + 1000, "contenedor": "nucleo", "cpu_ns": cpu, "nr_periods": int(hora * 10), "nr_throttled": int(hora),
-                                   "throttled_time": 0, "total_rss": rss * 2**20, "failcnt": 0, "oom_kill": 0, "escritura": 0}
+                                   "throttled_time": 0, "total_rss": rss * 2**20, "failcnt": 0, "oom_kill": 0}
     inspeccion = [{"Id": "x", "HostConfig": {"NanoCpus": 250000000, "Memory": 32 * 2**20}, "RestartCount": 0, "Image": "i",
                    "State": {"OOMKilled": False, "Running": True, "ExitCode": 0}}]
     muestras = [fila(0, 0, 9), fila(20, 10**9, 10), fila(30, 3 * 10**9, 10), fila(60, 3 * 10**9, 28)]
@@ -154,3 +154,9 @@ def test_no_arranca_con_otros_contenedores(tmp_path, monkeypatch):
     with pytest.raises(SystemExit, match="telemetry-sql-agent-db-1"):
         ensayo.correr("x", "capacidad", 600, 300, raiz=tmp_path)
     assert not list(tmp_path.iterdir())
+
+
+def test_la_notebook_incluye_el_ultimo_minuto():
+    muestras = [(1000 + s, 95.0 if s >= 240 else 40.0, 200.0) for s in range(0, 300, 5)]
+    assert ensayo.resumir_notebook(muestras, 1000, 299.99, 60)["cpu_por_minuto"] == [40, 40, 40, 40, 95]
+    assert len(ensayo.resumir_notebook(muestras, 1000, 330, 60)["cpu_por_minuto"]) == 5  # el sexto no está completo
