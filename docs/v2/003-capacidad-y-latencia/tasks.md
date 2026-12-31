@@ -1,0 +1,37 @@
+# 003. Tareas
+
+Los commits los hace Santiago. Las marcadas con (S) son suyas.
+
+## Preparación, 30 y 31/12
+
+- [x] T01 (S) Crear la rama `v2-capacidad` desde `main`.
+- [x] T02 Copiar spec, plan y tareas a `docs/v2/003-capacidad-y-latencia/`.
+- [x] T03 Histograma por fuente y tramo, y `GET /latencias`, con pruebas.
+- [ ] T04 `ESPERA_LOTE` solo para telemetría, con prueba de valores inválidos.
+- [ ] T05 Etiqueta `instancia` del núcleo, opcional, con prueba de que sin la variable no cambia nada.
+- [ ] T06 Generador: atraso, lugares ocupados, tiempo de respuesta y motivo de los reintentos, con prueba de la regla del atraso.
+- [ ] T07 Archivos de Compose del ensayo y del reparto. Comprobar que el `docker-compose.yml` de la tesis no cambió.
+- [ ] T08 `ensayo.py`, `serie.py` e `informe.py`, con pruebas de las reglas: sostenido, no válida, elección, recurso agotado y
+      límite de la notebook.
+- [ ] T09 `gofmt`, `go vet` y `go test ./...` sin errores.
+- [ ] T10 Prueba corta de cada tipo de corrida, que no cuenta. Tiene que mostrar los tres tramos, el reparto entre copias y si `blkio` sirve
+      para NATS.
+- [ ] T11 (S) Commit de condiciones, código y scripts, antes de medir.
+
+## Medición, 1 y 2/1
+
+- [ ] T12 (S) PC enchufada, sin suspensión ni otro uso, y sin otros contenedores en marcha.
+- [ ] T13 Tanda A1. Frenar y ver qué se agotó.
+- [ ] T14 Tanda A2.
+- [ ] T15 Tanda B1.
+- [ ] T16 Tanda B2.
+- [ ] T17 Tanda A3.
+
+## Cierre, 3/1 (el 4/1 es margen)
+
+- [ ] T18 `resultados.md`, con las corridas fallidas y no válidas incluidas y lo que no se midió.
+- [ ] T19 Elegir el valor por defecto de `ESPERA_LOTE` según la regla.
+- [ ] T20 Figura y tablas para el README.
+- [ ] T21 Revisión de alguien que no escribió el código, contra los datos crudos, y correcciones.
+- [ ] T22 Borrador del post, fuera del repo.
+- [ ] T23 (S) Commit final.

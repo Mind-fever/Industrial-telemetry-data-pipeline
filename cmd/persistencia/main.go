@@ -17,6 +17,9 @@
 // publicación. Si la escritura de telemetría queda bloqueada, las muestras se
 // siguen tomando.
 //
+// GET /latencias responde los histogramas de latencia por fuente y por tramo,
+// acumulados desde el arranque (histograma.go). Los usan los ensayos de v2.
+//
 // Configuración por variable de entorno:
 //
 //	NATS_URL            servidor NATS (por defecto nats://nats:4222)
@@ -24,7 +27,7 @@
 //	INFLUX_URL          InfluxDB (por defecto http://influxdb:8086)
 //	INFLUX_DB           base de datos (por defecto middleware)
 //	METRICAS_MAX_BYTES  tamaño máximo del stream de métricas (por defecto 16777216, 16 MiB)
-//	ESCUCHA             dirección HTTP de /salud (por defecto :8080)
+//	ESCUCHA             dirección HTTP de /salud y /latencias (por defecto :8080)
 package main
 
 import (
@@ -128,7 +131,8 @@ func main() {
 
 	w := nuevoEscritor(variable("INFLUX_URL", "http://influxdb:8086"), variable("INFLUX_DB", "middleware"), timeoutEscritura)
 	lat := nuevasLatencias()
-	pTel := &procesador{nombre: "telemetria", convertir: pendienteDeEvento, w: w, c: &contadores{}, lat: lat,
+	tr := nuevosTramos()
+	pTel := &procesador{nombre: "telemetria", convertir: pendienteDeEvento, w: w, c: &contadores{}, lat: lat, tramos: tr,
 		esperaAck: esperaAck, timeout: timeoutEscritura, demora: demoraReentrega}
 	pMet := &procesador{nombre: "metricas", convertir: pendienteDeMuestra, w: w, c: &contadores{},
 		esperaAck: esperaAck, timeout: timeoutEscritura, demora: demoraReentrega}
@@ -159,6 +163,7 @@ func main() {
 		}
 		fmt.Fprintln(w, "ok")
 	})
+	mux.Handle("GET /latencias", tr)
 	srv := &http.Server{Addr: variable("ESCUCHA", ":8080"), Handler: mux, ReadHeaderTimeout: 5 * time.Second}
 	go func() {
 		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {

@@ -21,6 +21,7 @@ type msgFalso struct {
 	datos    []byte
 	seq      uint64
 	entregas uint64
+	guardado time.Time     // hora en que JetStream guardó el mensaje; cero si no se fija
 	acks     *atomic.Int64 // compartido por el lote, para comprobar el orden
 	errAck   error
 	errTerm  error
@@ -32,7 +33,7 @@ type msgFalso struct {
 func (m *msgFalso) Data() []byte    { return m.datos }
 func (m *msgFalso) Subject() string { return "telemetria.prueba" }
 func (m *msgFalso) Metadata() (*jetstream.MsgMetadata, error) {
-	return &jetstream.MsgMetadata{Sequence: jetstream.SequencePair{Stream: m.seq}, NumDelivered: m.entregas}, nil
+	return &jetstream.MsgMetadata{Sequence: jetstream.SequencePair{Stream: m.seq}, NumDelivered: m.entregas, Timestamp: m.guardado}, nil
 }
 func (m *msgFalso) Ack() error {
 	if m.errAck != nil {

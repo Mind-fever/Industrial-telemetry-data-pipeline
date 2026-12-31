@@ -52,6 +52,8 @@ type pendiente struct {
 	// procesador de telemetría.
 	fuente    string
 	timestamp int64
+	// cola y cierre son las marcas intermedias de los tramos (histograma.go).
+	cola, cierre int64
 }
 
 // estadoEscritura es lo último que se sabe de InfluxDB, para registrar en el
@@ -76,6 +78,7 @@ type procesador struct {
 	w         *escritor
 	c         *contadores
 	lat       *latencias // nil en el procesador de métricas
+	tramos    *tramos    // nil en el procesador de métricas
 
 	// esperaAck es la espera de confirmación del consumidor y timeout el de
 	// cada escritura. Con los dos se calcula si queda tiempo para aislar un
@@ -99,18 +102,25 @@ const margenAck = 2 * time.Second
 // procesar recibe un lote ya entregado. entrega es el instante en que se pidió
 // el lote, anterior a la entrega real: medir desde ahí es conservador.
 func (p *procesador) procesar(msgs []jetstream.Msg, entrega time.Time) {
+	cierre := time.Now().UnixNano() // el lote ya está completo o venció su espera
 	var validos []pendiente
 	for _, m := range msgs {
 		p.c.recibidos.Add(1)
-		if md, err := m.Metadata(); err == nil && md.NumDelivered > 1 {
-			p.c.reentregas.Add(1)
+		var cola int64
+		if md, err := m.Metadata(); err == nil {
+			if md.NumDelivered > 1 {
+				p.c.reentregas.Add(1)
+			}
+			if !md.Timestamp.IsZero() {
+				cola = md.Timestamp.UnixNano()
+			}
 		}
 		v, err := p.convertir(m.Data())
 		if err != nil {
 			p.terminar(m, err)
 			continue
 		}
-		v.msg = m
+		v.msg, v.cola, v.cierre = m, cola, cierre
 		validos = append(validos, v)
 	}
 	if len(validos) == 0 {
@@ -205,6 +215,9 @@ func (p *procesador) confirmar(ps []pendiente) {
 	for _, v := range ps {
 		if p.lat != nil {
 			p.lat.registrar(v.fuente, fin, v.timestamp)
+		}
+		if p.tramos != nil {
+			p.tramos.registrar(v.fuente, marcas{lectura: v.timestamp, cola: v.cola, cierre: v.cierre, respuesta: fin})
 		}
 		if err := v.msg.Ack(); err != nil {
 			p.c.erroresConfirmacion.Add(1)
