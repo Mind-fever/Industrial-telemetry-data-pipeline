@@ -20,6 +20,7 @@
 //	MAPEOS                directorio con los mapeos YAML (por defecto /etc/nucleo/mapeos)
 //	NATS_URL              servidor NATS (por defecto nats://nats:4222)
 //	ESCUCHA               dirección HTTP (por defecto :8080)
+//	METRICAS_INSTANCIA    con "si", las métricas llevan la etiqueta instancia, para distinguir varias copias del núcleo
 //	TELEMETRIA_MAX_BYTES  tamaño máximo del stream en bytes (por defecto 67108864, 64 MiB: un corte de 1 h con la carga del prototipo, medido en A10)
 package main
 
@@ -102,6 +103,14 @@ func main() {
 	log.Printf("stream %s: subjects=%v retencion=%s almacenamiento=%s descarte=%s max_bytes=%d duplicados=%s",
 		cfg.Name, cfg.Subjects, cfg.Retention, cfg.Storage, cfg.Discard, cfg.MaxBytes, cfg.Duplicates)
 
+	// Sin la variable, las métricas son las mismas que en la tesis.
+	var instancia string
+	if os.Getenv("METRICAS_INSTANCIA") == "si" {
+		if instancia, err = os.Hostname(); err != nil {
+			log.Fatalf("METRICAS_INSTANCIA: %v", err)
+		}
+	}
+
 	c := &contadores{}
 	arranque := time.Now().UnixNano()
 	var pub *metricas.Publicador
@@ -112,7 +121,7 @@ func main() {
 		Conectado: conectado.Load,
 		Publicar:  metricas.PublicarEnJetStream(js),
 		Tomar: func(ts int64) []metricas.Muestra {
-			return []metricas.Muestra{muestraDeContadores(c, arranque, pub.NoPublicadas(), ts)}
+			return []metricas.Muestra{muestraDeContadores(c, instancia, arranque, pub.NoPublicadas(), ts)}
 		},
 	})
 	s := &servidor{m: m, pub: &publicadorJetStream{js: js, espera: esperaPubAck, conectado: &conectado}, c: c}
@@ -161,8 +170,9 @@ func main() {
 }
 
 // muestraDeContadores escribe los contadores acumulados en el log y arma la
-// muestra con los mismos valores. Todos los campos son enteros.
-func muestraDeContadores(c *contadores, arranque int64, noPublicadas uint64, ts int64) metricas.Muestra {
+// muestra con los mismos valores. Todos los campos son enteros. La etiqueta
+// instancia va solo si no está vacía.
+func muestraDeContadores(c *contadores, instancia string, arranque int64, noPublicadas uint64, ts int64) metricas.Muestra {
 	m := metricas.Muestra{
 		Medicion:  "contadores",
 		Etiquetas: map[string]string{"componente": "nucleo"},
@@ -177,6 +187,9 @@ func muestraDeContadores(c *contadores, arranque int64, noPublicadas uint64, ts 
 			"arranque":               arranque,
 		},
 		Timestamp: ts,
+	}
+	if instancia != "" {
+		m.Etiquetas["instancia"] = instancia
 	}
 	e := m.Enteros
 	log.Printf("recibidas=%d publicadas=%d duplicadas=%d rechazadas=%d rechazos_stream=%d fallos_publicacion=%d metricas_no_publicadas=%d",

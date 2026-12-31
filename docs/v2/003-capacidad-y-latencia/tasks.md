@@ -7,13 +7,13 @@ Los commits los hace Santiago. Las marcadas con (S) son suyas.
 - [x] T01 (S) Crear la rama `v2-capacidad` desde `main`.
 - [x] T02 Copiar spec, plan y tareas a `docs/v2/003-capacidad-y-latencia/`.
 - [x] T03 Histograma por fuente y tramo, y `GET /latencias`, con pruebas.
-- [ ] T04 `ESPERA_LOTE` solo para telemetría, con prueba de valores inválidos.
-- [ ] T05 Etiqueta `instancia` del núcleo, opcional, con prueba de que sin la variable no cambia nada.
-- [ ] T06 Generador: atraso, lugares ocupados, tiempo de respuesta y motivo de los reintentos, con prueba de la regla del atraso.
-- [ ] T07 Archivos de Compose del ensayo y del reparto. Comprobar que el `docker-compose.yml` de la tesis no cambió.
-- [ ] T08 `ensayo.py`, `serie.py` e `informe.py`, con pruebas de las reglas: sostenido, no válida, elección, recurso agotado y
+- [x] T04 `ESPERA_LOTE` solo para telemetría, con prueba de valores inválidos.
+- [x] T05 Etiqueta `instancia` del núcleo, opcional, con prueba de que sin la variable no cambia nada.
+- [x] T06 Generador: atraso, lugares ocupados, tiempo de respuesta y motivo de los reintentos, con prueba de la regla del atraso.
+- [x] T07 Archivos de Compose del ensayo y del reparto. Comprobar que el `docker-compose.yml` de la tesis no cambió.
+- [x] T08 `ensayo.py`, `serie.py` e `informe.py`, con pruebas de las reglas: sostenido, no válida, elección, recurso agotado y
       límite de la notebook.
-- [ ] T09 `gofmt`, `go vet` y `go test ./...` sin errores.
+- [x] T09 `gofmt`, `go vet` y `go test ./...` sin errores.
 - [ ] T10 Prueba corta de cada tipo de corrida, que no cuenta. Tiene que mostrar los tres tramos, el reparto entre copias y si `blkio` sirve
       para NATS.
 - [ ] T11 (S) Commit de condiciones, código y scripts, antes de medir.

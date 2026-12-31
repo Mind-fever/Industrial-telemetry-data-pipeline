@@ -1,0 +1,34 @@
+# Se suma al docker-compose.yml para los ensayos de docs/v2/003: puertos
+# propios, el generador de carga y las opciones que se miden. No cambia ningún
+# límite. Lo usa ensayos/capacidad/ensayo.py.
+services:
+  nats:
+    ports: !override
+      - "127.0.0.1:38222:8222"
+  influxdb:
+    ports: !override
+      - "127.0.0.1:38086:8086"
+  # Sin puerto en la PC: con dos copias, las dos pedirían el mismo.
+  nucleo:
+    ports: !reset []
+    environment:
+      METRICAS_INSTANCIA: "${METRICAS_INSTANCIA:-}"
+    volumes:
+      - "${MAPEOS_ENSAYO:-./config/mapeos}:/etc/nucleo/mapeos:ro"
+  persistencia:
+    ports:
+      - "127.0.0.1:38091:8080"
+    environment:
+      ESPERA_LOTE: "${ESPERA_LOTE:-100ms}"
+  # Sin límite, como los simuladores: no es parte del middleware.
+  generador:
+    build:
+      context: .
+      args:
+        COMPONENTE: generador-carga
+    profiles: [ensayo]
+    environment:
+      SERIES: "${SERIES:-60}"
+      SEGUNDOS: "${SEGUNDOS:-30}"
+      REPARTO: "${REPARTO:-dns}"
+    networks: [interna]

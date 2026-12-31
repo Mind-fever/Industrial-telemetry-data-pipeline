@@ -1,0 +1,42 @@
+# Límites que se pueden cambiar en los pasos 2 y 3 de docs/v2/003. Los valores
+# por defecto son los de la tesis (A4, 4.7); ensayos/capacidad/ensayo.py duplica
+# solo el que se agotó. GOMEMLIMIT acompaña a la memoria.
+services:
+  nats:
+    environment:
+      GOMEMLIMIT: "${NATS_GOMEMLIMIT:-172MiB}"
+    mem_limit: "${NATS_MEMORIA:-192m}"
+    memswap_limit: "${NATS_MEMORIA:-192m}"
+    cpus: "${NATS_CPU:-0.5}"
+  influxdb:
+    environment:
+      GOMEMLIMIT: "${INFLUXDB_GOMEMLIMIT:-316MiB}"
+    mem_limit: "${INFLUXDB_MEMORIA:-352m}"
+    memswap_limit: "${INFLUXDB_MEMORIA:-352m}"
+    cpus: "${INFLUXDB_CPU:-0.5}"
+  nucleo:
+    deploy:
+      replicas: ${NUCLEO_COPIAS:-1}
+    environment:
+      GOMEMLIMIT: "${NUCLEO_GOMEMLIMIT:-28MiB}"
+    mem_limit: "${NUCLEO_MEMORIA:-32m}"
+    memswap_limit: "${NUCLEO_MEMORIA:-32m}"
+    cpus: "${NUCLEO_CPU:-0.25}"
+  persistencia:
+    environment:
+      GOMEMLIMIT: "${PERSISTENCIA_GOMEMLIMIT:-28MiB}"
+    mem_limit: "${PERSISTENCIA_MEMORIA:-32m}"
+    memswap_limit: "${PERSISTENCIA_MEMORIA:-32m}"
+    cpus: "${PERSISTENCIA_CPU:-0.25}"
+  adaptador-modbus:
+    environment:
+      GOMEMLIMIT: "${ADAPTADOR_MODBUS_GOMEMLIMIT:-28MiB}"
+    mem_limit: "${ADAPTADOR_MODBUS_MEMORIA:-32m}"
+    memswap_limit: "${ADAPTADOR_MODBUS_MEMORIA:-32m}"
+    cpus: "${ADAPTADOR_MODBUS_CPU:-0.25}"
+  adaptador-mqtt:
+    environment:
+      GOMEMLIMIT: "${ADAPTADOR_MQTT_GOMEMLIMIT:-28MiB}"
+    mem_limit: "${ADAPTADOR_MQTT_MEMORIA:-32m}"
+    memswap_limit: "${ADAPTADOR_MQTT_MEMORIA:-32m}"
+    cpus: "${ADAPTADOR_MQTT_CPU:-0.25}"

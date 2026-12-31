@@ -26,6 +26,7 @@
 //	NATS_MONITOREO      monitoreo HTTP de NATS (por defecto http://nats:8222)
 //	INFLUX_URL          InfluxDB (por defecto http://influxdb:8086)
 //	INFLUX_DB           base de datos (por defecto middleware)
+//	ESPERA_LOTE         espera para juntar un lote de telemetría, de 1ms a 1s (por defecto 100ms)
 //	METRICAS_MAX_BYTES  tamaño máximo del stream de métricas (por defecto 16777216, 16 MiB)
 //	ESCUCHA             dirección HTTP de /salud y /latencias (por defecto :8080)
 package main
@@ -56,10 +57,15 @@ const (
 	consumidorMetricas   = "persistencia-metricas"
 
 	// maxLote es el máximo de mensajes por escritura. Con la carga nominal
-	// se escribe lo que llegó en esperaLote; durante una recuperación, lotes
-	// llenos, para no hacer una petición HTTP por mensaje.
-	maxLote    = 500
+	// se escribe lo que llegó en la espera del lote; durante una recuperación,
+	// lotes llenos, para no hacer una petición HTTP por mensaje.
+	maxLote = 500
+	// esperaLote es la espera por defecto. ESPERA_LOTE la cambia solo para la
+	// telemetría: en las métricas, esperar menos suma pedidos y no mejora nada.
 	esperaLote = 100 * time.Millisecond
+	// maxEsperaLote acota ESPERA_LOTE: la espera del lote más una escritura
+	// tienen que terminar mucho antes que la espera de confirmación.
+	maxEsperaLote = time.Second
 
 	// esperaAck es la espera de confirmación de los consumidores (la de
 	// JetStream por defecto). timeoutEscritura tiene que ser menor (Notas
@@ -104,6 +110,11 @@ func main() {
 	maxMetricas, err := strconv.ParseInt(variable("METRICAS_MAX_BYTES", "16777216"), 10, 64)
 	if err != nil || maxMetricas <= 0 {
 		log.Fatalf("METRICAS_MAX_BYTES tiene que ser un entero positivo")
+	}
+
+	esperaTelemetria, err := leerEsperaLote(variable("ESPERA_LOTE", esperaLote.String()))
+	if err != nil {
+		log.Fatal(err)
 	}
 
 	apagado, detener := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -172,14 +183,15 @@ func main() {
 	}()
 
 	pub.Arrancar(apagado)
-	log.Printf("persistencia consumiendo %s y %s en lotes de hasta %d mensajes", streamTelemetria, streamMetricas, maxLote)
+	log.Printf("persistencia consumiendo %s (espera %s) y %s (espera %s) en lotes de hasta %d mensajes",
+		streamTelemetria, esperaTelemetria, streamMetricas, esperaLote, maxLote)
 	var wg sync.WaitGroup
 	wg.Add(1)
 	go func() {
 		defer wg.Done()
-		consumir(apagado, consMet, pMet)
+		consumir(apagado, consMet, pMet, esperaLote)
 	}()
-	consumir(apagado, consTel, pTel)
+	consumir(apagado, consTel, pTel, esperaTelemetria)
 	wg.Wait()
 
 	// Los lotes en curso ya terminaron: consumir solo vuelve entre lotes.
@@ -229,14 +241,24 @@ func crearConsumidor(ctx context.Context, js jetstream.JetStream, stream, durabl
 	}
 }
 
+// leerEsperaLote exige una duración con unidad ("20ms"): un número solo podría
+// leerse como milisegundos o como nanosegundos.
+func leerEsperaLote(texto string) (time.Duration, error) {
+	d, err := time.ParseDuration(texto)
+	if err != nil || d < time.Millisecond || d > maxEsperaLote {
+		return 0, fmt.Errorf("ESPERA_LOTE %q: tiene que ser una duración entre 1ms y %s, por ejemplo 20ms", texto, maxEsperaLote)
+	}
+	return d, nil
+}
+
 // consumir pide lotes hasta que llega la señal de terminar. Un lote se procesa
 // entero antes de mirar la señal, así ningún mensaje escrito queda sin su ack
 // por el apagado.
-func consumir(ctx context.Context, cons jetstream.Consumer, p *procesador) {
+func consumir(ctx context.Context, cons jetstream.Consumer, p *procesador, espera time.Duration) {
 	var errAnterior string // para registrar solo los cambios de error
 	for ctx.Err() == nil {
 		entrega := time.Now()
-		lote, err := cons.Fetch(maxLote, jetstream.FetchMaxWait(esperaLote))
+		lote, err := cons.Fetch(maxLote, jetstream.FetchMaxWait(espera))
 		if err == nil {
 			var msgs []jetstream.Msg
 			for m := range lote.Messages() {

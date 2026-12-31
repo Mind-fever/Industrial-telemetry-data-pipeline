@@ -18,7 +18,7 @@ Cómo se hace lo que pide la [spec](spec.md). Rama `v2-capacidad`, desde `main`.
 6. **Las métricas distinguen copias solo si se pide.** Con `METRICAS_INSTANCIA=si`, el núcleo suma la etiqueta `instancia` con el nombre del
    contenedor. Sin la variable, las métricas son las de la tesis.
 7. **Las lecturas se reparten por DNS de Docker,** sin balanceador. La prueba corta comprueba el 40 a 60 %. Si no se cumple, el generador
-   reparte sus conexiones entre las direcciones del núcleo.
+   reparte sus peticiones por turnos entre las direcciones del núcleo (`REPARTO=turnos`), y se informa así.
 8. **La base queda detrás de `--base`:** archivos de Compose, servicio y lectura de lo guardado. `timescale` se conserva de la etapa 2, sin
    probar acá, y avisa si falta su archivo de Compose, que está en la otra rama.
 
@@ -64,7 +64,8 @@ Si se cumple, la falla se informa como posible límite de la notebook.
 | `docker-compose.ensayo.yml` | Puertos propios, generador y su mapeo |
 | `docker-compose.reparto.yml` | Límites del paso 2, por variables; sin puerto fijo del núcleo para el paso 3 |
 | `ensayos/capacidad/ensayo.py` | Una corrida: levanta, mide, compara, guarda y baja lo suyo |
-| `ensayos/capacidad/serie.py` | Encadena corridas y aplica las reglas de la spec |
+| `ensayos/capacidad/reglas.py` | Las reglas de la spec y de este plan, sin Docker |
+| `ensayos/capacidad/serie.py` | Encadena corridas y aplica esas reglas |
 | `ensayos/capacidad/informe.py` | Tablas y figura, desde los datos guardados |
 
 - **Proyecto de Compose propio,** `v2-capacidad`. Los scripts borran solo los volúmenes de ese proyecto, nunca los de otros ensayos.
