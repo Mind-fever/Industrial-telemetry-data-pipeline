@@ -1,0 +1,25 @@
+2026/12/31 07:35:26 adaptador modbus-01: 30 variables en 40 registros desde 0, cada 1s, hacia http://nucleo:8080 (buffer de 10000)
+2026/12/31 07:35:26 adaptador adaptador-modbus-01: arranque=1798702526971401328
+2026/12/31 07:35:26 leidas=0 enviadas=0 rechazadas=0 descartadas=0 consultas_fallidas=0 pendientes=0 metricas_no_publicadas=0
+2026/12/31 07:35:26 NATS conectado a nats://nats:4222
+2026/12/31 07:35:36 leidas=270 enviadas=270 rechazadas=0 descartadas=0 consultas_fallidas=0 pendientes=0 metricas_no_publicadas=1
+2026/12/31 07:35:36 métricas: publicación sin confirmar (se registra solo la primera hasta la próxima confirmada): nats: no response from stream
+2026/12/31 07:35:46 leidas=600 enviadas=570 rechazadas=0 descartadas=0 consultas_fallidas=0 pendientes=30 metricas_no_publicadas=2
+2026/12/31 07:35:46 métricas: publicación confirmada otra vez
+2026/12/31 07:35:56 leidas=870 enviadas=870 rechazadas=0 descartadas=0 consultas_fallidas=0 pendientes=0 metricas_no_publicadas=2
+2026/12/31 07:36:06 leidas=1170 enviadas=1170 rechazadas=0 descartadas=0 consultas_fallidas=0 pendientes=0 metricas_no_publicadas=2
+2026/12/31 07:36:16 leidas=1500 enviadas=1470 rechazadas=0 descartadas=0 consultas_fallidas=0 pendientes=30 metricas_no_publicadas=2
+2026/12/31 07:36:26 leidas=1800 enviadas=1770 rechazadas=0 descartadas=0 consultas_fallidas=0 pendientes=30 metricas_no_publicadas=2
+2026/12/31 07:36:36 leidas=2070 enviadas=2070 rechazadas=0 descartadas=0 consultas_fallidas=0 pendientes=0 metricas_no_publicadas=2
+2026/12/31 07:36:46 leidas=2400 enviadas=2370 rechazadas=0 descartadas=0 consultas_fallidas=0 pendientes=30 metricas_no_publicadas=2
+2026/12/31 07:36:56 leidas=2670 enviadas=2670 rechazadas=0 descartadas=0 consultas_fallidas=0 pendientes=0 metricas_no_publicadas=2
+2026/12/31 07:37:06 leidas=2970 enviadas=2970 rechazadas=0 descartadas=0 consultas_fallidas=0 pendientes=0 metricas_no_publicadas=2
+2026/12/31 07:37:16 leidas=3270 enviadas=3270 rechazadas=0 descartadas=0 consultas_fallidas=0 pendientes=0 metricas_no_publicadas=2
+2026/12/31 07:37:26 leidas=3570 enviadas=3570 rechazadas=0 descartadas=0 consultas_fallidas=0 pendientes=0 metricas_no_publicadas=2
+2026/12/31 07:37:36 leidas=3870 enviadas=3870 rechazadas=0 descartadas=0 consultas_fallidas=0 pendientes=0 metricas_no_publicadas=2
+2026/12/31 07:37:46 leidas=4170 enviadas=4170 rechazadas=0 descartadas=0 consultas_fallidas=0 pendientes=0 metricas_no_publicadas=2
+2026/12/31 07:37:56 leidas=4470 enviadas=4470 rechazadas=0 descartadas=0 consultas_fallidas=0 pendientes=0 metricas_no_publicadas=2
+2026/12/31 07:38:06 leidas=4770 enviadas=4770 rechazadas=0 descartadas=0 consultas_fallidas=0 pendientes=0 metricas_no_publicadas=2
+2026/12/31 07:38:10 consulta Modbus fallida, se reintenta en cada período: EOF
+2026/12/31 07:38:21 leidas=4890 enviadas=4890 rechazadas=0 descartadas=0 consultas_fallidas=6 pendientes=0 metricas_no_publicadas=2
+2026/12/31 07:38:21 adaptador detenido

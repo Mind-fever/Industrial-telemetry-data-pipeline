@@ -1,0 +1,75 @@
+2026/12/31 07:32:16 stream METRICAS: subjects=[metricas.>] retencion=WorkQueue almacenamiento=File descarte=DiscardNew max_bytes=16777216
+2026/12/31 07:32:17 consumidor persistencia sobre TELEMETRIA: ack=AckExplicit espera_ack=30s max_entregas=-1 max_sin_confirmar=500
+2026/12/31 07:32:17 consumidor persistencia-metricas sobre METRICAS: ack=AckExplicit espera_ack=30s max_entregas=-1 max_sin_confirmar=500
+2026/12/31 07:32:17 persistencia consumiendo TELEMETRIA (espera 100ms) y METRICAS (espera 100ms) en lotes de hasta 500 mensajes
+2026/12/31 07:32:17 telemetria: ts=1798702337003859931 arranque=1798702337003674009 errores_confirmacion=0 escritos=0 escrituras_204=0 escrituras_fallidas=0 metricas_no_publicadas=0 monitoreo_fallido=0 rechazos_genericos=0 rechazos_influx=0 recibidos=0 reentregas=0 terminados=0
+2026/12/31 07:32:17 metricas: ts=1798702337003859931 arranque=1798702337003674009 errores_confirmacion=0 escritos=0 escrituras_204=0 escrituras_fallidas=0 rechazos_genericos=0 rechazos_influx=0 recibidos=0 reentregas=0 terminados=0
+2026/12/31 07:32:17 telemetria: InfluxDB respondió 204 (primera escritura desde el arranque o desde el último fallo): se confirman 500 mensajes
+2026/12/31 07:32:17 metricas: InfluxDB respondió 204 (primera escritura desde el arranque o desde el último fallo): se confirman 7 mensajes
+2026/12/31 07:32:27 telemetria: ts=1798702347012669789 arranque=1798702337003674009 errores_confirmacion=0 escritos=1170 escrituras_204=25 escrituras_fallidas=0 metricas_no_publicadas=0 monitoreo_fallido=0 rechazos_genericos=0 rechazos_influx=0 recibidos=1170 reentregas=0 terminados=0
+2026/12/31 07:32:27 metricas: ts=1798702347012669789 arranque=1798702337003674009 errores_confirmacion=0 escritos=10 escrituras_204=4 escrituras_fallidas=0 rechazos_genericos=0 rechazos_influx=0 recibidos=10 reentregas=0 terminados=0
+2026/12/31 07:32:27 latencia modbus-01: ts=1798702347012669789 eventos=630 excluidas=0 media=2.727s p50=242ms p95=9.133s max=10.134s
+2026/12/31 07:32:27 latencia mqtt-01: ts=1798702347012669789 eventos=540 excluidas=0 media=1.818s p50=106ms p95=7.498s max=7.498s
+2026/12/31 07:32:37 telemetria: ts=1798702357011742618 arranque=1798702337003674009 errores_confirmacion=0 escritos=1763 escrituras_204=48 escrituras_fallidas=0 metricas_no_publicadas=0 monitoreo_fallido=0 rechazos_genericos=0 rechazos_influx=0 recibidos=1763 reentregas=0 terminados=0
+2026/12/31 07:32:37 metricas: ts=1798702357011742618 arranque=1798702337003674009 errores_confirmacion=0 escritos=22 escrituras_204=8 escrituras_fallidas=0 rechazos_genericos=0 rechazos_influx=0 recibidos=22 reentregas=0 terminados=0
+2026/12/31 07:32:37 latencia modbus-01: ts=1798702357011742618 eventos=293 excluidas=0 media=65ms p50=70ms p95=123ms max=125ms
+2026/12/31 07:32:37 latencia mqtt-01: ts=1798702357011742618 eventos=300 excluidas=0 media=68ms p50=72ms p95=105ms max=124ms
+2026/12/31 07:32:47 telemetria: ts=1798702367011673465 arranque=1798702337003674009 errores_confirmacion=0 escritos=2370 escrituras_204=70 escrituras_fallidas=0 metricas_no_publicadas=0 monitoreo_fallido=0 rechazos_genericos=0 rechazos_influx=0 recibidos=2370 reentregas=0 terminados=0
+2026/12/31 07:32:47 metricas: ts=1798702367011673465 arranque=1798702337003674009 errores_confirmacion=0 escritos=34 escrituras_204=12 escrituras_fallidas=0 rechazos_genericos=0 rechazos_influx=0 recibidos=34 reentregas=0 terminados=0
+2026/12/31 07:32:47 latencia modbus-01: ts=1798702367011673465 eventos=307 excluidas=0 media=63ms p50=68ms p95=105ms max=121ms
+2026/12/31 07:32:47 latencia mqtt-01: ts=1798702367011673465 eventos=300 excluidas=0 media=68ms p50=79ms p95=103ms max=124ms
+2026/12/31 07:32:57 telemetria: ts=1798702377011464837 arranque=1798702337003674009 errores_confirmacion=0 escritos=2958 escrituras_204=93 escrituras_fallidas=0 metricas_no_publicadas=0 monitoreo_fallido=0 rechazos_genericos=0 rechazos_influx=0 recibidos=2958 reentregas=0 terminados=0
+2026/12/31 07:32:57 metricas: ts=1798702377011464837 arranque=1798702337003674009 errores_confirmacion=0 escritos=46 escrituras_204=16 escrituras_fallidas=0 rechazos_genericos=0 rechazos_influx=0 recibidos=46 reentregas=0 terminados=0
+2026/12/31 07:32:57 latencia modbus-01: ts=1798702377011464837 eventos=288 excluidas=0 media=71ms p50=80ms p95=116ms max=130ms
+2026/12/31 07:32:57 latencia mqtt-01: ts=1798702377011464837 eventos=300 excluidas=0 media=64ms p50=56ms p95=114ms max=114ms
+2026/12/31 07:33:07 telemetria: ts=1798702387010162744 arranque=1798702337003674009 errores_confirmacion=0 escritos=3570 escrituras_204=117 escrituras_fallidas=0 metricas_no_publicadas=0 monitoreo_fallido=0 rechazos_genericos=0 rechazos_influx=0 recibidos=3570 reentregas=0 terminados=0
+2026/12/31 07:33:07 metricas: ts=1798702387010162744 arranque=1798702337003674009 errores_confirmacion=0 escritos=58 escrituras_204=20 escrituras_fallidas=0 rechazos_genericos=0 rechazos_influx=0 recibidos=58 reentregas=0 terminados=0
+2026/12/31 07:33:07 latencia modbus-01: ts=1798702387010162744 eventos=312 excluidas=0 media=61ms p50=57ms p95=116ms max=117ms
+2026/12/31 07:33:07 latencia mqtt-01: ts=1798702387010162744 eventos=300 excluidas=0 media=74ms p50=82ms p95=114ms max=126ms
+2026/12/31 07:33:17 telemetria: ts=1798702397009196168 arranque=1798702337003674009 errores_confirmacion=0 escritos=4152 escrituras_204=142 escrituras_fallidas=0 metricas_no_publicadas=0 monitoreo_fallido=0 rechazos_genericos=0 rechazos_influx=0 recibidos=4152 reentregas=0 terminados=0
+2026/12/31 07:33:17 metricas: ts=1798702397009196168 arranque=1798702337003674009 errores_confirmacion=0 escritos=70 escrituras_204=24 escrituras_fallidas=0 rechazos_genericos=0 rechazos_influx=0 recibidos=70 reentregas=0 terminados=0
+2026/12/31 07:33:17 latencia modbus-01: ts=1798702397009196168 eventos=282 excluidas=0 media=71ms p50=77ms p95=117ms max=117ms
+2026/12/31 07:33:17 latencia mqtt-01: ts=1798702397009196168 eventos=300 excluidas=0 media=68ms p50=69ms p95=117ms max=166ms
+2026/12/31 07:33:27 telemetria: ts=1798702407009803853 arranque=1798702337003674009 errores_confirmacion=0 escritos=4770 escrituras_204=165 escrituras_fallidas=0 metricas_no_publicadas=0 monitoreo_fallido=0 rechazos_genericos=0 rechazos_influx=0 recibidos=4770 reentregas=0 terminados=0
+2026/12/31 07:33:27 metricas: ts=1798702407009803853 arranque=1798702337003674009 errores_confirmacion=0 escritos=82 escrituras_204=28 escrituras_fallidas=0 rechazos_genericos=0 rechazos_influx=0 recibidos=82 reentregas=0 terminados=0
+2026/12/31 07:33:27 latencia modbus-01: ts=1798702407009803853 eventos=318 excluidas=0 media=66ms p50=69ms p95=114ms max=114ms
+2026/12/31 07:33:27 latencia mqtt-01: ts=1798702407009803853 eventos=300 excluidas=0 media=78ms p50=84ms p95=125ms max=153ms
+2026/12/31 07:33:37 telemetria: ts=1798702417009705061 arranque=1798702337003674009 errores_confirmacion=0 escritos=5370 escrituras_204=189 escrituras_fallidas=0 metricas_no_publicadas=0 monitoreo_fallido=0 rechazos_genericos=0 rechazos_influx=0 recibidos=5370 reentregas=0 terminados=0
+2026/12/31 07:33:37 metricas: ts=1798702417009705061 arranque=1798702337003674009 errores_confirmacion=0 escritos=94 escrituras_204=32 escrituras_fallidas=0 rechazos_genericos=0 rechazos_influx=0 recibidos=94 reentregas=0 terminados=0
+2026/12/31 07:33:37 latencia modbus-01: ts=1798702417009705061 eventos=300 excluidas=0 media=56ms p50=61ms p95=95ms max=123ms
+2026/12/31 07:33:37 latencia mqtt-01: ts=1798702417009705061 eventos=300 excluidas=0 media=74ms p50=77ms p95=127ms max=127ms
+2026/12/31 07:33:47 telemetria: ts=1798702427009388529 arranque=1798702337003674009 errores_confirmacion=0 escritos=5970 escrituras_204=210 escrituras_fallidas=0 metricas_no_publicadas=0 monitoreo_fallido=0 rechazos_genericos=0 rechazos_influx=0 recibidos=5970 reentregas=0 terminados=0
+2026/12/31 07:33:47 metricas: ts=1798702427009388529 arranque=1798702337003674009 errores_confirmacion=0 escritos=106 escrituras_204=36 escrituras_fallidas=0 rechazos_genericos=0 rechazos_influx=0 recibidos=106 reentregas=0 terminados=0
+2026/12/31 07:33:47 latencia modbus-01: ts=1798702427009388529 eventos=300 excluidas=0 media=67ms p50=72ms p95=100ms max=124ms
+2026/12/31 07:33:47 latencia mqtt-01: ts=1798702427009388529 eventos=300 excluidas=0 media=61ms p50=50ms p95=107ms max=107ms
+2026/12/31 07:33:57 telemetria: ts=1798702437009300211 arranque=1798702337003674009 errores_confirmacion=0 escritos=6570 escrituras_204=235 escrituras_fallidas=0 metricas_no_publicadas=0 monitoreo_fallido=0 rechazos_genericos=0 rechazos_influx=0 recibidos=6570 reentregas=0 terminados=0
+2026/12/31 07:33:57 metricas: ts=1798702437009300211 arranque=1798702337003674009 errores_confirmacion=0 escritos=118 escrituras_204=40 escrituras_fallidas=0 rechazos_genericos=0 rechazos_influx=0 recibidos=118 reentregas=0 terminados=0
+2026/12/31 07:33:57 latencia modbus-01: ts=1798702437009300211 eventos=300 excluidas=0 media=68ms p50=68ms p95=114ms max=117ms
+2026/12/31 07:33:57 latencia mqtt-01: ts=1798702437009300211 eventos=300 excluidas=0 media=76ms p50=72ms p95=119ms max=123ms
+2026/12/31 07:34:07 telemetria: ts=1798702447007878648 arranque=1798702337003674009 errores_confirmacion=0 escritos=7170 escrituras_204=258 escrituras_fallidas=0 metricas_no_publicadas=0 monitoreo_fallido=0 rechazos_genericos=0 rechazos_influx=0 recibidos=7170 reentregas=0 terminados=0
+2026/12/31 07:34:07 metricas: ts=1798702447007878648 arranque=1798702337003674009 errores_confirmacion=0 escritos=130 escrituras_204=44 escrituras_fallidas=0 rechazos_genericos=0 rechazos_influx=0 recibidos=130 reentregas=0 terminados=0
+2026/12/31 07:34:07 latencia modbus-01: ts=1798702447007878648 eventos=300 excluidas=0 media=68ms p50=69ms p95=106ms max=119ms
+2026/12/31 07:34:07 latencia mqtt-01: ts=1798702447007878648 eventos=300 excluidas=0 media=67ms p50=72ms p95=117ms max=129ms
+2026/12/31 07:34:17 telemetria: ts=1798702457008197311 arranque=1798702337003674009 errores_confirmacion=0 escritos=7770 escrituras_204=282 escrituras_fallidas=0 metricas_no_publicadas=0 monitoreo_fallido=0 rechazos_genericos=0 rechazos_influx=0 recibidos=7770 reentregas=0 terminados=0
+2026/12/31 07:34:17 metricas: ts=1798702457008197311 arranque=1798702337003674009 errores_confirmacion=0 escritos=142 escrituras_204=48 escrituras_fallidas=0 rechazos_genericos=0 rechazos_influx=0 recibidos=142 reentregas=0 terminados=0
+2026/12/31 07:34:17 latencia modbus-01: ts=1798702457008197311 eventos=300 excluidas=0 media=69ms p50=70ms p95=111ms max=124ms
+2026/12/31 07:34:17 latencia mqtt-01: ts=1798702457008197311 eventos=300 excluidas=0 media=74ms p50=74ms p95=122ms max=122ms
+2026/12/31 07:34:27 telemetria: ts=1798702467008182590 arranque=1798702337003674009 errores_confirmacion=0 escritos=8370 escrituras_204=305 escrituras_fallidas=0 metricas_no_publicadas=0 monitoreo_fallido=0 rechazos_genericos=0 rechazos_influx=0 recibidos=8370 reentregas=0 terminados=0
+2026/12/31 07:34:27 metricas: ts=1798702467008182590 arranque=1798702337003674009 errores_confirmacion=0 escritos=154 escrituras_204=52 escrituras_fallidas=0 rechazos_genericos=0 rechazos_influx=0 recibidos=154 reentregas=0 terminados=0
+2026/12/31 07:34:27 latencia modbus-01: ts=1798702467008182590 eventos=300 excluidas=0 media=70ms p50=71ms p95=112ms max=112ms
+2026/12/31 07:34:27 latencia mqtt-01: ts=1798702467008182590 eventos=300 excluidas=0 media=64ms p50=52ms p95=117ms max=121ms
+2026/12/31 07:34:37 telemetria: ts=1798702477007130679 arranque=1798702337003674009 errores_confirmacion=0 escritos=8970 escrituras_204=329 escrituras_fallidas=0 metricas_no_publicadas=0 monitoreo_fallido=0 rechazos_genericos=0 rechazos_influx=0 recibidos=8970 reentregas=0 terminados=0
+2026/12/31 07:34:37 metricas: ts=1798702477007130679 arranque=1798702337003674009 errores_confirmacion=0 escritos=166 escrituras_204=56 escrituras_fallidas=0 rechazos_genericos=0 rechazos_influx=0 recibidos=166 reentregas=0 terminados=0
+2026/12/31 07:34:37 latencia modbus-01: ts=1798702477007130679 eventos=300 excluidas=0 media=68ms p50=61ms p95=113ms max=113ms
+2026/12/31 07:34:37 latencia mqtt-01: ts=1798702477007130679 eventos=300 excluidas=0 media=73ms p50=65ms p95=115ms max=115ms
+2026/12/31 07:34:47 telemetria: ts=1798702487006300207 arranque=1798702337003674009 errores_confirmacion=0 escritos=9570 escrituras_204=352 escrituras_fallidas=0 metricas_no_publicadas=0 monitoreo_fallido=0 rechazos_genericos=0 rechazos_influx=0 recibidos=9570 reentregas=0 terminados=0
+2026/12/31 07:34:47 metricas: ts=1798702487006300207 arranque=1798702337003674009 errores_confirmacion=0 escritos=178 escrituras_204=60 escrituras_fallidas=0 rechazos_genericos=0 rechazos_influx=0 recibidos=178 reentregas=0 terminados=0
+2026/12/31 07:34:47 latencia modbus-01: ts=1798702487006300207 eventos=300 excluidas=0 media=62ms p50=62ms p95=105ms max=125ms
+2026/12/31 07:34:47 latencia mqtt-01: ts=1798702487006300207 eventos=300 excluidas=0 media=71ms p50=78ms p95=111ms max=121ms
+2026/12/31 07:34:57 telemetria: ts=1798702497006291284 arranque=1798702337003674009 errores_confirmacion=0 escritos=9720 escrituras_204=358 escrituras_fallidas=0 metricas_no_publicadas=0 monitoreo_fallido=0 rechazos_genericos=0 rechazos_influx=0 recibidos=9720 reentregas=0 terminados=0
+2026/12/31 07:34:57 metricas: ts=1798702497006291284 arranque=1798702337003674009 errores_confirmacion=0 escritos=190 escrituras_204=63 escrituras_fallidas=0 rechazos_genericos=0 rechazos_influx=0 recibidos=190 reentregas=0 terminados=0
+2026/12/31 07:34:57 latencia modbus-01: ts=1798702497006291284 eventos=60 excluidas=0 media=93ms p50=85ms p95=111ms max=111ms
+2026/12/31 07:34:57 latencia mqtt-01: ts=1798702497006291284 eventos=90 excluidas=0 media=64ms p50=64ms p95=89ms max=89ms
+2026/12/31 07:34:58 telemetria: ts=1798702498226786691 arranque=1798702337003674009 errores_confirmacion=0 escritos=9720 escrituras_204=358 escrituras_fallidas=0 metricas_no_publicadas=0 monitoreo_fallido=0 rechazos_genericos=0 rechazos_influx=0 recibidos=9720 reentregas=0 terminados=0
+2026/12/31 07:34:58 metricas: ts=1798702498226786691 arranque=1798702337003674009 errores_confirmacion=0 escritos=199 escrituras_204=64 escrituras_fallidas=0 rechazos_genericos=0 rechazos_influx=0 recibidos=199 reentregas=0 terminados=0
+2026/12/31 07:34:58 persistencia detenida

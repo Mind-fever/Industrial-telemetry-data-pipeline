@@ -22,12 +22,12 @@ Los commits los hace Santiago. Las marcadas con (S) son suyas.
 
 - [ ] T12 (S) PC enchufada, sin suspensión ni otro uso, y sin otros contenedores en marcha.
 - [x] T13 Tanda A1. Frenar y ver qué se agotó.
-- [ ] T13b Agregado del 31/12: repetir 1.600 y buscar el escalón que falla dos veces (`a1-causa`).
-- [ ] T14 Tanda A2.
+- [x] T13b Agregado del 31/12: repetir 1.600 y buscar el escalón que falla dos veces (`a1-causa`). Ninguno falló dos veces.
+- [x] T14 Tanda A2.
 - [x] T15 Tanda B1.
 - [x] T16 Tanda B2. No se corrió: por la regla de B1 queda la espera de 100 ms.
-- [ ] T17 Tanda A3.
-- [ ] T17b Agregado del 31/12: 2 corridas más de 100 ms y de 20 ms (`b1-20ms`).
+- [x] T17 Tanda A3. No se corrió: no se identificó la causa del límite.
+- [x] T17b Agregado del 31/12: 2 corridas más de 100 ms y de 20 ms (`b1-20ms`).
 
 ## Cierre, 3/1 (el 4/1 es margen)
 

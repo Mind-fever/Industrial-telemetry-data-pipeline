@@ -1,0 +1,26 @@
+2026/12/31 07:35:26 adaptador mqtt-01: 10 topics, campos [presion_bar temperatura_c en_marcha], timestamp rfc3339, hacia http://nucleo:8080 (buffer de 10000)
+2026/12/31 07:35:26 adaptador adaptador-mqtt-01: arranque=1798702526893373340
+2026/12/31 07:35:26 recibidos=0 leidas=0 enviadas=0 rechazadas=0 descartadas=0 pendientes=0 metricas_no_publicadas=0
+2026/12/31 07:35:26 NATS conectado a nats://nats:4222
+2026/12/31 07:35:28 conectado a mqtt://mosquitto:1883
+2026/12/31 07:35:28 suscripción: 10 con QoS 1, 0 con QoS 0, 0 rechazados
+2026/12/31 07:35:36 recibidos=80 leidas=240 enviadas=240 rechazadas=0 descartadas=0 pendientes=0 metricas_no_publicadas=1
+2026/12/31 07:35:36 métricas: publicación sin confirmar (se registra solo la primera hasta la próxima confirmada): nats: no response from stream
+2026/12/31 07:35:46 recibidos=180 leidas=540 enviadas=540 rechazadas=0 descartadas=0 pendientes=0 metricas_no_publicadas=2
+2026/12/31 07:35:46 métricas: publicación confirmada otra vez
+2026/12/31 07:35:56 recibidos=280 leidas=840 enviadas=840 rechazadas=0 descartadas=0 pendientes=0 metricas_no_publicadas=2
+2026/12/31 07:36:06 recibidos=380 leidas=1140 enviadas=1140 rechazadas=0 descartadas=0 pendientes=0 metricas_no_publicadas=2
+2026/12/31 07:36:16 recibidos=480 leidas=1440 enviadas=1440 rechazadas=0 descartadas=0 pendientes=0 metricas_no_publicadas=2
+2026/12/31 07:36:26 recibidos=580 leidas=1740 enviadas=1740 rechazadas=0 descartadas=0 pendientes=0 metricas_no_publicadas=2
+2026/12/31 07:36:36 recibidos=680 leidas=2040 enviadas=2040 rechazadas=0 descartadas=0 pendientes=0 metricas_no_publicadas=2
+2026/12/31 07:36:46 recibidos=780 leidas=2340 enviadas=2340 rechazadas=0 descartadas=0 pendientes=0 metricas_no_publicadas=2
+2026/12/31 07:36:56 recibidos=880 leidas=2640 enviadas=2640 rechazadas=0 descartadas=0 pendientes=0 metricas_no_publicadas=2
+2026/12/31 07:37:06 recibidos=980 leidas=2940 enviadas=2940 rechazadas=0 descartadas=0 pendientes=0 metricas_no_publicadas=2
+2026/12/31 07:37:16 recibidos=1080 leidas=3240 enviadas=3240 rechazadas=0 descartadas=0 pendientes=0 metricas_no_publicadas=2
+2026/12/31 07:37:26 recibidos=1180 leidas=3540 enviadas=3540 rechazadas=0 descartadas=0 pendientes=0 metricas_no_publicadas=2
+2026/12/31 07:37:36 recibidos=1280 leidas=3840 enviadas=3840 rechazadas=0 descartadas=0 pendientes=0 metricas_no_publicadas=2
+2026/12/31 07:37:46 recibidos=1380 leidas=4140 enviadas=4140 rechazadas=0 descartadas=0 pendientes=0 metricas_no_publicadas=2
+2026/12/31 07:37:56 recibidos=1480 leidas=4440 enviadas=4440 rechazadas=0 descartadas=0 pendientes=0 metricas_no_publicadas=2
+2026/12/31 07:38:06 recibidos=1580 leidas=4740 enviadas=4740 rechazadas=0 descartadas=0 pendientes=0 metricas_no_publicadas=2
+2026/12/31 07:38:15 recibidos=1620 leidas=4860 enviadas=4860 rechazadas=0 descartadas=0 pendientes=0 metricas_no_publicadas=2
+2026/12/31 07:38:15 adaptador detenido

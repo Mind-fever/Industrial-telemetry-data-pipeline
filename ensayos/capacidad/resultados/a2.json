@@ -1,0 +1,11 @@
+{
+ "cambios": {
+  "NUCLEO_CPU": "0.5"
+ },
+ "confirmado": 2400,
+ "causa_probada": false,
+ "fallo": null,
+ "motivos": [],
+ "notebook": [],
+ "agotado": null
+}

@@ -1,0 +1,47 @@
+{
+ "queda": 100,
+ "corridas": [
+  {
+   "nombre": "b1-adaptadores-100ms-r1-i1",
+   "estado": "sostiene",
+   "cpu_total": 0.1068,
+   "media": 67.34,
+   "p95": 115
+  },
+  {
+   "nombre": "b1-adaptadores-20ms-r1-i1",
+   "estado": "sostiene",
+   "cpu_total": 0.1625,
+   "media": 27.98,
+   "p95": 48
+  },
+  {
+   "nombre": "b1-adaptadores-100ms-r2-i1",
+   "estado": "sostiene",
+   "cpu_total": 0.1158,
+   "media": 68.63,
+   "p95": 116
+  },
+  {
+   "nombre": "b1-adaptadores-20ms-r2-i1",
+   "estado": "sostiene",
+   "cpu_total": 0.1601,
+   "media": 25.52,
+   "p95": 41
+  },
+  {
+   "nombre": "b1-adaptadores-100ms-r3-i1",
+   "estado": "sostiene",
+   "cpu_total": 0.1167,
+   "media": 68.3,
+   "p95": 117
+  },
+  {
+   "nombre": "b1-adaptadores-20ms-r3-i1",
+   "estado": "sostiene",
+   "cpu_total": 0.1604,
+   "media": 25.47,
+   "p95": 40
+  }
+ ]
+}

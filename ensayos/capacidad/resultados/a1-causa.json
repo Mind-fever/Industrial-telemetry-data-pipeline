@@ -1,0 +1,13 @@
+{
+ "confirmado": 1200,
+ "desde": 1600,
+ "fallo": null,
+ "motivos": [],
+ "notebook": [],
+ "agotado": null,
+ "duplicar": [
+  "nucleo",
+  "cpu"
+ ],
+ "se_prueba_la_causa": false
+}

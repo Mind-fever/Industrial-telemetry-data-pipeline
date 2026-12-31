@@ -1,0 +1,180 @@
+{
+ "nombre": "a2-2400-r3-i1",
+ "tipo": "capacidad",
+ "carga": 2400,
+ "con_adaptadores": false,
+ "segundos": 900,
+ "espera_ms": 100,
+ "cambios": {
+  "NUCLEO_CPU": "0.5"
+ },
+ "copias": 1,
+ "reparto": "dns",
+ "base": "influx",
+ "minuto": 60,
+ "commit": "ac04b982da1cd1b9356b831a524d62713118d5cc",
+ "modificados": [
+  "M docs/validation/metrics-analysis/2026-12-03_005138-regimen-60min-corrida-1-intento-1/influx-latencia.csv",
+  "?? ensayos/capacidad/resultados/a1-1600-rep-i1/",
+  "?? ensayos/capacidad/resultados/a1-2000-r1-i1/",
+  "?? ensayos/capacidad/resultados/a1-2400-r1-i1/",
+  "?? ensayos/capacidad/resultados/a1-causa.json",
+  "?? ensayos/capacidad/resultados/a2-1600-r1-i1/",
+  "?? ensayos/capacidad/resultados/a2-2000-r1-i1/",
+  "?? ensayos/capacidad/resultados/a2-2400-r1-i1/",
+  "?? ensayos/capacidad/resultados/a2-2400-r2-i1/"
+ ],
+ "comienzo": "2026-12-31T04:08:37",
+ "sin_observacion": [],
+ "generador_termino": true,
+ "generador": {
+  "destinos": [
+   "http://nucleo:8080"
+  ],
+  "inicio_ns": "1798700956000000000",
+  "segundos": 900,
+  "series": 2400,
+  "atraso_max_ms": 297.099711,
+  "causa_del_atraso": "",
+  "enviados": 2160000,
+  "fin_envio_s": 900.033770876,
+  "motivos": {},
+  "previstos": 2160000,
+  "rechazadas": 0,
+  "reintentos": 0
+ },
+ "cola_vacia_al_final": true,
+ "contenedores": {
+  "influxdb": {
+   "limite_cpu": 0.5,
+   "limite_mib": 352.0,
+   "sin_memoria": false,
+   "reinicios": 0,
+   "detenido": false,
+   "codigo": 0,
+   "imagen": "sha256:4c5a9e4c2178365839e41c9d11dccd9690615873ee289127a07297a09884e91a",
+   "rss_max_mib": 160.3,
+   "failcnt": 0,
+   "cpu_nucleos": 0.0233,
+   "frenado": 0.0031,
+   "frenado_s": 2.86,
+   "ventana_s": 873.2
+  },
+  "nats": {
+   "limite_cpu": 0.5,
+   "limite_mib": 192.0,
+   "sin_memoria": false,
+   "reinicios": 0,
+   "detenido": false,
+   "codigo": 0,
+   "imagen": "sha256:b270f5e2428354c0335612694d7dd2fb588148e567a5757fdff325ef9c9332e6",
+   "rss_max_mib": 180.3,
+   "failcnt": 0,
+   "cpu_nucleos": 0.4221,
+   "frenado": 0.0602,
+   "frenado_s": 187.45,
+   "ventana_s": 873.2
+  },
+  "nucleo": {
+   "limite_cpu": 0.5,
+   "limite_mib": 32.0,
+   "sin_memoria": false,
+   "reinicios": 0,
+   "detenido": false,
+   "codigo": 0,
+   "imagen": "sha256:772af1a7353ea44f5242c9c038b2d2e9b974efad706c4282289344ac3f9e9411",
+   "rss_max_mib": 14.0,
+   "failcnt": 0,
+   "cpu_nucleos": 0.4902,
+   "frenado": 0.9629,
+   "frenado_s": 853.2,
+   "ventana_s": 873.2
+  },
+  "persistencia": {
+   "limite_cpu": 0.25,
+   "limite_mib": 32.0,
+   "sin_memoria": false,
+   "reinicios": 0,
+   "detenido": false,
+   "codigo": 0,
+   "imagen": "sha256:8ac87fc34720d5adec8b976a3f16fb33f366a434db056fc09366222d49859f9e",
+   "rss_max_mib": 12.3,
+   "failcnt": 0,
+   "cpu_nucleos": 0.1838,
+   "frenado": 0.0097,
+   "frenado_s": 3.87,
+   "ventana_s": 873.2
+  }
+ },
+ "cpu_total": 1.1194,
+ "notebook": {
+  "cpu_por_minuto": [
+   27.0,
+   24.0,
+   26.0,
+   25.0,
+   23.0,
+   25.0,
+   26.0,
+   25.0,
+   36.0,
+   28.0,
+   21.0,
+   31.0,
+   36.0,
+   22.0,
+   22.0
+  ],
+  "frecuencia_segundo_minuto": 193.0,
+  "frecuencia_ultimo_minuto": 210.0
+ },
+ "muestras_de_cola_perdidas": 0,
+ "cola_segundo_minuto": 181,
+ "cola_ultimo_minuto": 173.5,
+ "latencia": {
+  "carga-01": {
+   "total": {
+    "eventos": 2112021,
+    "negativas": 0,
+    "media": 77.4,
+    "p50": 76,
+    "p95": 143,
+    "p99": 198
+   },
+   "lectura_a_cola": {
+    "eventos": 2111985,
+    "negativas": 36,
+    "media": 15.74,
+    "p50": 5,
+    "p95": 50,
+    "p99": 103
+   },
+   "cola_a_cierre": {
+    "eventos": 2112021,
+    "negativas": 0,
+    "media": 55.12,
+    "p50": 54,
+    "p95": 105,
+    "p99": 111
+   },
+   "cierre_a_204": {
+    "eventos": 2112021,
+    "negativas": 0,
+    "media": 6.54,
+    "p50": 6,
+    "p95": 10,
+    "p99": 14
+   }
+  }
+ },
+ "esperados": 2160000,
+ "guardados": 2160000,
+ "faltan": 0,
+ "sobran": 0,
+ "valor_distinto": 0,
+ "escrituras_por_s": 9.16,
+ "eventos_por_lote": 262.1,
+ "estado": "sostiene",
+ "motivos": [],
+ "terminado": "2026-12-31T04:24:42"
+}

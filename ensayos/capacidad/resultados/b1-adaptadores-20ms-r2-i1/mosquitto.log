@@ -1,0 +1,74 @@
+1798702114: Info: running mosquitto as user: mosquitto.
+1798702114: mosquitto version 2.1.4 starting
+1798702114: Config loaded from /mosquitto/config/mosquitto.conf.
+1798702114: Bridge support available.
+1798702114: Persistence support available.
+1798702114: TLS support available.
+1798702114: TLS-PSK support available.
+1798702114: Websockets support available.
+1798702114: Opening ipv4 listen socket on port 1883.
+1798702114: Opening ipv6 listen socket on port 1883.
+1798702114: mosquitto version 2.1.4 running
+1798702124: New connection from ::1:60862 on port 1883.
+1798702124: New client connected from ::1:60862 as auto-6E553534-6D45-E92E-48A5-5E2AFE92E89C (p5, c1, k60).
+1798702124: Client auto-6E553534-6D45-E92E-48A5-5E2AFE92E89C [::1:60862] disconnected.
+1798702125: New connection from 192.168.80.7:47970 on port 1883.
+1798702125: New client connected from 192.168.80.7:47970 as simulador-mqtt-01 (p5, c1, k20).
+1798702127: New connection from 192.168.80.8:34098 on port 1883.
+1798702127: New client connected from 192.168.80.8:34098 as adaptador-mqtt-01 (p5, c1, k20).
+1798702134: New connection from ::1:54954 on port 1883.
+1798702134: New client connected from ::1:54954 as auto-850E7993-0CF7-A705-F0AA-B6F8178D376A (p5, c1, k60).
+1798702134: Client auto-850E7993-0CF7-A705-F0AA-B6F8178D376A [::1:54954] disconnected.
+1798702144: New connection from ::1:45492 on port 1883.
+1798702144: New client connected from ::1:45492 as auto-EB8B34BD-6AF9-C0CC-9469-D212EB5D9C3F (p5, c1, k60).
+1798702144: Client auto-EB8B34BD-6AF9-C0CC-9469-D212EB5D9C3F [::1:45492] disconnected.
+1798702154: New connection from ::1:41552 on port 1883.
+1798702154: New client connected from ::1:41552 as auto-409905AE-6122-E9E9-77AB-47084E58AAC7 (p5, c1, k60).
+1798702154: Client auto-409905AE-6122-E9E9-77AB-47084E58AAC7 [::1:41552] disconnected.
+1798702164: New connection from ::1:40766 on port 1883.
+1798702164: New client connected from ::1:40766 as auto-DED6B88E-17E0-2941-7062-DB87B1251C19 (p5, c1, k60).
+1798702164: Client auto-DED6B88E-17E0-2941-7062-DB87B1251C19 [::1:40766] disconnected.
+1798702174: New connection from ::1:49752 on port 1883.
+1798702174: New client connected from ::1:49752 as auto-3E415B5D-E2A9-5870-703F-A96DD3C6E515 (p5, c1, k60).
+1798702174: Client auto-3E415B5D-E2A9-5870-703F-A96DD3C6E515 [::1:49752] disconnected.
+1798702184: New connection from ::1:43482 on port 1883.
+1798702184: New client connected from ::1:43482 as auto-63F9869C-FE12-C932-B4F0-AEFF45C624F0 (p5, c1, k60).
+1798702184: Client auto-63F9869C-FE12-C932-B4F0-AEFF45C624F0 [::1:43482] disconnected.
+1798702194: New connection from ::1:40868 on port 1883.
+1798702194: New client connected from ::1:40868 as auto-FF7B49FC-5753-6ACF-B875-0C8B9FB5C3A9 (p5, c1, k60).
+1798702194: Client auto-FF7B49FC-5753-6ACF-B875-0C8B9FB5C3A9 [::1:40868] disconnected.
+1798702204: New connection from ::1:50468 on port 1883.
+1798702204: New client connected from ::1:50468 as auto-B4F41F2E-61D8-C133-2D80-43B772BADF1B (p5, c1, k60).
+1798702204: Client auto-B4F41F2E-61D8-C133-2D80-43B772BADF1B [::1:50468] disconnected.
+1798702214: New connection from ::1:43850 on port 1883.
+1798702214: New client connected from ::1:43850 as auto-222ABA53-073A-BF5F-E01B-7E5E433DAAE3 (p5, c1, k60).
+1798702214: Client auto-222ABA53-073A-BF5F-E01B-7E5E433DAAE3 [::1:43850] disconnected.
+1798702224: New connection from ::1:45330 on port 1883.
+1798702224: New client connected from ::1:45330 as auto-8179630C-FE66-ED6E-955D-305594D05B2D (p5, c1, k60).
+1798702224: Client auto-8179630C-FE66-ED6E-955D-305594D05B2D [::1:45330] disconnected.
+1798702234: New connection from ::1:35704 on port 1883.
+1798702234: New client connected from ::1:35704 as auto-709361D0-6F7A-FBE3-AE88-CCA8211D3847 (p5, c1, k60).
+1798702234: Client auto-709361D0-6F7A-FBE3-AE88-CCA8211D3847 [::1:35704] disconnected.
+1798702244: New connection from ::1:41208 on port 1883.
+1798702244: New client connected from ::1:41208 as auto-9586C7A0-CA7E-5B15-EEB5-CD35C797D8B3 (p5, c1, k60).
+1798702244: Client auto-9586C7A0-CA7E-5B15-EEB5-CD35C797D8B3 [::1:41208] disconnected.
+1798702254: New connection from ::1:57484 on port 1883.
+1798702254: New client connected from ::1:57484 as auto-11B10DF6-A834-5DFA-3A5A-97385A69BC21 (p5, c1, k60).
+1798702254: Client auto-11B10DF6-A834-5DFA-3A5A-97385A69BC21 [::1:57484] disconnected.
+1798702264: New connection from ::1:44982 on port 1883.
+1798702264: New client connected from ::1:44982 as auto-D8316F22-5C16-BF3D-55EC-7A0BF038507B (p5, c1, k60).
+1798702264: Client auto-D8316F22-5C16-BF3D-55EC-7A0BF038507B [::1:44982] disconnected.
+1798702274: New connection from ::1:36286 on port 1883.
+1798702274: New client connected from ::1:36286 as auto-FDBEA67D-0EBD-937A-82DD-E8DC54C3D3F0 (p5, c1, k60).
+1798702274: Client auto-FDBEA67D-0EBD-937A-82DD-E8DC54C3D3F0 [::1:36286] disconnected.
+1798702285: New connection from ::1:50758 on port 1883.
+1798702285: New client connected from ::1:50758 as auto-F54441C3-CE58-F0A0-959A-1090C97ABB70 (p5, c1, k60).
+1798702285: Client auto-F54441C3-CE58-F0A0-959A-1090C97ABB70 [::1:50758] disconnected.
+1798702289: Client simulador-mqtt-01 [192.168.80.7:47970] disconnected.
+1798702294: Client adaptador-mqtt-01 [192.168.80.8:34098] disconnected.
+1798702295: New connection from ::1:53636 on port 1883.
+1798702295: New client connected from ::1:53636 as auto-99B07CDB-A5E8-4EDA-6463-E259AD8AB86B (p5, c1, k60).
+1798702295: Client auto-99B07CDB-A5E8-4EDA-6463-E259AD8AB86B [::1:53636] disconnected.
+1798702305: New connection from ::1:43162 on port 1883.
+1798702305: New client connected from ::1:43162 as auto-2130F238-79DB-2272-BE14-3CF5C181FE37 (p5, c1, k60).
+1798702305: Client auto-2130F238-79DB-2272-BE14-3CF5C181FE37 [::1:43162] disconnected.
