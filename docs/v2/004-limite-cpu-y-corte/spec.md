@@ -138,6 +138,12 @@ Con una diferencia de más del 5 % entre promedios, se informa junto a los resul
 - **Se queda** si en la carga que decide la CPU por evento baja al menos un 10 % en promedio y ninguna corrida de después gasta más que alguna de antes; y si en
   ninguna de las dos hay pérdidas ni el p95 sube más del 5 %. Si no, se revierte y se informa. Si una de esas corridas llena la cuota en la carga que decide, no
   sirve para comparar: el cambio se revierte y se informa.
+- **Si alguna corrida falla** (agregado el 31/12/2026, antes de medir):
+  - **En la carga que decide,** de antes o de después y por cualquier motivo, también por atraso: no se puede comparar. El cambio se revierte y se informa.
+  - **A 2.400 ev/s con 0,50:** si falla alguna de después y ninguna de antes, el cambio se revierte. Si también falla alguna de antes, se informa y esa
+    comparación no se usa a favor ni en contra del cambio, salvo por lo que sigue.
+  - **Una pérdida de eventos en cualquier corrida de después,** en cualquiera de las dos cargas, revierte el cambio siempre, aunque también haya fallado alguna
+    de antes. Pérdida es un evento que falta, sobra o tiene otro valor, o una lectura rechazada.
 - **No se dice que suba la capacidad:** la pregunta 1 se mide sin el cambio y no se repite.
 
 ## Pregunta 3. El corte de 10 minutos

@@ -323,11 +323,60 @@ def test_la_correccion_no_se_queda_si_pierde_o_si_llena_la_cuota(tmp_path):
     c, _ = armar(tmp_path, imagenes={"cambio": 0.5}, corte={"correccion1-05-2400-despues-r2-i1": {"faltan": 1}})
     c.guardar("cpu", {"carga_que_decide": 2400})
     r = c.correccion(1, "base", "cambio")
-    assert not r["se_queda"] and r["motivos"] == ["hubo pérdidas: correccion1-05-2400-despues-r2-i1"]
+    assert not r["se_queda"] and r["motivos"] == ["con 0.5 de CPU a 2400 ev/s falló correccion1-05-2400-despues-r2-i1 (1 faltan), y antes ninguna"]
     (tmp_path / "b").mkdir()
     c, _ = armar(tmp_path / "b", demanda=lambda carga: 1.5, imagenes={"cambio": 0.5})
     c.guardar("cpu", {"carga_que_decide": 2400})
     assert "la cuota se llenó" in c.correccion(1, "base", "cambio")["motivos"][0]
+
+
+def corregir(raiz, *fallan) -> dict:
+    """Un cambio que baja el gasto un 20 %, con algunas corridas que fallan por atraso."""
+    c, _ = armar(raiz, imagenes={"cambio": 0.8}, resultados={f"correccion1-{x}-i1": "falla" for x in fallan})
+    c.guardar("cpu", {"carga_que_decide": 600})
+    return c.correccion(1, "base", "cambio")
+
+
+@pytest.mark.parametrize("falla", ["10-600-antes-r2", "10-600-despues-r2"])
+def test_una_falla_en_la_carga_que_decide_revierte(tmp_path, falla):
+    r = corregir(tmp_path, falla)
+    assert not r["se_queda"] and r["baja"] is None and len(r["motivos"]) == 1
+    assert "no se puede comparar" in r["motivos"][0] and falla in r["motivos"][0] and "se atrasó" in r["motivos"][0]
+    assert r["us_antes" if "antes" in falla else "us_despues"][1] is None
+
+
+def test_una_falla_a_2400_solo_despues_revierte(tmp_path):
+    r = corregir(tmp_path, "05-2400-despues-r3")
+    assert not r["se_queda"] and len(r["motivos"]) == 1 and "y antes ninguna" in r["motivos"][0] and r["avisos"] == []
+
+
+@pytest.mark.parametrize("fallan", [["05-2400-antes-r1"], ["05-2400-antes-r1", "05-2400-despues-r2"]])
+def test_una_falla_a_2400_tambien_antes_no_cuenta(tmp_path, fallan):
+    r = corregir(tmp_path, *fallan)
+    assert r["se_queda"] and r["motivos"] == [] and len(r["avisos"]) == 1 and all(x in r["avisos"][0] for x in fallan)
+    # Tampoco salva a un cambio que no cumple en la carga que decide.
+    assert not corregir_en_otra(tmp_path, *fallan)["se_queda"]
+
+
+@pytest.mark.parametrize("perdida", [{"faltan": 1}, {"sobran": 1}, {"valor_distinto": 1},
+                                     {"generador": {"rechazadas": 1, "atraso_max_ms": 5, "reintentos": 0, "enviados": 9, "previstos": 9, "causa_del_atraso": None}}])
+@pytest.mark.parametrize("carga", ["10-600", "05-2400"])
+def test_una_perdida_despues_revierte_aunque_haya_fallado_antes(tmp_path, carga, perdida):
+    c, _ = armar(tmp_path, imagenes={"cambio": 0.8}, resultados={f"correccion1-{carga}-antes-r1-i1": "falla"}, corte={f"correccion1-{carga}-despues-r2-i1": perdida})
+    c.guardar("cpu", {"carga_que_decide": 600})
+    r = c.correccion(1, "base", "cambio")
+    assert not r["se_queda"] and len(r["motivos"]) == 1 and f"{carga}-despues-r2-i1 (1 " in r["motivos"][0]
+
+
+def test_una_perdida_solo_antes_no_revierte(tmp_path):
+    c, _ = armar(tmp_path, imagenes={"cambio": 0.8}, corte={"correccion1-05-2400-antes-r1-i1": {"faltan": 1}})
+    c.guardar("cpu", {"carga_que_decide": 600})
+    assert c.correccion(1, "base", "cambio")["se_queda"]
+
+
+def corregir_en_otra(raiz, *fallan) -> dict:
+    (raiz / "otra").mkdir()
+    return corregir(raiz / "otra", *fallan, "10-600-despues-r1")
 
 
 # --- Pregunta 3

@@ -225,25 +225,44 @@ def concluir_perfil(con: dict[tuple[str, int], list[dict]], sin: dict[tuple[str,
 
 
 def concluir_correccion(antes: dict[tuple[str, int], list[dict]], despues: dict[tuple[str, int], list[dict]], decide: int) -> dict:
-    """Si el cambio se queda. antes y despues: las corridas de ('1.0', decide) y de ('0.5', 2400)."""
-    m, donde = [], ("1.0", decide)
-    if any(cuota(r) >= CUOTA_LLENA for r in antes[donde] + despues[donde]):
-        m.append("la cuota se llenó en la carga que decide: no se puede comparar")
-    a, d = [_cpu(r) for r in antes[donde]], [_cpu(r) for r in despues[donde]]
-    baja = -_dif(d, a)
-    if baja < CORREGIBLE:
-        m.append(f"la CPU por evento bajó {pct(baja)}, menos del 10 %")
-    if max(d) > min(a):
-        m.append("alguna corrida de después gastó más que alguna de antes")
+    """Si el cambio se queda. antes y despues: las corridas de ('1.0', decide) y de ('0.5', 2400).
+
+    motivos son los que lo revierten; avisos, lo que se informa y no se usa a favor ni en contra."""
+    m, avisos, donde, baja = [], [], ("1.0", decide), None
+    fallaron = lambda rs: [f"{r['nombre']} ({'; '.join(r['motivos'])})" for r in rs if r["estado"] != "sostiene"]
+    malas = fallaron(antes[donde] + despues[donde])
+    if malas:
+        m.append(f"no se puede comparar, porque en la carga que decide falló {', '.join(malas)}")
+    else:
+        if any(cuota(r) >= CUOTA_LLENA for r in antes[donde] + despues[donde]):
+            m.append("la cuota se llenó en la carga que decide: no se puede comparar")
+        a, d = [_cpu(r) for r in antes[donde]], [_cpu(r) for r in despues[donde]]
+        baja = round(-_dif(d, a), 4)
+        if baja < CORREGIBLE:
+            m.append(f"la CPU por evento bajó {pct(baja)}, menos del 10 %")
+        if max(d) > min(a):
+            m.append("alguna corrida de después gastó más que alguna de antes")
     for c in antes:
-        malas = [r["nombre"] for r in despues[c] if reglas.perdidas(r)]
-        if malas:
-            m.append(f"hubo pérdidas: {', '.join(malas)}")
+        if c != donde:
+            malas_antes, malas_despues = fallaron(antes[c]), fallaron(despues[c])
+            if malas_antes:
+                avisos.append(f"con {c[0]} de CPU a {c[1]} ev/s no se compara: falló {', '.join(malas_antes + malas_despues)}")
+                # Una pérdida revierte siempre. En los demás casos ya lo hace, porque una corrida con pérdidas es una que falló.
+                perdieron = [f"{r['nombre']} ({'; '.join(reglas.perdidas(r))})" for r in despues[c] if reglas.perdidas(r)]
+                if perdieron:
+                    m.append(f"hubo pérdidas después del cambio: {', '.join(perdieron)}")
+                continue
+            if malas_despues:
+                m.append(f"con {c[0]} de CPU a {c[1]} ev/s falló {', '.join(malas_despues)}, y antes ninguna")
+                continue
+        elif malas:
+            continue
         sube = _dif([_p95(r) for r in despues[c]], [_p95(r) for r in antes[c]])
         if sube > ALTERA:
             m.append(f"el p95 subió {pct(sube)} con {c[0]} de CPU a {c[1]} ev/s")
-    us = lambda xs: [round(1e6 * x / decide, 1) for x in xs]
-    return {"se_queda": not m, "motivos": m, "carga": decide, "us_antes": us(a), "us_despues": us(d), "baja": round(baja, 4)}
+    # Una corrida que falló pudo recibir menos carga que la pedida: su costo por evento no se calcula.
+    us = lambda rs: [round(1e6 * _cpu(r) / decide, 1) if r["estado"] == "sostiene" else None for r in rs]
+    return {"se_queda": not m, "motivos": m, "avisos": avisos, "carga": decide, "us_antes": us(antes[donde]), "us_despues": us(despues[donde]), "baja": baja}
 
 
 # --- El corte ------------------------------------------------------------------------------------------------
