@@ -62,6 +62,28 @@ The overload test is there on purpose: I wanted to see how the system behaves pa
 
 Methodology and evidence for each run (in Spanish): [functional tests](docs/validation/functional-tests/functional-tests.md), [resilience tests](docs/validation/resilience-tests/resilience-tests.md) and [metrics](docs/validation/metrics-analysis/metrics-analysis.md).
 
+## Capacity and latency
+
+After the degree project I measured what it had left open: how much load the pipeline can hold and where the latency comes from. A load generator sent readings straight to the core, without the adapters. In those runs every event was compared with what ended up in the database, and none was lost.
+
+| Test | Result |
+|---|---|
+| Original limits (core with 0.25 CPU) | **Held 1,200 events per second for 15 minutes.** 3 of 3 runs: two of 5 minutes and one of 15 |
+| Core with 0.50 CPU | **Held 2,400 events per second for 15 minutes.** 3 of 3 runs: two of 5 minutes and one of 15 |
+| Average latency at 60 events per second, batch wait of 100 ms (default) | 67 to 69 ms, 3 runs |
+| Same load, batch wait of 20 ms (`ESPERA_LOTE`) | 25 to 28 ms, 3 runs |
+
+![Result of every capacity run, and average latency by stage with a batch wait of 100 and 20 ms](ensayos/capacidad/resultados/figura-en.png)
+
+What these numbers do not say:
+
+- **The limit was not found.** 2,400 was the highest load tested, so this does not show that twice the CPU gives twice the capacity. With the original limits, 1,600 failed once and held once, and 2,000 and 2,400 held in a single 5-minute run each. None of the three is confirmed.
+- **NATS memory is a risk.** It reached 180 of 192 MiB (94%) in the 15-minute run at 2,400, above the 85% my rules treat as exhausted if a run fails. This one did not fail. It could be the next limit, but that was not tested.
+- **The 20 ms wait costs CPU.** It adds 0.048 cores at 60 events per second, just under the 0.05 I had set as the maximum, and 0.134 at 600 (one run), well over it. It was not tested with a database outage.
+- **One laptop, with InfluxDB.** Capacity is measured from the core onwards. The latency runs do include the adapters.
+
+Rules, every run and raw data (in Spanish): [results](docs/v2/003-capacidad-y-latencia/resultados.md).
+
 ## Limitations
 
 - All tests used simulated equipment on a single x86 computer with Docker. It has not run in a plant or on the target ARM device.

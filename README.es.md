@@ -62,6 +62,28 @@ La saturación está a propósito: quería ver cómo se comporta el sistema más
 
 Procedimiento y evidencia de cada corrida: [pruebas funcionales](docs/validation/functional-tests/functional-tests.md), [resiliencia](docs/validation/resilience-tests/resilience-tests.md) y [métricas](docs/validation/metrics-analysis/metrics-analysis.md).
 
+## Capacidad y latencia
+
+Después del trabajo final medí lo que había quedado abierto: cuánta carga aguanta el pipeline y de dónde sale la latencia. Un generador mandó las lecturas directo al núcleo, sin los adaptadores. En esas corridas, cada evento se comparó con lo que quedó en la base, y no se perdió ninguno.
+
+| Ensayo | Resultado |
+|---|---|
+| Límites originales (núcleo con 0,25 de CPU) | **Sostuvo 1.200 eventos por segundo durante 15 minutos.** 3 de 3 corridas: dos de 5 minutos y una de 15 |
+| Núcleo con 0,50 de CPU | **Sostuvo 2.400 eventos por segundo durante 15 minutos.** 3 de 3 corridas: dos de 5 minutos y una de 15 |
+| Latencia media a 60 eventos por segundo, espera del lote de 100 ms (por defecto) | 67 a 69 ms, 3 corridas |
+| La misma carga, espera del lote de 20 ms (`ESPERA_LOTE`) | 25 a 28 ms, 3 corridas |
+
+![Resultado de cada corrida de capacidad, y latencia media por tramo con una espera del lote de 100 y de 20 ms](ensayos/capacidad/resultados/figura.png)
+
+Lo que estos números no dicen:
+
+- **No se encontró el límite.** 2.400 fue la carga más alta que se probó, así que esto no muestra que el doble de CPU dé el doble de capacidad. Con los límites originales, 1.600 falló una vez y se sostuvo otra, y 2.000 y 2.400 se sostuvieron en una sola corrida de 5 minutos cada uno. Ninguno de los tres está confirmado.
+- **La memoria de NATS es un riesgo.** Llegó a 180 de 192 MiB (94 %) en la corrida de 15 minutos a 2.400, arriba del 85 % que mis reglas toman como agotada si la corrida falla. Esta no falló. Puede ser el próximo límite, pero no se probó.
+- **La espera de 20 ms cuesta CPU.** Suma 0,048 núcleos a 60 eventos por segundo, apenas debajo del máximo de 0,05 que había fijado, y 0,134 a 600 (una corrida), que lo supera. No se probó con un corte de la base.
+- **Una sola notebook, con InfluxDB.** La capacidad se midió del núcleo en adelante. Las corridas de latencia sí incluyen los adaptadores.
+
+Reglas, todas las corridas y datos crudos: [resultados](docs/v2/003-capacidad-y-latencia/resultados.md).
+
 ## Límites
 
 - Todos los ensayos usaron equipos simulados, en una sola computadora x86 con Docker. No corrió en una planta ni en el dispositivo ARM de referencia.
