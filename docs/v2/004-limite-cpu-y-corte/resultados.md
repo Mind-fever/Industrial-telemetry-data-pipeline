@@ -24,12 +24,15 @@ Figura: PENDIENTE (`ensayos/capacidad/resultados-004/figura.png`).
 
 ## El generador
 
-| Carga | Demora del receptor | Atraso máx. | Reintentos | CPU de la notebook, mayor mediana de un minuto | Pasa |
-|---|---|---|---|---|---|
-| PENDIENTE | inmediata | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE |
-| PENDIENTE | 30 ms | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE |
+| Carga | Demora del receptor | Atraso máx., primeros 20 s | Atraso máx., después | Reintentos | CPU de la notebook, mayor mediana de un minuto | Pasa |
+|---|---|---|---|---|---|---|
+| PENDIENTE | inmediata | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE |
+| PENDIENTE | 30 ms | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE |
 
 Carga máxima del ensayo: PENDIENTE.
+
+La regla del atraso se cambió el 31/12/2026, después de ver una primera comprobación y antes de medir la pregunta 1. Con la anterior, la carga máxima daba 2.880 ev/s.
+El motivo está en la [spec](spec.md#primero-el-generador-y-la-notebook), y esas corridas, en `ensayos/capacidad/resultados-004/generador-regla-anterior/`. No se cuentan acá.
 
 ## Pregunta 1. El primer límite
 

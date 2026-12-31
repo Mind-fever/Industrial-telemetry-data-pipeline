@@ -18,6 +18,13 @@ from test_reglas import corrida
 GRUPOS = {"recolector": 0.05, "planificador": 0.4, "http": 0.3, "json_y_transformacion": 0.05, "nats": 0.15, "metricas_y_log": 0.0, "otros": 0.05}
 
 
+def por_segundo(carpeta, segundos, atrasos):
+    """El registro del generador: 5 ms en cada segundo, salvo los de atrasos. Con None, ese segundo falta."""
+    ms = {s: 5 for s in range(segundos)} | atrasos
+    lineas = [{"segundos": segundos}, *({"segundo": s, "atraso_max_ms": x} for s, x in ms.items() if x is not None), {"enviados": 9}]
+    (carpeta / "generador.jsonl").write_text("\n".join(map(json.dumps, lineas)), encoding="utf-8")
+
+
 class Falso:
     """tope: hasta qué carga sostiene con los límites de base, y cuál es el recurso que la frena.
 
@@ -68,11 +75,13 @@ class Falso:
         (raiz / nombre / "resumen.json").write_text(json.dumps(r), encoding="utf-8")
         return r
 
-    def comprobar(self, nombre, carga, demora, raiz=None, **kw):
+    def comprobar(self, nombre, carga, demora, segundos=120, raiz=None, **kw):
         self.nombres.append(nombre)
         (raiz / nombre).mkdir(parents=True)
         r = {"nombre": nombre, "generador_termino": True, "notebook": {"cpu_por_minuto": [30, 30]},
-             "generador": {"atraso_max_ms": 5 if carga <= self.max_generador else 700, "reintentos": 0, "rechazadas": 0, "enviados": 9, "previstos": 9}}
+             "generador": {"reintentos": 0, "rechazadas": 0, "enviados": 9, "previstos": 9}}
+        r["segundos"] = segundos
+        por_segundo(raiz / nombre, segundos, {} if carga <= self.max_generador else {segundos - 1: 700})
         (raiz / nombre / "resumen.json").write_text(json.dumps(r), encoding="utf-8")
         return r
 
@@ -111,14 +120,54 @@ def test_si_el_generador_no_puede_se_baja_la_carga(tmp_path):
         c.limite()
 
 
-@pytest.mark.parametrize("cambio", [{"generador": None}, {"generador_termino": False}, {"generador": {"atraso_max_ms": 101}}, {"generador": {"reintentos": 1}},
+@pytest.mark.parametrize("cambio", [{"generador": None}, {"generador_termino": False}, {"generador": {"rechazadas": 1}}, {"generador": {"reintentos": 1}},
                                     {"generador": {"enviados": 8}}, {"notebook": {"cpu_por_minuto": [40, 51]}}, {"notebook": {"cpu_por_minuto": [40, None]}}])
-def test_problemas_del_generador(cambio):
-    r = {"generador_termino": True, "notebook": {"cpu_por_minuto": [40, 50]}, "generador": {"atraso_max_ms": 100, "reintentos": 0, "rechazadas": 0, "enviados": 9, "previstos": 9}}
-    assert r4.problemas_del_generador(r) == []
+def test_problemas_del_generador(tmp_path, cambio):
+    r = comprobacion()
+    por_segundo(tmp_path, 120, {})
+    assert r4.problemas_del_generador(r, tmp_path) == []
     for k, v in cambio.items():
         r[k] = {**r[k], **v} if isinstance(v, dict) else v
-    assert len(r4.problemas_del_generador(r)) == 1
+    assert len(r4.problemas_del_generador(r, tmp_path)) == 1
+
+
+def comprobacion(segundos=120) -> dict:
+    return {"segundos": segundos, "generador_termino": True, "notebook": {"cpu_por_minuto": [40, 50]}, "generador": {"reintentos": 0, "rechazadas": 0, "enviados": 9, "previstos": 9}}
+
+
+@pytest.mark.parametrize("atrasos,problema", [
+    ({0: 163}, None), ({19: 1000}, None), ({20: 100}, None),  # los bordes de la regla
+    ({20: 163}, "163 ms desde el segundo 20"), ({119: 101}, "101 ms desde"), ({120: 163}, "163 ms desde"),  # el 120 es el resto del último envío
+    ({0: 1001}, "1001 ms antes del segundo 20"), ({19: 1001}, "1001 ms antes del"),
+    ({0: None}, "incompleto"), ({57: None}, "incompleto"), ({119: None}, "incompleto")])
+def test_el_atraso_del_generador_segun_el_segundo(tmp_path, atrasos, problema):
+    por_segundo(tmp_path, 120, atrasos)
+    p = r4.problemas_del_generador(comprobacion(), tmp_path)
+    assert p == [] if problema is None else len(p) == 1 and problema in p[0]
+
+
+def test_sin_registro_por_segundo_o_cortado_no_pasa(tmp_path):
+    assert r4.problemas_del_generador(comprobacion(), tmp_path) == ["el registro por segundo está incompleto"]
+    por_segundo(tmp_path, 120, {})
+    entero = (tmp_path / "generador.jsonl").read_text(encoding="utf-8")
+    (tmp_path / "generador.jsonl").write_text(entero[:len(entero) // 2], encoding="utf-8")
+    assert r4.problemas_del_generador(comprobacion(), tmp_path) == ["el registro por segundo está incompleto"]
+
+
+def test_en_la_prueba_corta_el_arranque_son_5_segundos(tmp_path):
+    for segundo, pasa in ((4, True), (5, False)):
+        por_segundo(tmp_path, 20, {segundo: 163})
+        assert (r4.problemas_del_generador(comprobacion(20), tmp_path, descarte=5) == []) is pasa
+
+
+def test_las_corridas_de_la_regla_anterior_no_se_usan(tmp_path):
+    """Como queda la carpeta de verdad: la prueba corta hecha y la comprobación vieja aparte."""
+    (tmp_path / r4.REGLA_ANTERIOR).mkdir()
+    armar(tmp_path / r4.REGLA_ANTERIOR, generador=4000)[0].generador()
+    c, f = armar(tmp_path)
+    c.guardar("corta", {})
+    c.todo(["limite", "cpu", "corte"])
+    assert f.nombres == ["generador-6000-0ms-i1", "generador-6000-30ms-i1"] and c.leer("generador")["carga_maxima"] == 4800
 
 
 # --- Pregunta 1

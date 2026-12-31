@@ -33,7 +33,7 @@ def leer(carpeta: Path) -> tuple[list[dict], dict[str, dict]]:
     partes = {p: json.loads((carpeta / f"{p}.json").read_text(encoding="utf-8")) for p in PARTES if (carpeta / f"{p}.json").exists()}
     usadas = {x["nombre"] for xs in partes.get("cpu", {}).get("corridas", {}).values() for x in xs}
     rs = []
-    for d in sorted(x for x in carpeta.iterdir() if x.is_dir() and not x.name.startswith("corta-")):
+    for d in sorted(x for x in carpeta.iterdir() if x.is_dir() and not x.name.startswith("corta-") and x.name != r4.REGLA_ANTERIOR):
         parte = d.name.split("-")[0]
         if not (d / "resumen.json").exists():
             error = (d / "error.txt").exists()
@@ -47,6 +47,8 @@ def leer(carpeta: Path) -> tuple[list[dict], dict[str, dict]]:
                 faltan = ["la cola no la usó: el perfil no se podía leer"]
             if faltan:
                 r |= {"estado": "no vale", "motivos": faltan + r["motivos"]}
+        if parte == "generador":
+            r["atrasos"] = r4.atrasos_del_generador(r, d) or (None, None)
         if (d / "notebook.csv").exists():
             with (d / "notebook.csv").open(encoding="utf-8") as f:
                 r["picos"] = sum(float(x["cpu_total_pct"] or 0) > reglas.CPU_NOTEBOOK for x in csv.DictReader(f) if float(x["segundo"]) >= 0)
@@ -212,8 +214,8 @@ def tablas(rs: list[dict], partes: dict[str, dict]) -> str:
     out += ["## El generador\n", lista(conclusion_generador(partes.get("generador")))]
     if de("generador"):
         g = lambda r, k: (r.get("generador") or {}).get(k)
-        out.append(tabla(["Corrida", "Atraso máx. (ms)", "Reintentos", "Enviados", "Previstos", "CPU de la notebook, mayor mediana de un minuto (%)"],
-                         [[r["nombre"], g(r, "atraso_max_ms"), g(r, "reintentos"), g(r, "enviados"), g(r, "previstos"), _notebook(r)] for r in de("generador")]))
+        out.append(tabla(["Corrida", "Atraso máx., primeros 20 s (ms)", "Atraso máx., después (ms)", "Reintentos", "Enviados", "Previstos", "CPU de la notebook, mayor mediana de un minuto (%)"],
+                         [[r["nombre"], *r["atrasos"], g(r, "reintentos"), g(r, "enviados"), g(r, "previstos"), _notebook(r)] for r in de("generador")]))
 
     out += ["## Pregunta 1. El primer límite\n", lista(conclusion_limite(partes.get("limite")))]
     clase = {x["nombre"]: x["resultado"] for x in partes.get("limite", {}).get("corridas", [])}

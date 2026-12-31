@@ -14,7 +14,9 @@ LUGARES = 256
 CARGAS_DEL_GENERADOR = [6000, 4800, 3600]
 DEMORAS_MS = [0, 30]
 MARGEN = 1.25                       # el generador tiene que poder con un 25 % más que la carga del ensayo
-ATRASO_GENERADOR_MS = 100
+ATRASO_GENERADOR_MS = 100           # desde DESCARTE_S; antes, hasta reglas.ATRASO_MAXIMO_MS
+DESCARTE_S = 20                     # el arranque: lo mismo que ensayo.correr deja afuera de la latencia y la CPU
+REGLA_ANTERIOR = "generador-regla-anterior"  # la comprobación que motivó el cambio de regla: no la cuentan la cola ni el informe
 CPU_GENERADOR = 50                  # % de la notebook, mediana de cada minuto
 ESCALONES = [2400, 2800, 3200, 4000, 4800]
 BASE = {"NUCLEO_CPU": "0.5"}        # lo que sostuvo 2.400 en la 003
@@ -71,13 +73,30 @@ def faltan_para_la_cpu(r: dict, con_perfil: bool) -> list[str]:
 
 # --- El generador --------------------------------------------------------------------------------------------
 
-def problemas_del_generador(r: dict) -> list[str]:
+def atrasos_del_generador(r: dict, carpeta: Path, descarte: int = DESCARTE_S) -> tuple[float, float] | None:
+    """El mayor atraso, en ms, del arranque y del resto. None si falta el registro por segundo o no están todos los segundos."""
+    try:
+        lineas = [json.loads(x) for x in (carpeta / "generador.jsonl").read_text(encoding="utf-8").splitlines()]
+        ms = {x["segundo"]: x["atraso_max_ms"] for x in lineas if "segundo" in x}
+    except (OSError, ValueError, KeyError):
+        return None
+    if not set(range(r["segundos"])) <= ms.keys():
+        return None
+    return max(v for s, v in ms.items() if s < descarte), max(v for s, v in ms.items() if s >= descarte)
+
+
+def problemas_del_generador(r: dict, carpeta: Path, descarte: int = DESCARTE_S) -> list[str]:
     g = r.get("generador")
     if not g or not r.get("generador_termino"):
         return ["el generador no terminó"]
     p = []
-    if g["atraso_max_ms"] > ATRASO_GENERADOR_MS:
-        p.append(f"se atrasó {g['atraso_max_ms']:.0f} ms")
+    atrasos = atrasos_del_generador(r, carpeta, descarte)
+    if atrasos is None:
+        p.append("el registro por segundo está incompleto")
+    else:
+        for ms, tope, cuando in ((atrasos[0], reglas.ATRASO_MAXIMO_MS, "antes del"), (atrasos[1], ATRASO_GENERADOR_MS, "desde el")):
+            if ms > tope:
+                p.append(f"se atrasó {ms:.0f} ms {cuando} segundo {descarte}")
     if g["reintentos"] or g["rechazadas"]:
         p.append(f"{g['reintentos']} reintentos y {g['rechazadas']} rechazadas")
     if g["enviados"] != g["previstos"]:

@@ -50,6 +50,18 @@ Se prueba contra un receptor que solo contesta 204, sin el middleware, a **6.000
 **Pasa si,** en las dos, el atraso es de hasta 100 ms, no hay reintentos y la CPU de la notebook queda en 50 % o menos en cada minuto (mediana).
 Si no pasa, se prueba 4.800 y después 3.600, y la carga máxima del ensayo es la que pasó dividida por 1,25. Si no pasa 3.600, la pregunta 1 no se hace.
 
+**Cambio del 31/12/2026, hecho después de ver esta comprobación y antes de medir la pregunta 1.**
+
+- **Qué dio con la regla anterior:** no pasó con 6.000 (atraso de 111 ms sin demora y de 117 ms con 30 ms) ni con 4.800 (163 ms con 30 ms). Pasó con 3.600: carga
+  máxima de 2.880 ev/s, o sea que la pregunta 1 terminaba en el escalón de 2.800.
+- **Por qué se cambia:** en esas tres corridas, el atraso de más de 100 ms está en un solo segundo del arranque (el 2, el 0 y el 0). Desde el segundo 20 no pasa de 17 ms.
+  Las corridas de la pregunta 1 no usan los primeros 20 s para la latencia ni la CPU, y en ellas se admite hasta 1 s de atraso. La regla anterior ponía el tope por el
+  arranque, no por lo que el generador puede mantener.
+- **Regla nueva:** hasta 100 ms desde el segundo 20 y hasta 1 s en los primeros 20 s. Lo demás no cambia y se exige en toda la corrida: ni reintentos ni rechazadas, todo
+  lo previsto enviado y la CPU de la notebook. Si falta el registro por segundo o no están todos los segundos, no pasa.
+- **Lo que hay que saber al leerla:** se eligió conociendo los datos, y con ella esas seis corridas habrían pasado, también las de 6.000. Por eso no se reutilizan: el
+  generador se mide de nuevo. Las anteriores quedan en `ensayos/capacidad/resultados-004/generador-regla-anterior/`.
+
 ### Con qué límites y hasta dónde
 
 - **Límites:** los que sostuvieron 2.400 en la 003. Núcleo con 0,50; el resto, los de la tesis (NATS 0,5 y 192 MiB, InfluxDB 0,5 y 352 MiB,

@@ -125,8 +125,9 @@ class Cola(Serie):
             mal = {}
             for demora in r4.DEMORAS_MS:
                 r = self.una(f"generador-{carga}-{demora}ms", carga, demora, hacer=self.comprobar)
-                if r4.problemas_del_generador(r):
-                    mal[f"{demora} ms"] = r4.problemas_del_generador(r)
+                problemas = r4.problemas_del_generador(r, self.raiz / r["nombre"])
+                if problemas:
+                    mal[f"{demora} ms"] = problemas
             intentos.append({"carga": carga, "problemas": mal})
             if not mal:
                 return self.guardar("generador", {"carga_maxima": int(carga / r4.MARGEN), "intentos": intentos})
@@ -313,7 +314,8 @@ class Cola(Serie):
             raise Detener("; ".join(mal))
         self.fijar()
         return self.guardar("corta", {"carpeta": raiz.name, "estados": {r["nombre"]: [r["estado"], r["motivos"]] for r in rs},
-                                      "generador": r4.problemas_del_generador(g), "grupos": reparto["grupos"], "cpu_por_fase": rs[-1]["cpu_por_fase"]})
+                                      # Dura 20 s: el arranque son los primeros 5, como en las otras corridas cortas. Se informa y no frena.
+                                      "generador": r4.problemas_del_generador(g, raiz / "generador", descarte=5), "grupos": reparto["grupos"], "cpu_por_fase": rs[-1]["cpu_por_fase"]})
 
     # --- Todo
 

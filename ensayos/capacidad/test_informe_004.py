@@ -103,3 +103,11 @@ def test_figura(tmp_path, caso):
     for idioma in ("es", "en"):
         inf.figura(*inf.leer(tmp_path), tmp_path / f"{idioma}.png", idioma)
         assert (tmp_path / f"{idioma}.png").stat().st_size > 20000
+
+
+def test_las_corridas_de_la_regla_anterior_no_se_cuentan(tmp_path):
+    (tmp_path / r4.REGLA_ANTERIOR).mkdir()
+    armar(tmp_path / r4.REGLA_ANTERIOR, generador=4000)[0].generador()
+    t = informe(tmp_path, sin=["limite", "cpu", "corte"])
+    assert "Corridas: 2. Válidas: 2." in t and "generador-3600" not in t and "Cortadas: 0" in t
+    assert "| generador-6000-0ms-i1 | 5 | 5 | 0 |" in t  # el atraso del arranque y el del resto, por separado

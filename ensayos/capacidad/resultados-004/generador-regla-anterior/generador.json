@@ -1,0 +1,28 @@
+{
+ "carga_maxima": 2880,
+ "intentos": [
+  {
+   "carga": 6000,
+   "problemas": {
+    "0 ms": [
+     "se atrasó 111 ms"
+    ],
+    "30 ms": [
+     "se atrasó 117 ms"
+    ]
+   }
+  },
+  {
+   "carga": 4800,
+   "problemas": {
+    "30 ms": [
+     "se atrasó 163 ms"
+    ]
+   }
+  },
+  {
+   "carga": 3600,
+   "problemas": {}
+  }
+ ]
+}
