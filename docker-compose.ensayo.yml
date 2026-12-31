@@ -1,4 +1,4 @@
-# Se suma al docker-compose.yml para los ensayos de docs/v2/003: puertos
+# Se suma al docker-compose.yml para los ensayos de docs/v2/003 y 004: puertos
 # propios, el generador de carga y las opciones que se miden. No cambia ningún
 # límite. Lo usa ensayos/capacidad/ensayo.py.
 services:
@@ -11,7 +11,10 @@ services:
   # Sin puerto en la PC: con dos copias, las dos pedirían el mismo.
   nucleo:
     ports: !reset []
+    # Para comparar el núcleo antes y después de un cambio. Por defecto, la que construye Compose.
+    image: "${NUCLEO_IMAGEN:-v2-capacidad-nucleo}"
     environment:
+      PPROF_ESCUCHA: "${PPROF_ESCUCHA:-}"
       METRICAS_INSTANCIA: "${METRICAS_INSTANCIA:-}"
     volumes:
       - "${MAPEOS_ENSAYO:-./config/mapeos}:/etc/nucleo/mapeos:ro"
@@ -31,4 +34,22 @@ services:
       SERIES: "${SERIES:-60}"
       SEGUNDOS: "${SEGUNDOS:-30}"
       REPARTO: "${REPARTO:-dns}"
+      EN_PARALELO: "${EN_PARALELO:-64}"
+      NUCLEO_URL: "${GENERADOR_DESTINO:-http://nucleo:8080}"
     networks: [interna]
+  # Contesta 204 en lugar del núcleo, para comprobar hasta dónde llega el
+  # generador. Sin límite, por lo mismo que él.
+  receptor:
+    build:
+      context: .
+      args:
+        COMPONENTE: receptor-prueba
+    profiles: [ensayo]
+    environment:
+      DEMORA: "${DEMORA:-0s}"
+    networks: [interna]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8080/salud"]
+      interval: 5s
+      timeout: 3s
+      retries: 5

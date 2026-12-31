@@ -21,6 +21,7 @@
 //	NATS_URL              servidor NATS (por defecto nats://nats:4222)
 //	ESCUCHA               dirección HTTP (por defecto :8080)
 //	METRICAS_INSTANCIA    con "si", las métricas llevan la etiqueta instancia, para distinguir varias copias del núcleo
+//	PPROF_ESCUCHA         perfil de CPU, apagado si está vacía (perfil.go); solo acepta 127.0.0.1:PUERTO
 //	TELEMETRIA_MAX_BYTES  tamaño máximo del stream en bytes (por defecto 67108864, 64 MiB: un corte de 1 h con la carga del prototipo, medido en A10)
 package main
 
@@ -125,19 +126,17 @@ func main() {
 		},
 	})
 	s := &servidor{m: m, pub: &publicadorJetStream{js: js, espera: esperaPubAck, conectado: &conectado}, c: c}
-	mux := http.NewServeMux()
-	mux.HandleFunc("POST "+lectura.Ruta, s.recibir)
-	mux.HandleFunc("GET /salud", func(w http.ResponseWriter, _ *http.Request) {
-		// Sano si puede publicar: sin conexión a NATS, toda lectura daría 503.
-		if !conectado.Load() {
-			http.Error(w, "sin conexión con NATS", http.StatusServiceUnavailable)
-			return
-		}
-		fmt.Fprintln(w, "ok")
-	})
+	perfil, err := escucharPerfil(os.Getenv("PPROF_ESCUCHA"))
+	if err != nil {
+		log.Fatalf("PPROF_ESCUCHA: %v", err)
+	}
+	if perfil != nil {
+		log.Printf("perfil de CPU en %s", perfil.Addr())
+		go func() { log.Printf("perfil de CPU: %v", servirPerfil(perfil)) }()
+	}
 	srv := &http.Server{
 		Addr:              variable("ESCUCHA", ":8080"),
-		Handler:           mux,
+		Handler:           rutas(s, conectado.Load),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       5 * time.Second,
 		WriteTimeout:      5 * time.Second,
@@ -167,6 +166,21 @@ func main() {
 			return
 		}
 	}
+}
+
+// rutas arma el servidor de las lecturas.
+func rutas(s *servidor, conectado func() bool) *http.ServeMux {
+	mux := http.NewServeMux()
+	mux.HandleFunc("POST "+lectura.Ruta, s.recibir)
+	mux.HandleFunc("GET /salud", func(w http.ResponseWriter, _ *http.Request) {
+		// Sano si puede publicar: sin conexión a NATS, toda lectura daría 503.
+		if !conectado() {
+			http.Error(w, "sin conexión con NATS", http.StatusServiceUnavailable)
+			return
+		}
+		fmt.Fprintln(w, "ok")
+	})
+	return mux
 }
 
 // muestraDeContadores escribe los contadores acumulados en el log y arma la

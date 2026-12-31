@@ -33,6 +33,8 @@ REPO = AQUI.parents[1]
 RESULTADOS = AQUI / "resultados"
 PROYECTO = "v2-capacidad"
 AUXILIAR = f"{PROYECTO}-lector"  # lee los cgroups; no es de Compose
+PERFILADOR = f"{PROYECTO}-perfil"  # pide el perfil del núcleo desde su misma red; tampoco es de Compose
+PPROF = "127.0.0.1:6060"
 # La misma imagen base del Dockerfile de los componentes propios.
 ALPINE = "alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf"
 JSZ = "http://127.0.0.1:38222/jsz?streams=1"
@@ -130,7 +132,7 @@ class Sistema:
         return r.stdout
 
     def bajar(self) -> None:
-        subprocess.run(["docker", "rm", "-f", AUXILIAR], capture_output=True, timeout=60)
+        subprocess.run(["docker", "rm", "-f", AUXILIAR, PERFILADOR], capture_output=True, timeout=60)
         self.compose("down", "-v", "--remove-orphans")
 
     def contenedores(self) -> list[dict]:
@@ -159,10 +161,10 @@ def servicio_de(c: dict) -> str:
     return c["Config"]["Labels"]["com.docker.compose.service"]
 
 
-def construir(base: str = "influx") -> None:
+def construir(base: str = "influx", solo: list[str] | None = None) -> None:
     """De a una imagen: en paralelo, esta PC se quedó sin memoria (A11)."""
     s = Sistema(base)
-    for servicio in ("nucleo", "persistencia", "generador", "adaptador-modbus", "adaptador-mqtt", "simulador-modbus", "simulador-mqtt"):
+    for servicio in solo or ("nucleo", "persistencia", "generador", "adaptador-modbus", "adaptador-mqtt", "simulador-modbus", "simulador-mqtt"):
         s.compose("build", servicio, plazo=900)
 
 
@@ -171,7 +173,7 @@ def construir(base: str = "influx") -> None:
 class Observador:
     """Cola cada 2 s; cgroups, y CPU y frecuencia de la notebook, cada 5 s. Las horas son las de la PC (time.time)."""
 
-    def __init__(self, s: Sistema):
+    def __init__(self, s: Sistema, solo_notebook: bool = False):
         self.s, self.fin = s, threading.Event()
         self.cola: list[tuple[float, int]] = []
         self.cola_perdidas = 0
@@ -182,9 +184,9 @@ class Observador:
         veces = [servicio_de(c) for c in cs]
         self.nombres = {c["Id"]: servicio_de(c) if veces.count(servicio_de(c)) == 1 else
                         f"{servicio_de(c)}-{c['Config']['Labels']['com.docker.compose.container-number']}" for c in cs}
-        self.procesos = [self._lector_cgroup(), self._lector_notebook()]
-        self.hilos = [threading.Thread(target=f, daemon=True) for f in
-                      (self._cola, lambda: self._leer_cgroup(self.procesos[0]), lambda: self._leer_notebook(self.procesos[1]))]
+        self.procesos = [self._lector_notebook()] + ([] if solo_notebook else [self._lector_cgroup()])
+        funciones = [lambda: self._leer_notebook(self.procesos[0])] + ([] if solo_notebook else [self._cola, lambda: self._leer_cgroup(self.procesos[1])])
+        self.hilos = [threading.Thread(target=f, daemon=True) for f in funciones]
         for h in self.hilos:
             h.start()
 
@@ -248,7 +250,7 @@ done"""
     def cerrar(self) -> None:
         self.fin.set()
         subprocess.run(["docker", "rm", "-f", AUXILIAR], capture_output=True, timeout=60)
-        self.procesos[1].kill()
+        self.procesos[0].kill()
         for h in self.hilos:
             h.join(timeout=15)
 
@@ -289,6 +291,18 @@ def resumir_contenedores(muestras: list[dict], inspeccion: list[dict], nombres: 
                   "frenado_s": round(dif["throttled_time"] / 1e9, 2), "ventana_s": round(segundos, 1)}
         out[nombre] = x
     return out
+
+
+def uso_de_cpu(muestras: list[dict], nombre: str, ventanas: list[tuple[float, float]]) -> float | None:
+    """Núcleos de CPU de un contenedor en varias ventanas juntas; None si en alguna no hay dos muestras."""
+    ns = segundos = 0.0
+    for desde, hasta in ventanas:
+        v = [m for m in muestras if m["contenedor"] == nombre and desde <= m["hora"] <= hasta]
+        if len(v) < 2:
+            return None
+        ns += suma_de_subidas([m["cpu_ns"] for m in v])
+        segundos += v[-1]["uptime"] - v[0]["uptime"]
+    return round(ns / 1e9 / segundos, 4)
 
 
 def resumir_notebook(muestras: list[tuple[float, float, float]], t0: float, fin: float, minuto: float) -> dict:
@@ -368,8 +382,12 @@ def escrituras(log: str, desde: float, hasta: float) -> dict:
 
 def correr(nombre: str, tipo: str, carga: int | str, segundos: int, espera: int = 100, cambios: dict[str, str] | None = None, copias: int = 1,
            reparto: str = "dns", base: str = "influx", raiz: Path = RESULTADOS, minuto: int = 60, descarte: int = 20,
-           corte: tuple[int, int, int] | None = None) -> dict:
-    """tipo: capacidad, latencia o corte (antes, detenida, después; en segundos). minuto se achica solo en la prueba corta."""
+           corte: tuple[int, int, int] | None = None, paralelo: int = 64, perfil: int = 0, cpu_desde: int | None = None,
+           imagen: str = "") -> dict:
+    """tipo: capacidad, latencia o corte (antes, detenida, después; en segundos). minuto se achica solo en la prueba corta.
+
+    De docs/v2/004: paralelo son los lugares del generador; perfil, los segundos de perfil de CPU del núcleo, que empieza al terminar el
+    descarte; cpu_desde, el segundo desde el que se mide la CPU; imagen, la del núcleo, si no es la recién construida."""
     if ajenos():
         raise SystemExit(f"hay otros contenedores en marcha: {', '.join(ajenos())}. Detenelos antes de medir.")
     con_adaptadores = carga == "adaptadores"
@@ -379,10 +397,12 @@ def correr(nombre: str, tipo: str, carga: int | str, segundos: int, espera: int 
     carpeta.mkdir(parents=True)  # una corrida no pisa a otra
     r = {"nombre": nombre, "tipo": tipo, "carga": CARGA_ADAPTADORES if con_adaptadores else carga, "con_adaptadores": con_adaptadores,
          "segundos": segundos, "espera_ms": espera, "cambios": cambios or {}, "copias": copias, "reparto": reparto, "base": base, "minuto": minuto,
+         "paralelo": paralelo, "perfil_s": perfil, "descarte": descarte, "imagen_del_nucleo": imagen,
          "commit": git("rev-parse", "HEAD"), "modificados": git("status", "--porcelain").splitlines(),
          "comienzo": datetime.now().isoformat(timespec="seconds"), "sin_observacion": []}
     s = Sistema(base, cambios, copias)
-    s.env |= {"ESPERA_LOTE": f"{espera}ms", "SERIES": str(r["carga"]), "SEGUNDOS": str(segundos), "REPARTO": reparto}
+    s.env |= {"ESPERA_LOTE": f"{espera}ms", "SERIES": str(r["carga"]), "SEGUNDOS": str(segundos), "REPARTO": reparto, "EN_PARALELO": str(paralelo),
+              "PPROF_ESCUCHA": PPROF if perfil else ""} | ({"NUCLEO_IMAGEN": imagen} if imagen else {})
     mapeos = Path(tempfile.mkdtemp(prefix="v2-capacidad-"))
     o = None
     try:
@@ -406,6 +426,7 @@ def correr(nombre: str, tipo: str, carga: int | str, segundos: int, espera: int 
             t0 = _inicio_del_generador(s)
             lat0 = _latencias_en(t0 + descarte)
             disco0 = _disco(s, tipo)
+            perfilado = _intentar(r, "perfil del núcleo", lambda: _perfilar(carpeta, perfil)) if perfil else None
             if corte:
                 _cortar(s, r, t0, corte)
             _esperar_generador(s, r, carpeta, t0 + segundos)
@@ -416,8 +437,14 @@ def correr(nombre: str, tipo: str, carga: int | str, segundos: int, espera: int 
             inspeccion = s.contenedores()
         o.cerrar()
         o.guardar(carpeta, t0)
-        r["contenedores"] = resumir_contenedores(o.cgroup, inspeccion, o.nombres, t0 + min(descarte, segundos / 4), fin)
+        r["contenedores"] = resumir_contenedores(o.cgroup, inspeccion, o.nombres, t0 + (min(descarte, segundos / 4) if cpu_desde is None else cpu_desde), fin)
         r["cpu_total"] = round(sum(c.get("cpu_nucleos", 0) for c in r["contenedores"].values()), 4)
+        if not con_adaptadores and perfilado:
+            r["perfil"] = resumir_perfil(o.cgroup, *perfilado, t0, fin, minuto)
+            r["sin_observacion"] += [f"CPU del núcleo: {k}" for k in ("nucleo_durante", "nucleo_fuera") if r["perfil"][k] is None]
+        if corte:
+            r["cpu_por_fase"] = cpu_por_fase(o.cgroup, s.base.servicio, t0 + min(descarte, corte[0] / 2), t0 + r["corte_desde_s"], t0 + r["corte_hasta_s"], fin)
+            r["sin_observacion"] += [f"CPU {fase} el corte" for fase, x in r["cpu_por_fase"].items() if x["total"] is None]
         if disco0:
             r["disco"] = {"segundos": round(disco1["hora"] - disco0["hora"], 1)} | {
                 f"{x}_mib": round((disco1[x] - disco0[x]) / 2**20, 2) for x in disco0 if x != "hora"}
@@ -445,6 +472,7 @@ def correr(nombre: str, tipo: str, carga: int | str, segundos: int, espera: int 
             r["reparto_copias"] = [round(p / max(1, sum(partes)), 4) for p in partes]
         log = s.compose("logs", "--no-log-prefix", "persistencia")
         r |= escrituras(log, t0 + descarte, fin)
+        r["reentregas"] = ultimos_contadores("\n".join(x for x in log.splitlines() if "telemetria: ts=" in x), "escritos").get("reentregas")
         (carpeta / "persistencia.log").write_text(log, encoding="utf-8")
         for x in ("nucleo", "nats", s.base.servicio, *(ADAPTADORES if con_adaptadores else [])):
             (carpeta / f"{x}.log").write_text(s.compose("logs", "--no-log-prefix", "--tail", "400", x), encoding="utf-8")
@@ -459,6 +487,67 @@ def correr(nombre: str, tipo: str, carga: int | str, segundos: int, espera: int 
             o.cerrar()
         s.bajar()
         shutil.rmtree(mapeos, ignore_errors=True)  # la carpeta temporal que creó esta corrida
+
+
+def _perfilar(carpeta: Path, segundos: int) -> tuple[float, float]:
+    """Guarda nucleo.pb.gz y devuelve cuándo empezó y terminó. Desde otro contenedor con la red del núcleo: el puerto no se publica,
+    y la CPU de quien lo pide no se le carga al núcleo."""
+    desde = time.time()
+    p = subprocess.run(["docker", "run", "--rm", "--name", PERFILADOR, "--network", f"container:{PROYECTO}-nucleo-1", ALPINE,
+                        "wget", "-qO-", f"http://{PPROF}/debug/pprof/profile?seconds={segundos}"], capture_output=True, timeout=segundos + 60)
+    if p.returncode or p.stdout[:2] != b"\x1f\x8b":
+        raise RuntimeError(p.stderr.decode("utf-8", "replace")[-300:] or "la respuesta no es un perfil")
+    (carpeta / "nucleo.pb.gz").write_bytes(p.stdout)
+    return desde, time.time()
+
+
+def resumir_perfil(cgroup: list[dict], desde: float, hasta: float, t0: float, fin: float, minuto: float) -> dict:
+    """La CPU del núcleo según el cgroup, durante el perfil y fuera de él. El reparto lo hace perfil.py, leyendo nucleo.pb.gz."""
+    return {"desde_s": round(desde - t0, 1), "hasta_s": round(hasta - t0, 1), "nucleo_durante": uso_de_cpu(cgroup, "nucleo", [(desde, hasta)]),
+            # Un tercio de minuto de arranque, y lo que tarda en cerrar el perfil.
+            "nucleo_fuera": uso_de_cpu(cgroup, "nucleo", [(t0 + minuto / 3, desde), (hasta + 1, fin)])}
+
+
+def cpu_por_fase(cgroup: list[dict], base: str, inicio: float, desde: float, hasta: float, fin: float) -> dict:
+    """Núcleos de los cuatro servicios antes, durante y después del corte. Durante, la base está detenida y no suma."""
+    servicios = [n for n in ("nats", "nucleo", "persistencia", base)]
+    fases = {"antes": (inicio, desde), "durante": (desde, hasta), "despues": (hasta, fin)}
+    out = {}
+    for fase, ventana in fases.items():
+        x = {n: uso_de_cpu(cgroup, n, [ventana]) for n in servicios if not (fase == "durante" and n == base)}
+        out[fase] = x | {"total": None if None in x.values() else round(sum(x.values()), 4)}
+    return out
+
+
+def comprobar_generador(nombre: str, carga: int, demora_ms: int, segundos: int = 120, paralelo: int = 256, raiz: Path = RESULTADOS, minuto: int = 60) -> dict:
+    """El generador contra un receptor que solo contesta 204, sin el middleware (docs/v2/004)."""
+    if ajenos():
+        raise SystemExit(f"hay otros contenedores en marcha: {', '.join(ajenos())}. Detenelos antes de medir.")
+    carpeta = raiz / nombre
+    carpeta.mkdir(parents=True)
+    r = {"nombre": nombre, "tipo": "generador", "carga": carga, "demora_ms": demora_ms, "segundos": segundos, "paralelo": paralelo, "minuto": minuto,
+         "commit": git("rev-parse", "HEAD"), "comienzo": datetime.now().isoformat(timespec="seconds"), "sin_observacion": []}
+    s = Sistema("influx")
+    s.env |= {"SERIES": str(carga), "SEGUNDOS": str(segundos), "EN_PARALELO": str(paralelo), "DEMORA": f"{demora_ms}ms", "GENERADOR_DESTINO": "http://receptor:8080"}
+    o = None
+    try:
+        s.bajar()
+        s.compose("up", "-d", "--no-build", "--wait", "receptor")
+        o = Observador(s, solo_notebook=True)
+        s.compose("up", "-d", "--no-build", "--no-deps", "generador")
+        t0 = _inicio_del_generador(s)
+        _esperar_generador(s, r, carpeta, t0 + segundos)
+        fin = t0 + r["generador"]["fin_envio_s"] if r["generador"] else time.time()
+        o.cerrar()
+        o.guardar(carpeta, t0)
+        r["notebook"] = resumir_notebook(o.notebook, t0, fin - t0, minuto)
+        r["terminado"] = datetime.now().isoformat(timespec="seconds")
+        (carpeta / "resumen.json").write_text(json.dumps(r, ensure_ascii=False, indent=1), encoding="utf-8")
+        return r
+    finally:
+        if o and not o.fin.is_set():
+            o.cerrar()
+        s.bajar()
 
 
 def _log(c: dict) -> str:
@@ -521,6 +610,7 @@ def _esperar_generador(s: Sistema, r: dict, carpeta: Path, fin: float) -> None:
 def _cortar(s: Sistema, r: dict, t0: float, corte: tuple[int, int, int]) -> None:
     antes, detenida, _ = corte
     time.sleep(max(0, t0 + antes - time.time()))
+    desde = time.time()
     s.compose("stop", s.base.servicio)
     t1 = time.time()
     time.sleep(detenida)
@@ -529,6 +619,7 @@ def _cortar(s: Sistema, r: dict, t0: float, corte: tuple[int, int, int]) -> None
     s.compose("start", s.base.servicio)
     # Al día: queda un segundo de carga o menos, como en la etapa 2.
     al_dia = s.esperar_cola(r["carga"], 600, cada=0.2)
+    r |= {"corte_desde_s": round(desde - t0, 1), "corte_hasta_s": round(t2 - t0, 1)}
     r |= {"corte_s": round(t2 - t1, 1), "recuperacion_s": round(time.time() - t2, 1) if al_dia else None}
 
 

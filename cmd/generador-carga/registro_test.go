@@ -25,15 +25,27 @@ func TestCausaDelAtraso(t *testing.T) {
 		{"se llenaron mucho antes", []segundo{s(5, 64), s(5, 2), s(1200, 2)}, "generador"},
 	}
 	for _, c := range casos {
-		if got := causaDelAtraso(c.ss); got != c.want {
+		if got := causaDelAtraso(c.ss, 64); got != c.want {
 			t.Errorf("%s: %q, se esperaba %q", c.nombre, got, c.want)
 		}
 	}
 }
 
+// Con más lugares, 64 ocupados ya no son todos.
+func TestCausaDelAtrasoConMasLugares(t *testing.T) {
+	ss := []segundo{{AtrasoMaxMs: 1200, OcupadosMax: 64}}
+	if got := causaDelAtraso(ss, 256); got != "generador" {
+		t.Fatalf("%q", got)
+	}
+	ss[0].OcupadosMax = 256
+	if got := causaDelAtraso(ss, 256); got != "sistema" {
+		t.Fatalf("%q", got)
+	}
+}
+
 func TestResumenPorSegundo(t *testing.T) {
 	inicio := time.Unix(1794830400, 0)
-	r := nuevoRegistro(inicio)
+	r := nuevoRegistro(inicio, 64)
 	r.envio(inicio.Add(100*time.Millisecond), 2*time.Millisecond, 1)
 	r.envio(inicio.Add(1500*time.Millisecond), 7*time.Millisecond, 9)
 	for i := 1; i <= 20; i++ {

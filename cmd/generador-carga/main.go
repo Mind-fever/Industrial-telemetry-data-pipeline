@@ -18,6 +18,7 @@
 //	NUCLEO_URL  núcleo (por defecto http://nucleo:8080)
 //	SERIES      cantidad de series, que es también la cantidad de eventos por segundo
 //	SEGUNDOS    duración
+//	EN_PARALELO peticiones a la vez, como máximo (por defecto 64, como en docs/v2/003)
 //	REPARTO     "dns" (por defecto): decide Docker en cada conexión nueva;
 //	            "turnos": una petición a cada dirección del núcleo, en orden
 package main
@@ -42,8 +43,7 @@ import (
 )
 
 const (
-	enParalelo = 64 // peticiones a la vez, como máximo
-	reintento  = 500 * time.Millisecond
+	reintento = 500 * time.Millisecond
 	// atrasoFinal corta el envío: con 1 s de atraso el escalón ya no vale o
 	// falló, y seguir solo alarga la corrida.
 	atrasoFinal = 30 * time.Second
@@ -60,13 +60,17 @@ func main() {
 		log.Fatal(err)
 	}
 	series, segundos := entero("SERIES"), entero("SEGUNDOS")
+	enParalelo := 64
+	if os.Getenv("EN_PARALELO") != "" {
+		enParalelo = entero("EN_PARALELO")
+	}
 	cliente := &http.Client{Timeout: 2 * time.Second, Transport: &http.Transport{MaxIdleConnsPerHost: enParalelo}}
 
 	var wg sync.WaitGroup
 	turno := make(chan struct{}, enParalelo)
 	inicio := time.Now().Truncate(time.Second).Add(2 * time.Second)
-	reg := nuevoRegistro(inicio)
-	escribir(map[string]any{"inicio_ns": strconv.FormatInt(inicio.UnixNano(), 10), "series": series, "segundos": segundos, "destinos": destinos})
+	reg := nuevoRegistro(inicio, enParalelo)
+	escribir(map[string]any{"inicio_ns": strconv.FormatInt(inicio.UnixNano(), 10), "series": series, "segundos": segundos, "en_paralelo": enParalelo, "destinos": destinos})
 
 	enviados := 0
 	for ; enviados < series*segundos; enviados++ {

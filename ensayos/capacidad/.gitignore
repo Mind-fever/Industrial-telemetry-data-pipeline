@@ -1,3 +1,4 @@
 __pycache__/
 # La prueba corta no cuenta como medición.
 resultados/corta-*/
+resultados-004/corta-*/

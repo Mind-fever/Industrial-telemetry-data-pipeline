@@ -31,6 +31,7 @@ type detalleReintento struct {
 type registro struct {
 	mu         sync.Mutex
 	inicio     time.Time
+	enParalelo int // lugares del generador
 	segundos   []segundo
 	motivos    map[string]int
 	detalle    []detalleReintento
@@ -38,8 +39,8 @@ type registro struct {
 	rechazadas int
 }
 
-func nuevoRegistro(inicio time.Time) *registro {
-	return &registro{inicio: inicio, motivos: map[string]int{}}
+func nuevoRegistro(inicio time.Time, enParalelo int) *registro {
+	return &registro{inicio: inicio, enParalelo: enParalelo, motivos: map[string]int{}}
 }
 
 // en devuelve el segundo de t y crea los que falten. Con el mutex tomado.
@@ -88,7 +89,7 @@ func (r *registro) rechazo() {
 // de atraso se miran ese y el anterior. Si los lugares llegaron a llenarse, el
 // que no respondió a tiempo fue el sistema; si no, el límite es del generador.
 // Sin un atraso así, devuelve "".
-func causaDelAtraso(ss []segundo) string {
+func causaDelAtraso(ss []segundo, enParalelo int) string {
 	for i, s := range ss {
 		if s.AtrasoMaxMs <= enMs(atrasoMaximo) {
 			continue
@@ -120,7 +121,7 @@ func (r *registro) volcar(escribir func(any), enviados, previstos int, finEnvio 
 	escribir(map[string]any{
 		"enviados": enviados, "previstos": previstos, "rechazadas": r.rechazadas,
 		"reintentos": r.reintentos, "motivos": r.motivos,
-		"atraso_max_ms": atraso, "causa_del_atraso": causaDelAtraso(r.segundos), "fin_envio_s": finEnvio.Seconds(),
+		"atraso_max_ms": atraso, "causa_del_atraso": causaDelAtraso(r.segundos, r.enParalelo), "fin_envio_s": finEnvio.Seconds(),
 	})
 }
 
