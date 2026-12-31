@@ -1,0 +1,39 @@
+2026/12/31 04:31:43 mapeo de carga-01: 1600 entradas
+2026/12/31 04:31:43 stream TELEMETRIA: subjects=[telemetria.>] retencion=WorkQueue almacenamiento=File descarte=DiscardNew max_bytes=67108864 duplicados=2m0s
+2026/12/31 04:31:43 núcleo escuchando en :8080
+2026/12/31 04:31:43 recibidas=0 publicadas=0 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=0
+2026/12/31 04:31:43 métricas: publicación sin confirmar (se registra solo la primera hasta la próxima confirmada): nats: no response from stream
+2026/12/31 04:31:53 recibidas=0 publicadas=0 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=1
+2026/12/31 04:32:03 recibidas=0 publicadas=0 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=2
+2026/12/31 04:32:03 métricas: publicación confirmada otra vez
+2026/12/31 04:32:13 recibidas=6128 publicadas=6125 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=2
+2026/12/31 04:32:23 recibidas=17119 publicadas=17103 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=2
+2026/12/31 04:32:33 recibidas=37741 publicadas=37718 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=2
+2026/12/31 04:32:43 recibidas=54125 publicadas=54061 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=2
+2026/12/31 04:32:53 recibidas=70158 publicadas=70131 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=2
+2026/12/31 04:33:03 recibidas=86105 publicadas=86041 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=2
+2026/12/31 04:33:13 recibidas=102157 publicadas=102119 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=2
+2026/12/31 04:33:23 recibidas=118117 publicadas=118053 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=2
+2026/12/31 04:33:33 recibidas=134119 publicadas=134058 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=2
+2026/12/31 04:33:43 recibidas=150170 publicadas=150151 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=2
+2026/12/31 04:33:53 recibidas=166165 publicadas=166128 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=2
+2026/12/31 04:34:03 recibidas=182149 publicadas=182107 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=2
+2026/12/31 04:34:13 recibidas=198120 publicadas=198096 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=2
+2026/12/31 04:34:23 recibidas=214117 publicadas=214113 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=2
+2026/12/31 04:34:33 recibidas=230115 publicadas=230097 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=2
+2026/12/31 04:34:43 recibidas=246165 publicadas=246134 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=2
+2026/12/31 04:34:53 recibidas=262124 publicadas=262110 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=2
+2026/12/31 04:35:03 recibidas=278118 publicadas=278102 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=2
+2026/12/31 04:35:13 recibidas=294121 publicadas=294118 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=2
+2026/12/31 04:35:23 recibidas=310155 publicadas=310143 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=2
+2026/12/31 04:35:33 recibidas=326111 publicadas=326074 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=2
+2026/12/31 04:35:43 recibidas=342120 publicadas=342115 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=2
+2026/12/31 04:35:53 recibidas=358161 publicadas=358160 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=2
+2026/12/31 04:36:03 recibidas=374158 publicadas=374104 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=2
+2026/12/31 04:36:13 recibidas=390134 publicadas=390107 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=2
+2026/12/31 04:36:23 recibidas=406072 publicadas=406012 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=2
+2026/12/31 04:36:33 recibidas=422081 publicadas=422019 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=2
+2026/12/31 04:36:43 recibidas=438104 publicadas=438049 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=2
+2026/12/31 04:36:53 recibidas=451261 publicadas=451238 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=2
+2026/12/31 04:37:03 recibidas=470148 publicadas=470127 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=2
+2026/12/31 04:37:13 recibidas=480000 publicadas=480000 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=2

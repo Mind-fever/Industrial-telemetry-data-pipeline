@@ -1,0 +1,98 @@
+influxdb init process in progress...
+ts=2026-12-31T04:59:43.603066Z lvl=info msg="InfluxDB starting" log_id=17UcL4Sl000 version=1.13.2 branch=unknown commit=64ccba8d279e45a625d6b94873209de7335ba6e5
+ts=2026-12-31T04:59:43.603108Z lvl=info msg="Go runtime" log_id=17UcL4Sl000 version=go1.26.10 maxprocs=2
+ts=2026-12-31T04:59:43.603119Z lvl=info msg="configured logger" log_id=17UcL4Sl001 format=auto level=info
+ts=2026-12-31T04:59:43.603133Z lvl=info msg="applied env var overrides" log_id=17UcL4Sl000 prefix=INFLUXDB vars=INFLUXDB_DATA_CACHE_MAX_MEMORY_SIZE,INFLUXDB_HTTP_BIND_ADDRESS,INFLUXDB_HTTP_HTTPS_ENABLED,INFLUXDB_HTTP_LOG_ENABLED,INFLUXDB_REPORTING_DISABLED
+ts=2026-12-31T04:59:43.603145Z lvl=warn msg="unmatched env vars in namespace; may be misspelled, unsupported by env var overrides, or removed in this version" log_id=17UcL4Sl000 prefix=INFLUXDB vars=INFLUXDB_DB,INFLUXDB_PR,INFLUXDB_PV,INFLUXDB_VERSION
+ts=2026-12-31T04:59:43.663453Z lvl=info msg="Starting TLS certificate monitor" log_id=17UcL4Sl000
+ts=2026-12-31T04:59:43.759567Z lvl=info msg="Using data dir" log_id=17UcL4Sl000 service=store path=/var/lib/influxdb/data
+ts=2026-12-31T04:59:43.759955Z lvl=info msg="Compaction settings" log_id=17UcL4Sl000 service=store max_concurrent_compactions=1 compact-throughput=50331648 compact-throughput-burst=50331648
+ts=2026-12-31T04:59:43.760003Z lvl=info msg="Open store (start)" log_id=17UcL4Sl000 service=store trace_id=17UcL53l000 op_name=tsdb_open op_event=start
+ts=2026-12-31T04:59:43.760099Z lvl=info msg="Open store (end)" log_id=17UcL4Sl000 service=store trace_id=17UcL53l000 op_name=tsdb_open op_event=end op_elapsed=0.098ms
+ts=2026-12-31T04:59:43.760144Z lvl=info msg="Registered certificate loader" log_id=17UcL4Sl000 usage=subscriber.client
+ts=2026-12-31T04:59:43.760213Z lvl=info msg="Loading TLS certificate (start)" log_id=17UcL4Sl000 service=subscriber usage=subscriber.client trace_id=17UcL540000 op_name=tls_load_cert cert= key= usage=subscriber.client op_event=start
+ts=2026-12-31T04:59:43.760221Z lvl=info msg="Successfully loaded TLS certificate" log_id=17UcL4Sl000 service=subscriber usage=subscriber.client trace_id=17UcL540000 op_name=tls_load_cert cert= key= usage=subscriber.client cert= key= serial=N/A
+ts=2026-12-31T04:59:43.760226Z lvl=info msg="Loading TLS certificate (end)" log_id=17UcL4Sl000 service=subscriber usage=subscriber.client trace_id=17UcL540000 op_name=tls_load_cert cert= key= usage=subscriber.client op_event=end op_elapsed=0.016ms
+ts=2026-12-31T04:59:43.760272Z lvl=info msg="Opened service" log_id=17UcL4Sl000 service=subscriber
+ts=2026-12-31T04:59:43.760299Z lvl=info msg="Starting monitor service" log_id=17UcL4Sl000 service=monitor
+ts=2026-12-31T04:59:43.760304Z lvl=info msg="Registered diagnostics client" log_id=17UcL4Sl000 service=monitor name=build
+ts=2026-12-31T04:59:43.760308Z lvl=info msg="Registered diagnostics client" log_id=17UcL4Sl000 service=monitor name=runtime
+ts=2026-12-31T04:59:43.760311Z lvl=info msg="Registered diagnostics client" log_id=17UcL4Sl000 service=monitor name=network
+ts=2026-12-31T04:59:43.760318Z lvl=info msg="Registered diagnostics client" log_id=17UcL4Sl000 service=monitor name=system
+ts=2026-12-31T04:59:43.760321Z lvl=info msg="Registered diagnostics client" log_id=17UcL4Sl000 service=monitor name=stats
+ts=2026-12-31T04:59:43.760330Z lvl=info msg="Registered diagnostics client" log_id=17UcL4Sl000 service=monitor name=config
+ts=2026-12-31T04:59:43.760350Z lvl=info msg="Starting precreation service" log_id=17UcL4Sl000 service=shard-precreation check_interval=10m advance_period=30m
+ts=2026-12-31T04:59:43.760396Z lvl=info msg="Starting snapshot service" log_id=17UcL4Sl000 service=snapshot
+ts=2026-12-31T04:59:43.760405Z lvl=info msg="Starting continuous query service" log_id=17UcL4Sl000 service=continuous_querier
+ts=2026-12-31T04:59:43.760443Z lvl=info msg="Starting HTTP service" log_id=17UcL4Sl000 service=httpd authentication=false
+ts=2026-12-31T04:59:43.760488Z lvl=info msg="Registered certificate loader" log_id=17UcL4Sl000 usage=httpd.server
+ts=2026-12-31T04:59:43.760543Z lvl=info msg="Listening on HTTP" log_id=17UcL4Sl000 service=httpd addr=127.0.0.1:8086 https=false
+ts=2026-12-31T04:59:43.760625Z lvl=info msg="Starting retention policy enforcement service" log_id=17UcL4Sl000 service=retention check_interval=30m
+ts=2026-12-31T04:59:43.761774Z lvl=info msg="Storing statistics" log_id=17UcL4Sl000 service=monitor db_instance=_internal db_rp=monitor interval=10s
+ts=2026-12-31T04:59:43.762385Z lvl=info msg="Listening for signals" log_id=17UcL4Sl000
+ts=2026-12-31T04:59:44.379191Z lvl=info msg="Executing query" log_id=17UcL4Sl000 service=query query="CREATE DATABASE middleware"
+/init-influxdb.sh: ignoring /docker-entrypoint-initdb.d/*
+
+ts=2026-12-31T04:59:44.391402Z lvl=info msg="Signal received, initializing clean shutdown..." log_id=17UcL4Sl000
+ts=2026-12-31T04:59:44.391475Z lvl=info msg="Waiting for clean shutdown..." log_id=17UcL4Sl000
+[tcp] 2026/12/31 04:59:44 tcp.Mux: Listener at 127.0.0.1:8088 failed failed to accept a connection, closing all listeners - accept tcp 127.0.0.1:8088: use of closed network connection
+ts=2026-12-31T04:59:44.391643Z lvl=info msg="Stopping TLS certificate monitor" log_id=17UcL4Sl000
+ts=2026-12-31T04:59:44.391717Z lvl=info msg="Shutting down monitor service" log_id=17UcL4Sl000 service=monitor
+ts=2026-12-31T04:59:44.391856Z lvl=info msg="Terminating precreation service" log_id=17UcL4Sl000 service=shard-precreation
+ts=2026-12-31T04:59:44.391685Z lvl=info msg="Listener closed" log_id=17UcL4Sl000 service=snapshot
+ts=2026-12-31T04:59:44.391928Z lvl=info msg="Terminating continuous query service" log_id=17UcL4Sl000 service=continuous_querier
+ts=2026-12-31T04:59:44.391999Z lvl=info msg="Unregistered certificate loader" log_id=17UcL4Sl000 usage=httpd.server
+ts=2026-12-31T04:59:44.392011Z lvl=info msg="Closing retention policy enforcement service" log_id=17UcL4Sl000 service=retention
+ts=2026-12-31T04:59:44.392059Z lvl=info msg="Unregistered certificate loader" log_id=17UcL4Sl000 usage=subscriber.client
+ts=2026-12-31T04:59:44.392103Z lvl=info msg="Closed service" log_id=17UcL4Sl000 service=subscriber
+ts=2026-12-31T04:59:44.392145Z lvl=info msg="Server shutdown completed" log_id=17UcL4Sl000
+ts=2026-12-31T04:59:44.595003Z lvl=info msg="InfluxDB starting" log_id=17UcL8KW000 version=1.13.2 branch=unknown commit=64ccba8d279e45a625d6b94873209de7335ba6e5
+ts=2026-12-31T04:59:44.595049Z lvl=info msg="Go runtime" log_id=17UcL8KW000 version=go1.26.10 maxprocs=2
+ts=2026-12-31T04:59:44.595057Z lvl=info msg="configured logger" log_id=17UcL8Kl000 format=auto level=info
+ts=2026-12-31T04:59:44.595070Z lvl=info msg="applied env var overrides" log_id=17UcL8KW000 prefix=INFLUXDB vars=INFLUXDB_DATA_CACHE_MAX_MEMORY_SIZE,INFLUXDB_HTTP_LOG_ENABLED,INFLUXDB_REPORTING_DISABLED
+ts=2026-12-31T04:59:44.595079Z lvl=warn msg="unmatched env vars in namespace; may be misspelled, unsupported by env var overrides, or removed in this version" log_id=17UcL8KW000 prefix=INFLUXDB vars=INFLUXDB_DB,INFLUXDB_PR,INFLUXDB_PV,INFLUXDB_VERSION
+ts=2026-12-31T04:59:44.596749Z lvl=info msg="Starting TLS certificate monitor" log_id=17UcL8KW000
+ts=2026-12-31T04:59:44.638687Z lvl=info msg="Using data dir" log_id=17UcL8KW000 service=store path=/var/lib/influxdb/data
+ts=2026-12-31T04:59:44.638804Z lvl=info msg="Compaction settings" log_id=17UcL8KW000 service=store max_concurrent_compactions=1 compact-throughput=50331648 compact-throughput-burst=50331648
+ts=2026-12-31T04:59:44.638824Z lvl=info msg="Open store (start)" log_id=17UcL8KW000 service=store trace_id=17UcL8VW000 op_name=tsdb_open op_event=start
+ts=2026-12-31T04:59:44.638922Z lvl=info msg="Open store (end)" log_id=17UcL8KW000 service=store trace_id=17UcL8VW000 op_name=tsdb_open op_event=end op_elapsed=0.100ms
+ts=2026-12-31T04:59:44.639069Z lvl=info msg="Registered certificate loader" log_id=17UcL8KW000 usage=subscriber.client
+ts=2026-12-31T04:59:44.639101Z lvl=info msg="Loading TLS certificate (start)" log_id=17UcL8KW000 service=subscriber usage=subscriber.client trace_id=17UcL8Vl000 op_name=tls_load_cert cert= key= usage=subscriber.client op_event=start
+ts=2026-12-31T04:59:44.639111Z lvl=info msg="Successfully loaded TLS certificate" log_id=17UcL8KW000 service=subscriber usage=subscriber.client trace_id=17UcL8Vl000 op_name=tls_load_cert cert= key= usage=subscriber.client cert= key= serial=N/A
+ts=2026-12-31T04:59:44.639122Z lvl=info msg="Loading TLS certificate (end)" log_id=17UcL8KW000 service=subscriber usage=subscriber.client trace_id=17UcL8Vl000 op_name=tls_load_cert cert= key= usage=subscriber.client op_event=end op_elapsed=0.027ms
+ts=2026-12-31T04:59:44.639165Z lvl=info msg="Opened service" log_id=17UcL8KW000 service=subscriber
+ts=2026-12-31T04:59:44.639175Z lvl=info msg="Starting monitor service" log_id=17UcL8KW000 service=monitor
+ts=2026-12-31T04:59:44.639182Z lvl=info msg="Registered diagnostics client" log_id=17UcL8KW000 service=monitor name=build
+ts=2026-12-31T04:59:44.639187Z lvl=info msg="Registered diagnostics client" log_id=17UcL8KW000 service=monitor name=runtime
+ts=2026-12-31T04:59:44.639191Z lvl=info msg="Registered diagnostics client" log_id=17UcL8KW000 service=monitor name=network
+ts=2026-12-31T04:59:44.639201Z lvl=info msg="Registered diagnostics client" log_id=17UcL8KW000 service=monitor name=system
+ts=2026-12-31T04:59:44.639206Z lvl=info msg="Registered diagnostics client" log_id=17UcL8KW000 service=monitor name=stats
+ts=2026-12-31T04:59:44.639210Z lvl=info msg="Registered diagnostics client" log_id=17UcL8KW000 service=monitor name=config
+ts=2026-12-31T04:59:44.639239Z lvl=info msg="Starting precreation service" log_id=17UcL8KW000 service=shard-precreation check_interval=10m advance_period=30m
+ts=2026-12-31T04:59:44.639319Z lvl=info msg="Starting snapshot service" log_id=17UcL8KW000 service=snapshot
+ts=2026-12-31T04:59:44.639335Z lvl=info msg="Starting continuous query service" log_id=17UcL8KW000 service=continuous_querier
+ts=2026-12-31T04:59:44.639300Z lvl=info msg="Storing statistics" log_id=17UcL8KW000 service=monitor db_instance=_internal db_rp=monitor interval=10s
+ts=2026-12-31T04:59:44.639345Z lvl=info msg="Starting HTTP service" log_id=17UcL8KW000 service=httpd authentication=false
+ts=2026-12-31T04:59:44.639445Z lvl=info msg="Registered certificate loader" log_id=17UcL8KW000 usage=httpd.server
+ts=2026-12-31T04:59:44.639615Z lvl=info msg="Listening on HTTP" log_id=17UcL8KW000 service=httpd addr=[::]:8086 https=false
+ts=2026-12-31T04:59:44.639770Z lvl=info msg="Starting retention policy enforcement service" log_id=17UcL8KW000 service=retention check_interval=30m
+ts=2026-12-31T04:59:44.658239Z lvl=info msg="Listening for signals" log_id=17UcL8KW000
+ts=2026-12-31T05:00:00.030567Z lvl=info msg="loading changes (start)" log_id=17UcL8KW000 engine=tsm1 trace_id=17UcM4cW000 op_name="field indices" path=/var/lib/influxdb/data/_internal/monitor/1/fields.idxl op_event=start
+ts=2026-12-31T05:00:00.030598Z lvl=info msg="loading changes (end)" log_id=17UcL8KW000 engine=tsm1 trace_id=17UcM4cW000 op_name="field indices" path=/var/lib/influxdb/data/_internal/monitor/1/fields.idxl op_event=end op_elapsed=0.034ms
+ts=2026-12-31T05:00:00.035090Z lvl=info msg="saving field index changes (start)" log_id=17UcL8KW000 engine=tsm1 trace_id=17UcM4dl000 op_name=MeasurementFieldSet op_event=start
+ts=2026-12-31T05:00:00.036788Z lvl=info msg="saving field index changes (end)" log_id=17UcL8KW000 engine=tsm1 trace_id=17UcM4dl000 op_name=MeasurementFieldSet op_event=end op_elapsed=1.705ms
+ts=2026-12-31T05:00:05.295475Z lvl=info msg="loading changes (start)" log_id=17UcL8KW000 engine=tsm1 trace_id=17UcMPBl000 op_name="field indices" path=/var/lib/influxdb/data/middleware/autogen/2/fields.idxl op_event=start
+ts=2026-12-31T05:00:05.295541Z lvl=info msg="loading changes (end)" log_id=17UcL8KW000 engine=tsm1 trace_id=17UcMPBl000 op_name="field indices" path=/var/lib/influxdb/data/middleware/autogen/2/fields.idxl op_event=end op_elapsed=0.072ms
+ts=2026-12-31T05:00:05.302473Z lvl=info msg="saving field index changes (start)" log_id=17UcL8KW000 engine=tsm1 trace_id=17UcMPDW000 op_name=MeasurementFieldSet op_event=start
+ts=2026-12-31T05:00:05.303842Z lvl=info msg="saving field index changes (end)" log_id=17UcL8KW000 engine=tsm1 trace_id=17UcMPDW000 op_name=MeasurementFieldSet op_event=end op_elapsed=1.387ms
+ts=2026-12-31T05:00:05.375942Z lvl=info msg="saving field index changes (start)" log_id=17UcL8KW000 engine=tsm1 trace_id=17UcMPVl000 op_name=MeasurementFieldSet op_event=start
+ts=2026-12-31T05:00:05.377738Z lvl=info msg="saving field index changes (end)" log_id=17UcL8KW000 engine=tsm1 trace_id=17UcMPVl000 op_name=MeasurementFieldSet op_event=end op_elapsed=1.852ms
+ts=2026-12-31T05:00:10.005582Z lvl=info msg="saving field index changes (start)" log_id=17UcL8KW000 engine=tsm1 trace_id=17UcMgaG000 op_name=MeasurementFieldSet op_event=start
+ts=2026-12-31T05:00:10.007275Z lvl=info msg="saving field index changes (end)" log_id=17UcL8KW000 engine=tsm1 trace_id=17UcMgaG000 op_name=MeasurementFieldSet op_event=end op_elapsed=1.712ms
+ts=2026-12-31T05:00:14.207613Z lvl=info msg="saving field index changes (start)" log_id=17UcL8KW000 engine=tsm1 trace_id=17UcMw~l000 op_name=MeasurementFieldSet op_event=start
+ts=2026-12-31T05:00:14.209688Z lvl=info msg="saving field index changes (end)" log_id=17UcL8KW000 engine=tsm1 trace_id=17UcMw~l000 op_name=MeasurementFieldSet op_event=end op_elapsed=2.086ms
+ts=2026-12-31T05:00:14.524231Z lvl=info msg="saving field index changes (start)" log_id=17UcL8KW000 engine=tsm1 trace_id=17UcMyF0000 op_name=MeasurementFieldSet op_event=start
+ts=2026-12-31T05:00:14.526176Z lvl=info msg="saving field index changes (end)" log_id=17UcL8KW000 engine=tsm1 trace_id=17UcMyF0000 op_name=MeasurementFieldSet op_event=end op_elapsed=1.956ms
+ts=2026-12-31T05:00:15.336930Z lvl=info msg="saving field index changes (start)" log_id=17UcL8KW000 engine=tsm1 trace_id=17UcN0Q0000 op_name=MeasurementFieldSet op_event=start
+ts=2026-12-31T05:00:15.338247Z lvl=info msg="saving field index changes (end)" log_id=17UcL8KW000 engine=tsm1 trace_id=17UcN0Q0000 op_name=MeasurementFieldSet op_event=end op_elapsed=1.321ms
+ts=2026-12-31T05:02:42.955277Z lvl=info msg="Executing query" log_id=17UcL8KW000 service=query query="SELECT count(valor) FROM middleware.autogen.telemetria"

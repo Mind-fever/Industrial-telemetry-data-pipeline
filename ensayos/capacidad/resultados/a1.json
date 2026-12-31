@@ -1,0 +1,13 @@
+{
+ "confirmado": 1200,
+ "fallo": 1600,
+ "corrida": "a1-1600-r1-i1",
+ "motivos": [
+  "el generador se atrasó 4,3 s"
+ ],
+ "notebook": [],
+ "agotado": [
+  "nucleo",
+  "cpu"
+ ]
+}

@@ -1,0 +1,26 @@
+2026/12/31 05:03:18 mapeo de modbus-01: 30 entradas
+2026/12/31 05:03:18 mapeo de mqtt-01: 30 entradas
+2026/12/31 05:03:18 stream TELEMETRIA: subjects=[telemetria.>] retencion=WorkQueue almacenamiento=File descarte=DiscardNew max_bytes=67108864 duplicados=2m0s
+2026/12/31 05:03:18 núcleo escuchando en :8080
+2026/12/31 05:03:18 recibidas=0 publicadas=0 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=0
+2026/12/31 05:03:18 métricas: publicación sin confirmar (se registra solo la primera hasta la próxima confirmada): nats: no response from stream
+2026/12/31 05:03:28 recibidas=570 publicadas=570 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=1
+2026/12/31 05:03:38 recibidas=1170 publicadas=1170 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=2
+2026/12/31 05:03:38 métricas: publicación confirmada otra vez
+2026/12/31 05:03:48 recibidas=1770 publicadas=1770 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=2
+2026/12/31 05:03:58 recibidas=2370 publicadas=2370 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=2
+2026/12/31 05:04:08 recibidas=2970 publicadas=2970 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=2
+2026/12/31 05:04:18 recibidas=3570 publicadas=3570 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=2
+2026/12/31 05:04:28 recibidas=4170 publicadas=4170 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=2
+2026/12/31 05:04:38 recibidas=4770 publicadas=4770 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=2
+2026/12/31 05:04:48 recibidas=5370 publicadas=5370 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=2
+2026/12/31 05:04:58 recibidas=5970 publicadas=5970 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=2
+2026/12/31 05:05:08 recibidas=6570 publicadas=6570 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=2
+2026/12/31 05:05:18 recibidas=7170 publicadas=7170 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=2
+2026/12/31 05:05:28 recibidas=7770 publicadas=7770 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=2
+2026/12/31 05:05:38 recibidas=8370 publicadas=8370 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=2
+2026/12/31 05:05:48 recibidas=8970 publicadas=8970 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=2
+2026/12/31 05:05:58 recibidas=9570 publicadas=9570 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=2
+2026/12/31 05:06:06 recibidas=9780 publicadas=9780 duplicadas=0 rechazadas=0 rechazos_stream=0 fallos_publicacion=0 metricas_no_publicadas=2
+2026/12/31 05:06:06 núcleo detenido
+2026/12/31 05:06:06 NATS desconectado: <nil>

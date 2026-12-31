@@ -1,0 +1,26 @@
+{
+ "elegida": 100,
+ "descartadas": {
+  "100": [
+   "adaptadores: p95 de 50 ms o más",
+   "generador: p95 de 50 ms o más"
+  ],
+  "50": [
+   "adaptadores: p95 de 50 ms o más",
+   "generador: p95 de 50 ms o más",
+   "generador: 0.101 núcleos más que con 100 ms"
+  ],
+  "20": [
+   "adaptadores: 0.056 núcleos más que con 100 ms",
+   "generador: p95 de 50 ms o más",
+   "generador: 0.134 núcleos más que con 100 ms"
+  ],
+  "10": [
+   "adaptadores: 0.099 núcleos más que con 100 ms",
+   "generador: p95 de 50 ms o más",
+   "generador: 0.179 núcleos más que con 100 ms"
+  ]
+ },
+ "confirmada": null,
+ "queda": 100
+}
