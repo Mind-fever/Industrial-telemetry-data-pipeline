@@ -6,6 +6,7 @@ import pytest
 
 import ensayo
 import reglas
+import serie
 from serie import Detener, Serie
 from test_reglas import corrida
 
@@ -13,10 +14,11 @@ from test_reglas import corrida
 class Falso:
     """Sostiene hasta un tope de eventos por segundo, que depende de la CPU del núcleo y de la duración."""
 
-    def __init__(self, tope=900, tope_15_min=None, p95=None, **cambios):
+    def __init__(self, tope=900, tope_15_min=None, p95=None, picos=(), topes=None, **cambios):
         self.tope, self.tope_15 = tope, tope_15_min or tope
         self.p95 = p95 or {100: 112, 50: 62, 20: 35, 10: 25}
         self.cambios, self.nombres = cambios, []
+        self.picos, self.topes = picos, topes or {}  # corridas con un pico de la notebook, y topes de una corrida en particular
 
     def __call__(self, nombre, tipo, carga, segundos, espera=100, cambios=None, copias=1, raiz=None, **_):
         self.nombres.append(nombre)
@@ -24,12 +26,15 @@ class Falso:
         n = 60 if carga == "adaptadores" else carga
         r = corrida(carga=n, nombre=nombre, tipo=tipo, cpu_total=0.11, recuperacion_s=4.8,
                     latencia={"todas": {"total": {"p95": self.p95[espera], "media": 0.6 * self.p95[espera]}}}, **self.cambios)
-        if n > factor * (self.tope_15 if segundos == 900 else self.tope):
+        falla = n > self.topes.get(nombre, factor * (self.tope_15 if segundos == 900 else self.tope))
+        if falla:
             r["generador"] |= {"atraso_max_ms": 30000, "causa_del_atraso": "sistema"}
             r["contenedores"]["nucleo"]["frenado"] = 0.6
         r["estado"], r["motivos"] = reglas.estado(r)
         (raiz / nombre).mkdir(parents=True)
         (raiz / nombre / "resumen.json").write_text(json.dumps(r), encoding="utf-8")
+        (raiz / nombre / "generador.jsonl").write_text(json.dumps({"series": n}) + "\n" + json.dumps({"segundo": 30, "atraso_max_ms": 30000 if falla else 5}), encoding="utf-8")
+        (raiz / nombre / "notebook.csv").write_text(f"segundo,cpu_total_pct,frecuencia_pct_de_la_nominal\n29.0,{99 if nombre in self.picos else 40}.0,200.0\n", encoding="utf-8")
         return r
 
 
@@ -60,6 +65,7 @@ def test_la_falla_de_la_notebook_no_habilita_el_paso_2(tmp_path):
     s = Serie(tmp_path, Falso(tope=900, notebook={"cpu_por_minuto": [90, 91, 95]}))
     r = s.a1()
     assert r["confirmado"] == 800 and r["notebook"] and r["agotado"] is None
+    s.a1_causa()
     with pytest.raises(Detener):
         s.a2()
 
@@ -69,12 +75,82 @@ def test_a2_y_a3(tmp_path):
     s = Serie(tmp_path, f)
     s.a1()
     f.nombres.clear()
+    r = s.a1_causa()
+    assert f.nombres == ["a1-1000-rep-i1"] and (r["confirmado"], r["desde"], r["se_prueba_la_causa"]) == (800, 1000, True)
+    f.nombres.clear()
     r = s.a2()
     assert f.nombres == ["a2-1000-r1-i1", "a2-1200-r1-i1", "a2-1600-r1-i1", "a2-2000-r1-i1", "a2-1600-r2-i1", "a2-1600-r3-i1"]
     assert r["cambios"] == {"NUCLEO_CPU": "0.5"} and r["confirmado"] == 1600 and r["causa_probada"]
     f.nombres.clear()
     r = s.a3("dns")
     assert f.nombres == ["a3-1600-r1-i1", "a3-1600-r2-i1", "a3-1600-r3-i1"] and r["se_reparte"]
+
+
+def noche(raiz, **kw) -> tuple[Serie, Falso, str]:
+    """Como quedó a1: confirmó 1.200 y 1.600 falló con un pico de la notebook."""
+    f = Falso(tope=1200, picos=["a1-1600-r1-i1"], **kw)
+    s = Serie(raiz, f)
+    s.guardar("a1", {"confirmado": 1200} | s.falla(s.una("a1-1600-r1", "capacidad", 1600, 300)))
+    f.nombres.clear()
+    return s, f, (raiz / "a1.json").read_text(encoding="utf-8")
+
+
+def test_si_1600_se_sostiene_sube_hasta_que_uno_falle_dos_veces(tmp_path):
+    s, f, a1 = noche(tmp_path, topes={"a1-1600-rep-i1": 9999, "a1-2000-rep-i1": 9999})
+    r = s.a1_causa()
+    assert f.nombres == ["a1-1600-rep-i1", "a1-2000-r1-i1", "a1-2000-rep-i1", "a1-2400-r1-i1", "a1-2400-rep-i1"]
+    assert (r["confirmado"], r["desde"], r["agotado"], r["se_prueba_la_causa"]) == (1200, 2400, ("nucleo", "cpu"), True)
+    f.nombres.clear()
+    r = s.a2()
+    assert f.nombres == ["a2-2400-r1-i1", "a2-2400-r2-i1", "a2-2400-r3-i1"] and r["causa_probada"]
+    assert (tmp_path / "a1.json").read_text(encoding="utf-8") == a1
+
+
+def test_si_ninguno_falla_dos_veces_a2_solo_informa(tmp_path):
+    s, f, _ = noche(tmp_path, topes={n: 9999 for n in ("a1-1600-rep-i1", "a1-2000-r1-i1", "a1-2400-r1-i1")})
+    r = s.a1_causa()
+    assert f.nombres == ["a1-1600-rep-i1", "a1-2000-r1-i1", "a1-2400-r1-i1"] and (r["desde"], r["agotado"]) == (1600, None)
+    r = s.a2()
+    assert r["confirmado"] == 2400 and not r["causa_probada"]
+    with pytest.raises(Detener):
+        s.a3("dns")
+
+
+def test_dos_fallas_con_picos_no_prueban_la_causa(tmp_path):
+    s, f, _ = noche(tmp_path)
+    f.picos.append("a1-1600-rep-i1")
+    r = s.a1_causa()
+    assert f.nombres == ["a1-1600-rep-i1"] and (r["desde"], r["se_prueba_la_causa"]) == (1600, False)
+    assert not s.a2()["causa_probada"]
+
+
+def test_en_a2_una_falla_con_pico_se_repite_una_sola_vez(tmp_path):
+    s, f, _ = noche(tmp_path, topes={"a2-1600-r1-i1": 0, "a2-2000-r1-i1": 0, "a2-2000-rep-i1": 0, "a2-2000-r1-rep-i1": 0})
+    f.picos += ["a2-1600-r1-i1", "a2-2000-r1-i1", "a2-2000-r1-rep-i1"]
+    s.a1_causa()
+    f.nombres.clear()
+    assert s.a2()["confirmado"] == 1600
+    assert f.nombres == ["a2-1600-r1-i1", "a2-1600-r1-rep-i1", "a2-2000-r1-i1", "a2-2000-r1-rep-i1", "a2-1600-r2-i1", "a2-1600-r3-i1"]
+
+
+def test_b1_20ms_completa_tres_de_cada_una_intercaladas(tmp_path):
+    f = Falso(p95={100: 112, 50: 72, 20: 55, 10: 52})
+    s = Serie(tmp_path, f)
+    s.b1()
+    antes = (tmp_path / "b1.json").read_text(encoding="utf-8")
+    f.nombres.clear()
+    r = s.b1_20ms()
+    assert f.nombres == [f"b1-adaptadores-{e}ms-r{n}-i1" for n in (2, 3) for e in (100, 20)]
+    assert len(r["corridas"]) == 6 and r["queda"] == 100
+    assert (tmp_path / "b1.json").read_text(encoding="utf-8") == antes
+
+
+def test_una_tanda_terminada_no_se_pisa(tmp_path, monkeypatch):
+    (tmp_path / "a1.json").write_text("{}", encoding="utf-8")
+    monkeypatch.setattr(ensayo, "RESULTADOS", tmp_path)
+    monkeypatch.setattr("sys.argv", ["serie.py", "a1"])
+    with pytest.raises(SystemExit, match="ya terminó"):
+        serie.main()
 
 
 def test_una_serie_cortada_sigue_donde_estaba(tmp_path):

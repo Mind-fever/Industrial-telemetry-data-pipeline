@@ -1,6 +1,7 @@
 # 003. Capacidad máxima y latencia
 
 Aprobada por Santiago el 30/12/2026. Las condiciones se fijan antes de medir y no se cambian después de ver los resultados.
+Lo que se sumó después de la primera noche de ensayos está aparte, con fecha, en [Agregado del 31/12/2026](#agregado-del-31122026-después-de-la-primera-noche).
 
 ## Por qué
 
@@ -113,6 +114,35 @@ se pierden datos; no permite comparar la recuperación con la de 100 ms, porque 
 - **Es configurable:** cada instalación puede elegir. Una planta que lee cada un segundo puede preferir 100 ms y cuidar el disco.
 - **Alternativa, solo si ningún valor fijo sirve en las dos cargas:** escribir apenas llega algo y juntar lo que se acumule mientras
   tanto. Se adapta sola a la carga, pero cambia la lógica de consumo y necesita su propia spec.
+
+## Agregado del 31/12/2026, después de la primera noche
+
+Se escribió después de ver A1 y B1 y antes de medir lo que sigue. Los topes, los objetivos y los resultados de esa noche no cambian.
+
+**Por qué:** con los límites de la tesis se confirmaron 1.200 ev/s y 1.600 falló, con un atraso de 4,3 s. El atraso pasó de 1 s en dos momentos,
+y en los dos la CPU de la notebook estaba arriba del 90 %. El primero empezó 4 s después de que el escritorio de Windows se reiniciara; el
+segundo no tiene causa identificada. La regla del límite de la notebook usa la mediana de un minuto y no ve picos de segundos.
+
+1. **El confirmado con los límites de la tesis es 1.200, pase lo que pase:** 1.600 ya falló una vez. Repetirlo solo sirve para saber desde qué
+   escalón probar la causa. Se informan todas las corridas.
+2. **Si 1.600 vuelve a fallar sin picos,** el paso 2 sigue como estaba.
+3. **Si 1.600 se sostiene,** se sube a 2.000 y 2.400 con los límites de la tesis, hasta que un escalón falle dos veces. El paso 2 prueba la
+   causa en ese escalón. Si ninguno falla dos veces, la causa queda como no identificada: el paso 2 se mide desde 1.600, con la CPU del núcleo
+   duplicada, y solo informa cuánto sostiene.
+4. **Pico de la notebook:** una muestra de CPU total de más del 85 % (se toma una cada 5 s). Una falla coincide con un pico si su único motivo
+   es el atraso y cada vez que pasó de 1 s hubo un pico entre 10 s antes y 10 s después de que empezara. Si queda un atraso sin pico, u otro motivo
+   de falla, no coincide. Dos atrasos separados por 10 s o menos son el mismo. La falla que coincide se repite una sola vez, y vale lo que dé la
+   repetición. Rige para los pasos 1, 2 y 3.
+5. **Si las dos fallas de un escalón del paso 1 coinciden con picos,** cuentan como dos y el paso 2 se mide ahí, pero la causa queda como no
+   identificada: no se puede separar el límite del middleware del de la notebook.
+6. **Latencia:** la espera por defecto queda en 100 ms. Se suman 2 corridas de 100 ms y 2 de 20 ms, intercaladas, a 60 ev/s con los adaptadores,
+   para tener 3 de cada una. 20 ms se informa como opción configurable: cuánto baja la latencia, cuánta CPU cuesta, que supera el tope de 0,05
+   núcleos y que no se probó con un corte de la base.
+
+El paso 3 conserva su condición: se hace si el límite identificado es la CPU del núcleo y el paso 2 confirmó un escalón.
+
+**Sin explicar:** a 600 ev/s el núcleo usó entre 0,22 y 0,25 núcleos (prueba corta y primera noche), y en la etapa 2 había usado de 0,18 a 0,19.
+La PC estaba enchufada en todas estas corridas. No se investiga más en esta etapa.
 
 ## Qué cambia en el código
 

@@ -14,7 +14,8 @@ ATRASO_MAXIMO_MS = 1000
 REINTENTOS_MAXIMOS = 0.0001         # fracción de los eventos
 RSS_AGOTADO = 0.85                  # del límite de memoria
 FRENADO_MINIMO = 0.05               # de los períodos de CPU
-CPU_NOTEBOOK = 85                   # %, mediana de un minuto
+CPU_NOTEBOOK = 85                   # %, mediana de un minuto; en una sola muestra, es un pico
+CERCA_S = 10                        # de un pico al comienzo del atraso
 OBJETIVO_P95_MS = 50
 TOPE_CPU = 0.05                     # núcleos de más que con 100 ms
 CONTROL_MEDIA_MS = (60, 75)         # 100 ms a 60 ev/s, como en A13
@@ -88,6 +89,22 @@ def limite_de_notebook(r: dict) -> list[str]:
     # La frecuencia se guarda y se informa, pero no decide: varía entre minutos con la misma carga.
     altos = [x for x in r["notebook"]["cpu_por_minuto"] if x is not None and x > CPU_NOTEBOOK]
     return [f"CPU total de la notebook en {max(altos):.0f} %"] if altos else []
+
+
+def coincide_con_pico(r: dict, atrasos: list[tuple[float, float]], cpu: list[tuple[float, float]]) -> bool:
+    """La corrida falló solo por atraso, y hubo un pico de la notebook cerca del comienzo de cada atraso de más de 1 s.
+
+    atrasos: (segundo, ms) del generador; cpu: (segundo, %) de la notebook.
+    """
+    if (r.get("generador") or {}).get("atraso_max_ms", 0) <= ATRASO_MAXIMO_MS or len(fallas(r)) != 1:
+        return False
+    comienzos, anterior = [], None
+    for s in sorted(s for s, ms in atrasos if ms > ATRASO_MAXIMO_MS):
+        if anterior is None or s - anterior > CERCA_S:
+            comienzos.append(s)
+        anterior = s
+    picos = [s for s, pct in cpu if pct > CPU_NOTEBOOK]
+    return bool(comienzos) and all(any(abs(p - c) <= CERCA_S for p in picos) for c in comienzos)
 
 
 def recurso_agotado(r: dict) -> tuple[str, str] | None:

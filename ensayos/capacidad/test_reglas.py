@@ -54,6 +54,22 @@ def test_no_vale():
     assert reglas.estado(corrida(reparto_copias=[0.40, 0.60]))[0] == "sostiene"
 
 
+def test_una_falla_coincide_con_un_pico():
+    r = corrida(generador={"atraso_max_ms": 4281, "causa_del_atraso": "sistema"})
+    atrasos = [(9, 930), *((s, 2000) for s in range(10, 21)), (100, 900), *((s, 1500) for s in range(281, 287))]
+    picos = [(3.2, 27), (8.8, 100), (14.5, 100), (281.8, 93)]  # como en a1-1600-r1-i1
+    assert reglas.coincide_con_pico(r, atrasos, picos)
+    assert not reglas.coincide_con_pico(r, atrasos, picos[:3])                # el segundo atraso no tiene pico
+    assert not reglas.coincide_con_pico(r, atrasos, [(8.8, 85), (281.8, 85)])  # 85 justo no es un pico
+    # Los bordes: 10 s antes o después del comienzo sí, y más lejos no, aunque el atraso siga.
+    largo = [(s, 5000) for s in range(50, 200)]
+    assert reglas.coincide_con_pico(r, largo, [(40, 90)]) and reglas.coincide_con_pico(r, largo, [(60, 90)])
+    assert not reglas.coincide_con_pico(r, largo, [(39.9, 90), (60.1, 90), (120, 99)])
+    # Con otro motivo de falla, o sin atraso, no alcanza con el pico.
+    assert not reglas.coincide_con_pico(corrida(generador={"atraso_max_ms": 4281}, faltan=1), atrasos, picos)
+    assert not reglas.coincide_con_pico(corrida(faltan=1), [], picos)
+
+
 def test_limite_de_notebook():
     assert reglas.limite_de_notebook(corrida()) == []
     assert reglas.limite_de_notebook(corrida(notebook={"cpu_por_minuto": [85, None, 85]})) == []

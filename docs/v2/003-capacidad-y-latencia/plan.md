@@ -87,6 +87,9 @@ La serie corre sola, en tandas. Después de la primera se frena para ver qué se
 | B2. Escalón y corte con el elegido | 2 | 25 min |
 | A3. Dos copias | 1 y 2 repeticiones | 30 min |
 
+Agregado del 31/12/2026: `a1-causa` repite 1.600 y busca el escalón que falla dos veces; `b1-20ms` completa 3 corridas de 100 y de 20 ms. Sus
+conclusiones van en archivos propios, y `serie.py` no vuelve a correr una tanda que ya tiene la suya. Orden: `a1-causa`, A2, A3 y `b1-20ms`.
+
 En total, unas 3 h 35 min si no se repite nada. A3 va última porque es lo primero que se recorta.
 
 ## Riesgos

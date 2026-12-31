@@ -16,16 +16,18 @@ Los commits los hace Santiago. Las marcadas con (S) son suyas.
 - [x] T09 `gofmt`, `go vet` y `go test ./...` sin errores.
 - [x] T10 Prueba corta de cada tipo de corrida, que no cuenta. Tiene que mostrar los tres tramos, el reparto entre copias y si `blkio` sirve
       para NATS (no sirve: se lee `/proc/1/io`).
-- [ ] T11 (S) Commit de condiciones, código y scripts, antes de medir.
+- [x] T11 (S) Commit de condiciones, código y scripts, antes de medir.
 
 ## Medición, 1 y 2/1
 
 - [ ] T12 (S) PC enchufada, sin suspensión ni otro uso, y sin otros contenedores en marcha.
-- [ ] T13 Tanda A1. Frenar y ver qué se agotó.
+- [x] T13 Tanda A1. Frenar y ver qué se agotó.
+- [ ] T13b Agregado del 31/12: repetir 1.600 y buscar el escalón que falla dos veces (`a1-causa`).
 - [ ] T14 Tanda A2.
-- [ ] T15 Tanda B1.
-- [ ] T16 Tanda B2.
+- [x] T15 Tanda B1.
+- [x] T16 Tanda B2. No se corrió: por la regla de B1 queda la espera de 100 ms.
 - [ ] T17 Tanda A3.
+- [ ] T17b Agregado del 31/12: 2 corridas más de 100 ms y de 20 ms (`b1-20ms`).
 
 ## Cierre, 3/1 (el 4/1 es margen)
 
