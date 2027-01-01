@@ -1,0 +1,35 @@
+{
+ "forma": "fases",
+ "por_segundo": 20,
+ "segundos": 60.015613714,
+ "cpu_cgroup_ns": 15020303100,
+ "vueltas": [
+  10875339402,
+  1054693449,
+  450459144
+ ],
+ "kernel": [
+  "CONFIG_POSIX_CPU_TIMERS_TASK_WORK=y",
+  "CONFIG_NO_HZ_COMMON=y",
+  "CONFIG_NO_HZ_IDLE=y",
+  "CONFIG_HIGH_RES_TIMERS=y",
+  "CONFIG_PERF_EVENTS=y",
+  "CONFIG_HZ=100"
+ ],
+ "go": "go1.27.4",
+ "cuota": 0.25,
+ "partes_verdaderas_pct": {
+  "trabajoA": 87.8,
+  "trabajoB": 8.5,
+  "trabajoC": 3.6
+ },
+ "cpu_cgroup_nucleos": 0.2503,
+ "cpu_perfil_s": 14.8,
+ "cobertura_pct": 98.5,
+ "partes_pct": {
+  "trabajoA": 79.7,
+  "trabajoB": 20.3,
+  "trabajoC": 0.0
+ },
+ "terminado": "2027-01-01T07:55:47"
+}

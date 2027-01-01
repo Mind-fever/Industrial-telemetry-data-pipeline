@@ -1,0 +1,9 @@
+{
+ "sin_conclusion": {
+  "1.0 CPU, 2400 ev/s": "en la prueba corta, corta-20270101-080204-10-2400-a20 registró 89.2 %",
+  "1.0 CPU, 600 ev/s": "nucleo-10-600-con-r1-i1 registró 86.7 %"
+ },
+ "reparto": {},
+ "cobertura_pct": {},
+ "altera": {}
+}

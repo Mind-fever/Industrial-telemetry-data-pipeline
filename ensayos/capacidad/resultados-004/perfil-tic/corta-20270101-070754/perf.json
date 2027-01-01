@@ -1,0 +1,19 @@
+{
+ "cpu_cgroup_ns": 10004415900,
+ "segundos": 40.0,
+ "cuota": 0.25,
+ "partes_verdaderas_pct": {
+  "trabajoA": 70.0,
+  "trabajoB": 20.0,
+  "trabajoC": 10.0
+ },
+ "cpu_cgroup_nucleos": 0.2501,
+ "cpu_perfil_s": 9.71,
+ "cobertura_pct": 97.1,
+ "partes_pct": {
+  "trabajoA": 70.1,
+  "trabajoB": 19.9,
+  "trabajoC": 10.0
+ },
+ "terminado": "2027-01-01T07:15:52"
+}

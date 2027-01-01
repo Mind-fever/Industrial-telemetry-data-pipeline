@@ -1,0 +1,6 @@
+01/01 08:05:26 corta-20270101-080204-025-2400-a100-i1: sostiene
+01/01 08:05:26 corta-20270101-080204-025-2400-a100: registró 48.0 %
+01/01 08:08:48 corta-20270101-080204-10-2400-a20-i1: sostiene
+01/01 08:08:48 corta-20270101-080204-10-2400-a20: registró 89.2 %
+01/01 08:14:31 nucleo-10-600-con-r1-i1: sostiene
+01/01 08:14:31 nucleo-10-600-con-r1-i1 registró 86.7 %: esa combinación queda sin conclusión y se sigue con las demás

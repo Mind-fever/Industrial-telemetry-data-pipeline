@@ -156,7 +156,7 @@ def concluir(c: dict[tuple, list[float]]) -> str:
     if todas(ratos, lambda x: x >= 90):
         return "Causa descartada: de a ratos a 100 también registra el 90 % o más."
     if todas(ratos, lambda x: 55 <= x <= 75) and todas(lento, lambda x: x >= 90):
-        return "Causa confirmada: es el tic del kernel. El núcleo se podría perfilar a 20 por segundo."
+        return "Causa confirmada en el programa chico: es el tic del kernel. Que el núcleo se pueda perfilar a 20 por segundo lo dice su propia cobertura, no esta."
     if todas(lento, lambda x: x < 90):
         return "El tic no alcanza como explicación: de a ratos a 20 tampoco llega al 90 %."
     return "No se concluye: los resultados no entran en ninguno de los criterios escritos antes."
@@ -179,7 +179,7 @@ def concluir_cuota(datos: dict[tuple, list[dict]], cuota: float) -> list[str]:
     out.append("La cuota sola ya hace perder muestras: pasa también sin parar." if max(s) < MINIMO else
                "La cuota sola no hace perder muestras: sin parar se registran todas." if min(s) >= MINIMO else "Sin parar a 100, las corridas no coinciden.")
     for f in FORMAS:
-        mal = por_que_no_sirve(d(f, LENTA))
+        mal = por_que_no_sirve(d(f, LENTA))  # solo se llega con la cuota llena en todas
         out.append(f"{FORMAS[f].capitalize()} a {LENTA}: " + (f"no sirve ({'; '.join(mal)})." if mal else "sirve."))
     return out
 

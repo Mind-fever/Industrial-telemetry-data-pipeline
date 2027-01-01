@@ -1,0 +1,93 @@
+{
+ "carpeta": "corta-20270101-070754",
+ "problemas": [],
+ "control_si": 99.3,
+ "perfiles_de_la_004": [
+  {
+   "nombre": "cpu-025-1600-con-r1-i1",
+   "cobertura_pct": 44.9
+  },
+  {
+   "nombre": "cpu-025-1600-con-r2-i1",
+   "cobertura_pct": 43.9
+  },
+  {
+   "nombre": "cpu-025-1600-con-r3-i1",
+   "cobertura_pct": 47.3
+  },
+  {
+   "nombre": "cpu-025-2400-con-r1-i1",
+   "cobertura_pct": 45.8
+  },
+  {
+   "nombre": "cpu-025-2400-con-r2-i1",
+   "cobertura_pct": 46.4
+  },
+  {
+   "nombre": "cpu-025-2400-con-r3-i1",
+   "cobertura_pct": 43.8
+  },
+  {
+   "nombre": "cpu-05-1600-con-r1-i1",
+   "cobertura_pct": 52.7
+  },
+  {
+   "nombre": "cpu-05-1600-con-r2-i1",
+   "cobertura_pct": 51.6
+  },
+  {
+   "nombre": "cpu-05-1600-con-r3-i1",
+   "cobertura_pct": 51.4
+  },
+  {
+   "nombre": "cpu-05-2400-con-r1-i1",
+   "cobertura_pct": 53.0
+  },
+  {
+   "nombre": "cpu-05-2400-con-r2-i1",
+   "cobertura_pct": 52.2
+  },
+  {
+   "nombre": "cpu-05-2400-con-r3-i1",
+   "cobertura_pct": 52.8
+  },
+  {
+   "nombre": "cpu-10-2400-con-r1-i1",
+   "cobertura_pct": 56.8
+  },
+  {
+   "nombre": "cpu-10-2400-con-r2-i1",
+   "cobertura_pct": 58.2
+  },
+  {
+   "nombre": "cpu-10-2400-con-r3-i1",
+   "cobertura_pct": 58.1
+  },
+  {
+   "nombre": "cpu-10-600-con-r1-i1",
+   "cobertura_pct": 57.2
+  },
+  {
+   "nombre": "cpu-10-600-con-r2-i1",
+   "cobertura_pct": 62.2
+  },
+  {
+   "nombre": "cpu-10-600-con-r3-i1",
+   "cobertura_pct": 55.3
+  }
+ ],
+ "a_20_con_cuota": {
+  "0.25": "sirve",
+  "0.5": "sirve"
+ },
+ "perf": {
+  "funciona": true,
+  "cobertura_pct": 97.1,
+  "partes_pct": {
+   "trabajoA": 70.1,
+   "trabajoB": 19.9,
+   "trabajoC": 10.0
+  },
+  "sirve": "sí"
+ }
+}

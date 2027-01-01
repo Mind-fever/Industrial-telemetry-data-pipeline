@@ -1,0 +1,296 @@
+influxdb init process in progress...
+ts=2027-01-01T11:08:52.255382Z lvl=info msg="InfluxDB starting" log_id=17WErMcl000 version=1.13.2 branch=unknown commit=64ccba8d279e45a625d6b94873209de7335ba6e5
+ts=2027-01-01T11:08:52.255439Z lvl=info msg="Go runtime" log_id=17WErMcl000 version=go1.26.10 maxprocs=2
+ts=2027-01-01T11:08:52.255446Z lvl=info msg="configured logger" log_id=17WErMcl001 format=auto level=info
+ts=2027-01-01T11:08:52.255454Z lvl=info msg="applied env var overrides" log_id=17WErMcl000 prefix=INFLUXDB vars=INFLUXDB_DATA_CACHE_MAX_MEMORY_SIZE,INFLUXDB_HTTP_BIND_ADDRESS,INFLUXDB_HTTP_HTTPS_ENABLED,INFLUXDB_HTTP_LOG_ENABLED,INFLUXDB_REPORTING_DISABLED
+ts=2027-01-01T11:08:52.255463Z lvl=warn msg="unmatched env vars in namespace; may be misspelled, unsupported by env var overrides, or removed in this version" log_id=17WErMcl000 prefix=INFLUXDB vars=INFLUXDB_DB,INFLUXDB_PR,INFLUXDB_PV,INFLUXDB_VERSION
+ts=2027-01-01T11:08:52.262410Z lvl=info msg="Starting TLS certificate monitor" log_id=17WErMcl000
+ts=2027-01-01T11:08:52.297932Z lvl=info msg="Using data dir" log_id=17WErMcl000 service=store path=/var/lib/influxdb/data
+ts=2027-01-01T11:08:52.298191Z lvl=info msg="Compaction settings" log_id=17WErMcl000 service=store max_concurrent_compactions=1 compact-throughput=50331648 compact-throughput-burst=50331648
+ts=2027-01-01T11:08:52.298238Z lvl=info msg="Open store (start)" log_id=17WErMcl000 service=store trace_id=17WErMnW000 op_name=tsdb_open op_event=start
+ts=2027-01-01T11:08:52.298274Z lvl=info msg="Open store (end)" log_id=17WErMcl000 service=store trace_id=17WErMnW000 op_name=tsdb_open op_event=end op_elapsed=0.038ms
+ts=2027-01-01T11:08:52.298329Z lvl=info msg="Registered certificate loader" log_id=17WErMcl000 usage=subscriber.client
+ts=2027-01-01T11:08:52.298389Z lvl=info msg="Loading TLS certificate (start)" log_id=17WErMcl000 service=subscriber usage=subscriber.client trace_id=17WErMnW001 op_name=tls_load_cert cert= key= usage=subscriber.client op_event=start
+ts=2027-01-01T11:08:52.298395Z lvl=info msg="Successfully loaded TLS certificate" log_id=17WErMcl000 service=subscriber usage=subscriber.client trace_id=17WErMnW001 op_name=tls_load_cert cert= key= usage=subscriber.client cert= key= serial=N/A
+ts=2027-01-01T11:08:52.298400Z lvl=info msg="Loading TLS certificate (end)" log_id=17WErMcl000 service=subscriber usage=subscriber.client trace_id=17WErMnW001 op_name=tls_load_cert cert= key= usage=subscriber.client op_event=end op_elapsed=0.013ms
+ts=2027-01-01T11:08:52.298420Z lvl=info msg="Opened service" log_id=17WErMcl000 service=subscriber
+ts=2027-01-01T11:08:52.298463Z lvl=info msg="Starting monitor service" log_id=17WErMcl000 service=monitor
+ts=2027-01-01T11:08:52.298468Z lvl=info msg="Registered diagnostics client" log_id=17WErMcl000 service=monitor name=build
+ts=2027-01-01T11:08:52.298471Z lvl=info msg="Registered diagnostics client" log_id=17WErMcl000 service=monitor name=runtime
+ts=2027-01-01T11:08:52.298473Z lvl=info msg="Registered diagnostics client" log_id=17WErMcl000 service=monitor name=network
+ts=2027-01-01T11:08:52.298480Z lvl=info msg="Registered diagnostics client" log_id=17WErMcl000 service=monitor name=system
+ts=2027-01-01T11:08:52.298483Z lvl=info msg="Registered diagnostics client" log_id=17WErMcl000 service=monitor name=stats
+ts=2027-01-01T11:08:52.298486Z lvl=info msg="Registered diagnostics client" log_id=17WErMcl000 service=monitor name=config
+ts=2027-01-01T11:08:52.298523Z lvl=info msg="Starting precreation service" log_id=17WErMcl000 service=shard-precreation check_interval=10m advance_period=30m
+ts=2027-01-01T11:08:52.298550Z lvl=info msg="Starting snapshot service" log_id=17WErMcl000 service=snapshot
+ts=2027-01-01T11:08:52.298558Z lvl=info msg="Starting continuous query service" log_id=17WErMcl000 service=continuous_querier
+ts=2027-01-01T11:08:52.298566Z lvl=info msg="Starting HTTP service" log_id=17WErMcl000 service=httpd authentication=false
+ts=2027-01-01T11:08:52.298575Z lvl=info msg="Registered certificate loader" log_id=17WErMcl000 usage=httpd.server
+ts=2027-01-01T11:08:52.298767Z lvl=info msg="Listening on HTTP" log_id=17WErMcl000 service=httpd addr=127.0.0.1:8086 https=false
+ts=2027-01-01T11:08:52.298818Z lvl=info msg="Starting retention policy enforcement service" log_id=17WErMcl000 service=retention check_interval=30m
+ts=2027-01-01T11:08:52.298968Z lvl=info msg="Storing statistics" log_id=17WErMcl000 service=monitor db_instance=_internal db_rp=monitor interval=10s
+ts=2027-01-01T11:08:52.299543Z lvl=info msg="Listening for signals" log_id=17WErMcl000
+ts=2027-01-01T11:08:52.981771Z lvl=info msg="Executing query" log_id=17WErMcl000 service=query query="CREATE DATABASE middleware"
+/init-influxdb.sh: ignoring /docker-entrypoint-initdb.d/*
+
+ts=2027-01-01T11:08:53.004504Z lvl=info msg="Signal received, initializing clean shutdown..." log_id=17WErMcl000
+ts=2027-01-01T11:08:53.004648Z lvl=info msg="Waiting for clean shutdown..." log_id=17WErMcl000
+ts=2027-01-01T11:08:53.004760Z lvl=info msg="Stopping TLS certificate monitor" log_id=17WErMcl000
+[tcp] 2027/01/01 11:08:53 tcp.Mux: Listener at 127.0.0.1:8088 failed failed to accept a connection, closing all listeners - accept tcp 127.0.0.1:8088: use of closed network connection
+ts=2027-01-01T11:08:53.005084Z lvl=info msg="Shutting down monitor service" log_id=17WErMcl000 service=monitor
+ts=2027-01-01T11:08:53.005105Z lvl=info msg="Listener closed" log_id=17WErMcl000 service=snapshot
+ts=2027-01-01T11:08:53.005176Z lvl=info msg="Terminating precreation service" log_id=17WErMcl000 service=shard-precreation
+ts=2027-01-01T11:08:53.005231Z lvl=info msg="Terminating continuous query service" log_id=17WErMcl000 service=continuous_querier
+ts=2027-01-01T11:08:53.005366Z lvl=info msg="Unregistered certificate loader" log_id=17WErMcl000 usage=httpd.server
+ts=2027-01-01T11:08:53.005383Z lvl=info msg="Closing retention policy enforcement service" log_id=17WErMcl000 service=retention
+ts=2027-01-01T11:08:53.005431Z lvl=info msg="Unregistered certificate loader" log_id=17WErMcl000 usage=subscriber.client
+ts=2027-01-01T11:08:53.005439Z lvl=info msg="Closed service" log_id=17WErMcl000 service=subscriber
+ts=2027-01-01T11:08:53.005500Z lvl=info msg="Server shutdown completed" log_id=17WErMcl000
+ts=2027-01-01T11:08:53.258676Z lvl=info msg="InfluxDB starting" log_id=17WErQYW000 version=1.13.2 branch=unknown commit=64ccba8d279e45a625d6b94873209de7335ba6e5
+ts=2027-01-01T11:08:53.258711Z lvl=info msg="Go runtime" log_id=17WErQYW000 version=go1.26.10 maxprocs=2
+ts=2027-01-01T11:08:53.258727Z lvl=info msg="configured logger" log_id=17WErQYW001 format=auto level=info
+ts=2027-01-01T11:08:53.258768Z lvl=info msg="applied env var overrides" log_id=17WErQYW000 prefix=INFLUXDB vars=INFLUXDB_DATA_CACHE_MAX_MEMORY_SIZE,INFLUXDB_HTTP_LOG_ENABLED,INFLUXDB_REPORTING_DISABLED
+ts=2027-01-01T11:08:53.258782Z lvl=warn msg="unmatched env vars in namespace; may be misspelled, unsupported by env var overrides, or removed in this version" log_id=17WErQYW000 prefix=INFLUXDB vars=INFLUXDB_DB,INFLUXDB_PR,INFLUXDB_PV,INFLUXDB_VERSION
+ts=2027-01-01T11:08:53.261015Z lvl=info msg="Starting TLS certificate monitor" log_id=17WErQYW000
+ts=2027-01-01T11:08:53.301289Z lvl=info msg="Using data dir" log_id=17WErQYW000 service=store path=/var/lib/influxdb/data
+ts=2027-01-01T11:08:53.301395Z lvl=info msg="Compaction settings" log_id=17WErQYW000 service=store max_concurrent_compactions=1 compact-throughput=50331648 compact-throughput-burst=50331648
+ts=2027-01-01T11:08:53.301418Z lvl=info msg="Open store (start)" log_id=17WErQYW000 service=store trace_id=17WErQiG000 op_name=tsdb_open op_event=start
+ts=2027-01-01T11:08:53.301502Z lvl=info msg="Open store (end)" log_id=17WErQYW000 service=store trace_id=17WErQiG000 op_name=tsdb_open op_event=end op_elapsed=0.087ms
+ts=2027-01-01T11:08:53.301620Z lvl=info msg="Registered certificate loader" log_id=17WErQYW000 usage=subscriber.client
+ts=2027-01-01T11:08:53.301649Z lvl=info msg="Loading TLS certificate (start)" log_id=17WErQYW000 service=subscriber usage=subscriber.client trace_id=17WErQiG001 op_name=tls_load_cert cert= key= usage=subscriber.client op_event=start
+ts=2027-01-01T11:08:53.301669Z lvl=info msg="Successfully loaded TLS certificate" log_id=17WErQYW000 service=subscriber usage=subscriber.client trace_id=17WErQiG001 op_name=tls_load_cert cert= key= usage=subscriber.client cert= key= serial=N/A
+ts=2027-01-01T11:08:53.301683Z lvl=info msg="Loading TLS certificate (end)" log_id=17WErQYW000 service=subscriber usage=subscriber.client trace_id=17WErQiG001 op_name=tls_load_cert cert= key= usage=subscriber.client op_event=end op_elapsed=0.038ms
+ts=2027-01-01T11:08:53.301727Z lvl=info msg="Opened service" log_id=17WErQYW000 service=subscriber
+ts=2027-01-01T11:08:53.301774Z lvl=info msg="Starting monitor service" log_id=17WErQYW000 service=monitor
+ts=2027-01-01T11:08:53.301784Z lvl=info msg="Registered diagnostics client" log_id=17WErQYW000 service=monitor name=build
+ts=2027-01-01T11:08:53.301790Z lvl=info msg="Registered diagnostics client" log_id=17WErQYW000 service=monitor name=runtime
+ts=2027-01-01T11:08:53.301795Z lvl=info msg="Registered diagnostics client" log_id=17WErQYW000 service=monitor name=network
+ts=2027-01-01T11:08:53.301806Z lvl=info msg="Registered diagnostics client" log_id=17WErQYW000 service=monitor name=system
+ts=2027-01-01T11:08:53.301810Z lvl=info msg="Registered diagnostics client" log_id=17WErQYW000 service=monitor name=stats
+ts=2027-01-01T11:08:53.301815Z lvl=info msg="Registered diagnostics client" log_id=17WErQYW000 service=monitor name=config
+ts=2027-01-01T11:08:53.301856Z lvl=info msg="Starting precreation service" log_id=17WErQYW000 service=shard-precreation check_interval=10m advance_period=30m
+ts=2027-01-01T11:08:53.301870Z lvl=info msg="Starting snapshot service" log_id=17WErQYW000 service=snapshot
+ts=2027-01-01T11:08:53.301878Z lvl=info msg="Starting continuous query service" log_id=17WErQYW000 service=continuous_querier
+ts=2027-01-01T11:08:53.301895Z lvl=info msg="Starting HTTP service" log_id=17WErQYW000 service=httpd authentication=false
+ts=2027-01-01T11:08:53.301981Z lvl=info msg="Registered certificate loader" log_id=17WErQYW000 usage=httpd.server
+ts=2027-01-01T11:08:53.302021Z lvl=info msg="Storing statistics" log_id=17WErQYW000 service=monitor db_instance=_internal db_rp=monitor interval=10s
+ts=2027-01-01T11:08:53.302093Z lvl=info msg="Listening on HTTP" log_id=17WErQYW000 service=httpd addr=[::]:8086 https=false
+ts=2027-01-01T11:08:53.302214Z lvl=info msg="Starting retention policy enforcement service" log_id=17WErQYW000 service=retention check_interval=30m
+ts=2027-01-01T11:08:53.302664Z lvl=info msg="Listening for signals" log_id=17WErQYW000
+ts=2027-01-01T11:09:10.032641Z lvl=info msg="loading changes (start)" log_id=17WErQYW000 engine=tsm1 trace_id=17WEsS40000 op_name="field indices" path=/var/lib/influxdb/data/_internal/monitor/1/fields.idxl op_event=start
+ts=2027-01-01T11:09:10.032685Z lvl=info msg="loading changes (end)" log_id=17WErQYW000 engine=tsm1 trace_id=17WEsS40000 op_name="field indices" path=/var/lib/influxdb/data/_internal/monitor/1/fields.idxl op_event=end op_elapsed=0.045ms
+ts=2027-01-01T11:09:10.038856Z lvl=info msg="saving field index changes (start)" log_id=17WErQYW000 engine=tsm1 trace_id=17WEsS5W000 op_name=MeasurementFieldSet op_event=start
+ts=2027-01-01T11:09:10.040198Z lvl=info msg="saving field index changes (end)" log_id=17WErQYW000 engine=tsm1 trace_id=17WEsS5W000 op_name=MeasurementFieldSet op_event=end op_elapsed=1.365ms
+ts=2027-01-01T11:09:13.717351Z lvl=info msg="loading changes (start)" log_id=17WErQYW000 engine=tsm1 trace_id=17WEsfTG000 op_name="field indices" path=/var/lib/influxdb/data/middleware/autogen/2/fields.idxl op_event=start
+ts=2027-01-01T11:09:13.717377Z lvl=info msg="loading changes (end)" log_id=17WErQYW000 engine=tsm1 trace_id=17WEsfTG000 op_name="field indices" path=/var/lib/influxdb/data/middleware/autogen/2/fields.idxl op_event=end op_elapsed=0.030ms
+ts=2027-01-01T11:09:13.724547Z lvl=info msg="saving field index changes (start)" log_id=17WErQYW000 engine=tsm1 trace_id=17WEsfV0000 op_name=MeasurementFieldSet op_event=start
+ts=2027-01-01T11:09:13.725911Z lvl=info msg="saving field index changes (end)" log_id=17WErQYW000 engine=tsm1 trace_id=17WEsfV0000 op_name=MeasurementFieldSet op_event=end op_elapsed=1.397ms
+ts=2027-01-01T11:09:20.005217Z lvl=info msg="saving field index changes (start)" log_id=17WErQYW000 engine=tsm1 trace_id=17WEt31G000 op_name=MeasurementFieldSet op_event=start
+ts=2027-01-01T11:09:20.007258Z lvl=info msg="saving field index changes (end)" log_id=17WErQYW000 engine=tsm1 trace_id=17WEt31G000 op_name=MeasurementFieldSet op_event=end op_elapsed=2.112ms
+ts=2027-01-01T11:09:22.895378Z lvl=info msg="saving field index changes (start)" log_id=17WErQYW000 engine=tsm1 trace_id=17WEtEJl000 op_name=MeasurementFieldSet op_event=start
+ts=2027-01-01T11:09:22.897074Z lvl=info msg="saving field index changes (end)" log_id=17WErQYW000 engine=tsm1 trace_id=17WEtEJl000 op_name=MeasurementFieldSet op_event=end op_elapsed=1.704ms
+ts=2027-01-01T11:09:27.010992Z lvl=info msg="saving field index changes (start)" log_id=17WErQYW000 engine=tsm1 trace_id=17WEtUOW000 op_name=MeasurementFieldSet op_event=start
+ts=2027-01-01T11:09:27.013126Z lvl=info msg="saving field index changes (end)" log_id=17WErQYW000 engine=tsm1 trace_id=17WEtUOW000 op_name=MeasurementFieldSet op_event=end op_elapsed=2.139ms
+ts=2027-01-01T11:09:33.627452Z lvl=info msg="saving field index changes (start)" log_id=17WErQYW000 engine=tsm1 trace_id=17WEttEl000 op_name=MeasurementFieldSet op_event=start
+ts=2027-01-01T11:09:33.631524Z lvl=info msg="saving field index changes (end)" log_id=17WErQYW000 engine=tsm1 trace_id=17WEttEl000 op_name=MeasurementFieldSet op_event=end op_elapsed=4.266ms
+ts=2027-01-01T11:14:18.795190Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT count(valor) FROM middleware.autogen.telemetria"
+ts=2027-01-01T11:14:18.817889Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-1'"
+ts=2027-01-01T11:14:18.827494Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-2'"
+ts=2027-01-01T11:14:18.857158Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-3'"
+ts=2027-01-01T11:14:18.865303Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-4'"
+ts=2027-01-01T11:14:18.873718Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-5'"
+ts=2027-01-01T11:14:18.881832Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-6'"
+ts=2027-01-01T11:14:18.903735Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-7'"
+ts=2027-01-01T11:14:18.911716Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-8'"
+ts=2027-01-01T11:14:18.919184Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-9'"
+ts=2027-01-01T11:14:18.950130Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-10'"
+ts=2027-01-01T11:14:18.957994Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-11'"
+ts=2027-01-01T11:14:18.966183Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-12'"
+ts=2027-01-01T11:14:18.996897Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-13'"
+ts=2027-01-01T11:14:19.028223Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-14'"
+ts=2027-01-01T11:14:19.060151Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-15'"
+ts=2027-01-01T11:14:19.068908Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-16'"
+ts=2027-01-01T11:14:19.080286Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-17'"
+ts=2027-01-01T11:14:19.109176Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-18'"
+ts=2027-01-01T11:14:19.120171Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-19'"
+ts=2027-01-01T11:14:19.153122Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-20'"
+ts=2027-01-01T11:14:19.184798Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-21'"
+ts=2027-01-01T11:14:19.215539Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-22'"
+ts=2027-01-01T11:14:19.226250Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-23'"
+ts=2027-01-01T11:14:19.236361Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-24'"
+ts=2027-01-01T11:14:19.261521Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-25'"
+ts=2027-01-01T11:14:19.292485Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-26'"
+ts=2027-01-01T11:14:19.324120Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-27'"
+ts=2027-01-01T11:14:19.334311Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-28'"
+ts=2027-01-01T11:14:19.346212Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-29'"
+ts=2027-01-01T11:14:19.356998Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-30'"
+ts=2027-01-01T11:14:19.386227Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-31'"
+ts=2027-01-01T11:14:19.417399Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-32'"
+ts=2027-01-01T11:14:19.427159Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-33'"
+ts=2027-01-01T11:14:19.450395Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-34'"
+ts=2027-01-01T11:14:19.481374Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-35'"
+ts=2027-01-01T11:14:19.492045Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-36'"
+ts=2027-01-01T11:14:19.504120Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-37'"
+ts=2027-01-01T11:14:19.516417Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-38'"
+ts=2027-01-01T11:14:19.543649Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-39'"
+ts=2027-01-01T11:14:19.574783Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-40'"
+ts=2027-01-01T11:14:19.583942Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-41'"
+ts=2027-01-01T11:14:19.605183Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-42'"
+ts=2027-01-01T11:14:19.614904Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-43'"
+ts=2027-01-01T11:14:19.636505Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-44'"
+ts=2027-01-01T11:14:19.668753Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-45'"
+ts=2027-01-01T11:14:19.679923Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-46'"
+ts=2027-01-01T11:14:19.689861Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-47'"
+ts=2027-01-01T11:14:19.715330Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-48'"
+ts=2027-01-01T11:14:19.746032Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-49'"
+ts=2027-01-01T11:14:19.777699Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-50'"
+ts=2027-01-01T11:14:19.787882Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-51'"
+ts=2027-01-01T11:14:19.808182Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-52'"
+ts=2027-01-01T11:14:19.839633Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-53'"
+ts=2027-01-01T11:14:19.849642Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-54'"
+ts=2027-01-01T11:14:19.860795Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-55'"
+ts=2027-01-01T11:14:19.870717Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-56'"
+ts=2027-01-01T11:14:19.881921Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-57'"
+ts=2027-01-01T11:14:19.917669Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-58'"
+ts=2027-01-01T11:14:19.929181Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-59'"
+ts=2027-01-01T11:14:19.963651Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-60'"
+ts=2027-01-01T11:14:19.994377Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-61'"
+ts=2027-01-01T11:14:20.026086Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-62'"
+ts=2027-01-01T11:14:20.038012Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-63'"
+ts=2027-01-01T11:14:20.071728Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-64'"
+ts=2027-01-01T11:14:20.102578Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-65'"
+ts=2027-01-01T11:14:20.133518Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-66'"
+ts=2027-01-01T11:14:20.143549Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-67'"
+ts=2027-01-01T11:14:20.155053Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-68'"
+ts=2027-01-01T11:14:20.166015Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-69'"
+ts=2027-01-01T11:14:20.195651Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-70'"
+ts=2027-01-01T11:14:20.227026Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-71'"
+ts=2027-01-01T11:14:20.259161Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-72'"
+ts=2027-01-01T11:14:20.269761Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-73'"
+ts=2027-01-01T11:14:20.304970Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-74'"
+ts=2027-01-01T11:14:20.336788Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-75'"
+ts=2027-01-01T11:14:20.347053Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-76'"
+ts=2027-01-01T11:14:20.367613Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-77'"
+ts=2027-01-01T11:14:20.398566Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-78'"
+ts=2027-01-01T11:14:20.409328Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-79'"
+ts=2027-01-01T11:14:20.421789Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-80'"
+ts=2027-01-01T11:14:20.436928Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-81'"
+ts=2027-01-01T11:14:20.447663Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-82'"
+ts=2027-01-01T11:14:20.475153Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-83'"
+ts=2027-01-01T11:14:20.485191Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-84'"
+ts=2027-01-01T11:14:20.506250Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-85'"
+ts=2027-01-01T11:14:20.517102Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-86'"
+ts=2027-01-01T11:14:20.528492Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-87'"
+ts=2027-01-01T11:14:20.552021Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-88'"
+ts=2027-01-01T11:14:20.568104Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-89'"
+ts=2027-01-01T11:14:20.597947Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-90'"
+ts=2027-01-01T11:14:20.608352Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-91'"
+ts=2027-01-01T11:14:20.620015Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-92'"
+ts=2027-01-01T11:14:20.644545Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-93'"
+ts=2027-01-01T11:14:20.675671Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-94'"
+ts=2027-01-01T11:14:20.687578Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-95'"
+ts=2027-01-01T11:14:20.698450Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-96'"
+ts=2027-01-01T11:14:20.710894Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-97'"
+ts=2027-01-01T11:14:20.737438Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-98'"
+ts=2027-01-01T11:14:20.768843Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-99'"
+ts=2027-01-01T11:14:20.779414Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-100'"
+ts=2027-01-01T11:14:20.799217Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-101'"
+ts=2027-01-01T11:14:20.810260Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-102'"
+ts=2027-01-01T11:14:20.821018Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-103'"
+ts=2027-01-01T11:14:20.832770Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-104'"
+ts=2027-01-01T11:14:20.860879Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-105'"
+ts=2027-01-01T11:14:20.892007Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-106'"
+ts=2027-01-01T11:14:20.922965Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-107'"
+ts=2027-01-01T11:14:20.954101Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-108'"
+ts=2027-01-01T11:14:20.985132Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-109'"
+ts=2027-01-01T11:14:21.016482Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-110'"
+ts=2027-01-01T11:14:21.048214Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-111'"
+ts=2027-01-01T11:14:21.079422Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-112'"
+ts=2027-01-01T11:14:21.098534Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-113'"
+ts=2027-01-01T11:14:21.126274Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-114'"
+ts=2027-01-01T11:14:21.136449Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-115'"
+ts=2027-01-01T11:14:21.157068Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-116'"
+ts=2027-01-01T11:14:21.189100Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-117'"
+ts=2027-01-01T11:14:21.199360Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-118'"
+ts=2027-01-01T11:14:21.210313Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-119'"
+ts=2027-01-01T11:14:21.220485Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-120'"
+ts=2027-01-01T11:14:21.251360Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-121'"
+ts=2027-01-01T11:14:21.260743Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-122'"
+ts=2027-01-01T11:14:21.271179Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-123'"
+ts=2027-01-01T11:14:21.298164Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-124'"
+ts=2027-01-01T11:14:21.307724Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-125'"
+ts=2027-01-01T11:14:21.318226Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-126'"
+ts=2027-01-01T11:14:21.330188Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-127'"
+ts=2027-01-01T11:14:21.360338Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-128'"
+ts=2027-01-01T11:14:21.370083Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-129'"
+ts=2027-01-01T11:14:21.390781Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-130'"
+ts=2027-01-01T11:14:21.400625Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-131'"
+ts=2027-01-01T11:14:21.421683Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-132'"
+ts=2027-01-01T11:14:21.453278Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-133'"
+ts=2027-01-01T11:14:21.484440Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-134'"
+ts=2027-01-01T11:14:21.515557Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-135'"
+ts=2027-01-01T11:14:21.525219Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-136'"
+ts=2027-01-01T11:14:21.535953Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-137'"
+ts=2027-01-01T11:14:21.562511Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-138'"
+ts=2027-01-01T11:14:21.594020Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-139'"
+ts=2027-01-01T11:14:21.624486Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-140'"
+ts=2027-01-01T11:14:21.655827Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-141'"
+ts=2027-01-01T11:14:21.687020Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-142'"
+ts=2027-01-01T11:14:21.717377Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-143'"
+ts=2027-01-01T11:14:21.726282Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-144'"
+ts=2027-01-01T11:14:21.748941Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-145'"
+ts=2027-01-01T11:14:21.758184Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-146'"
+ts=2027-01-01T11:14:21.767250Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-147'"
+ts=2027-01-01T11:14:21.775199Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-148'"
+ts=2027-01-01T11:14:21.784437Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-149'"
+ts=2027-01-01T11:14:21.811529Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-150'"
+ts=2027-01-01T11:14:21.842393Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-151'"
+ts=2027-01-01T11:14:21.873635Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-152'"
+ts=2027-01-01T11:14:21.904609Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-153'"
+ts=2027-01-01T11:14:21.936276Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-154'"
+ts=2027-01-01T11:14:21.967463Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-155'"
+ts=2027-01-01T11:14:21.976383Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-156'"
+ts=2027-01-01T11:14:21.999025Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-157'"
+ts=2027-01-01T11:14:22.029712Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-158'"
+ts=2027-01-01T11:14:22.060816Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-159'"
+ts=2027-01-01T11:14:22.074449Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-160'"
+ts=2027-01-01T11:14:22.088437Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-161'"
+ts=2027-01-01T11:14:22.098861Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-162'"
+ts=2027-01-01T11:14:22.123278Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-163'"
+ts=2027-01-01T11:14:22.135616Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-164'"
+ts=2027-01-01T11:14:22.169117Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-165'"
+ts=2027-01-01T11:14:22.199753Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-166'"
+ts=2027-01-01T11:14:22.211425Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-167'"
+ts=2027-01-01T11:14:22.231262Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-168'"
+ts=2027-01-01T11:14:22.262348Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-169'"
+ts=2027-01-01T11:14:22.293117Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-170'"
+ts=2027-01-01T11:14:22.302560Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-171'"
+ts=2027-01-01T11:14:22.323745Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-172'"
+ts=2027-01-01T11:14:22.353868Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-173'"
+ts=2027-01-01T11:14:22.361673Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-174'"
+ts=2027-01-01T11:14:22.369184Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-175'"
+ts=2027-01-01T11:14:22.377732Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-176'"
+ts=2027-01-01T11:14:22.384712Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-177'"
+ts=2027-01-01T11:14:22.415406Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-178'"
+ts=2027-01-01T11:14:22.422814Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-179'"
+ts=2027-01-01T11:14:22.446558Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-180'"
+ts=2027-01-01T11:14:22.477949Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-181'"
+ts=2027-01-01T11:14:22.509740Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-182'"
+ts=2027-01-01T11:14:22.541247Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-183'"
+ts=2027-01-01T11:14:22.572526Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-184'"
+ts=2027-01-01T11:14:22.578975Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-185'"
+ts=2027-01-01T11:14:22.603528Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-186'"
+ts=2027-01-01T11:14:22.634333Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-187'"
+ts=2027-01-01T11:14:22.664850Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-188'"
+ts=2027-01-01T11:14:22.671024Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-189'"
+ts=2027-01-01T11:14:22.696625Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-190'"
+ts=2027-01-01T11:14:22.727740Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-191'"
+ts=2027-01-01T11:14:22.758417Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-192'"
+ts=2027-01-01T11:14:22.764899Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-193'"
+ts=2027-01-01T11:14:22.789546Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-194'"
+ts=2027-01-01T11:14:22.797573Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-195'"
+ts=2027-01-01T11:14:22.820325Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-196'"
+ts=2027-01-01T11:14:22.836129Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-197'"
+ts=2027-01-01T11:14:22.851828Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-198'"
+ts=2027-01-01T11:14:22.858221Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-199'"
+ts=2027-01-01T11:14:22.883455Z lvl=info msg="Executing query" log_id=17WErQYW000 service=query query="SELECT valor, variable FROM middleware.autogen.telemetria WHERE fuente = 'carga-01' AND activo = 'carga-200'"

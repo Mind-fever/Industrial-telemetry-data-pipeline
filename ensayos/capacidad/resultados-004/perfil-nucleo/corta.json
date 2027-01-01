@@ -1,0 +1,9 @@
+{
+ "cobertura_pct": {
+  "corta-20270101-080204-025-2400-a100": 48.0,
+  "corta-20270101-080204-10-2400-a20": 89.2
+ },
+ "sin_conclusion": {
+  "1.0 CPU, 2400 ev/s": "en la prueba corta, corta-20270101-080204-10-2400-a20 registró 89.2 %"
+ }
+}
