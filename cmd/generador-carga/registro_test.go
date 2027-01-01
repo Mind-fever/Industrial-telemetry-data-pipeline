@@ -98,3 +98,21 @@ func TestReparto(t *testing.T) {
 		t.Fatal("se aceptó un reparto que no existe")
 	}
 }
+
+// Si el sistema se traba, el generador no termina: al detenerlo tiene que quedar
+// lo de cada segundo, y ningún resumen que parezca el de una corrida completa.
+func TestCortarEscribeLosSegundosSinResumen(t *testing.T) {
+	inicio := time.Now()
+	r := nuevoRegistro(inicio, 4)
+	r.envio(inicio.Add(2*time.Second), 0, 1)
+	var lineas []any
+	r.cortar(func(v any) { lineas = append(lineas, v) })
+	if len(lineas) != 3 {
+		t.Fatalf("escribió %d líneas y eran 3 segundos", len(lineas))
+	}
+	for i, l := range lineas {
+		if s, ok := l.(*segundo); !ok || s.Segundo != i {
+			t.Errorf("línea %d: %+v", i, l)
+		}
+	}
+}

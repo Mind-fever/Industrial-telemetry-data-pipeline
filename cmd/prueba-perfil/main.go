@@ -15,6 +15,9 @@
 //	POR_SEG   muestras por segundo que pide el perfil (por defecto 100, lo de
 //	          Go). Con 0 no se perfila: lo mira perf desde afuera
 //	SEGUNDOS  cuánto dura la medición (por defecto 60)
+//	ANTES     segundos que espera quieto antes de medir, y DESPUES, los que sigue
+//	DESPUES   vivo al terminar (por defecto 0). Son para perf: tiene que
+//	          engancharse antes, y leer los nombres del programa después
 package main
 
 import (
@@ -41,12 +44,16 @@ const (
 	// CPU del contenedor en nanosegundos, en el cgroup v1 de Docker Desktop.
 	rutaCPU    = "/sys/fs/cgroup/cpuacct/cpuacct.usage"
 	rutaKernel = "/proc/config.gz"
+	// El reloj que también usa perf: dice qué parte de lo que grabó es la medida.
+	rutaUptime = "/proc/uptime"
 )
 
 type resultado struct {
 	Forma       string   `json:"forma"`
 	PorSegundo  int      `json:"por_segundo"`
 	Segundos    float64  `json:"segundos"`
+	DesdeUptime float64  `json:"desde_uptime"`
+	HastaUptime float64  `json:"hasta_uptime"`
 	CPUCgroupNs int64    `json:"cpu_cgroup_ns"`
 	Vueltas     [3]int64 `json:"vueltas"` // las de cada función: el reparto verdadero
 	Kernel      []string `json:"kernel"`  // el tic y lo que cambia cómo se cuenta
@@ -64,13 +71,23 @@ func main() {
 	if segundos == 0 {
 		log.Fatal("SEGUNDOS tiene que ser mayor que cero")
 	}
+	time.Sleep(time.Duration(entero("ANTES", 0)) * time.Second)
 	runtime.GOMAXPROCS(hilos)
 	vueltas := vueltasPorMs()
+	var horas []float64 // una por cada lectura de la CPU: al empezar y al terminar
 	r, err := medir(func(fin <-chan struct{}) { f.gastar(vueltas, fin) }, f.goroutines, porSeg, time.Duration(segundos)*time.Second,
-		func() (int64, error) { return leerCPU(rutaCPU) })
+		func() (int64, error) {
+			h, err := leerUptime(rutaUptime)
+			if err != nil {
+				return 0, err
+			}
+			horas = append(horas, h)
+			return leerCPU(rutaCPU)
+		})
 	if err != nil {
 		log.Fatal(err)
 	}
+	r.DesdeUptime, r.HastaUptime = horas[0], horas[1]
 	r.Forma, r.Go = forma, runtime.Version()
 	if r.Kernel, err = opcionesDelKernel(rutaKernel); err != nil {
 		log.Fatal(err)
@@ -78,6 +95,7 @@ func main() {
 	if err := json.NewEncoder(os.Stdout).Encode(r); err != nil {
 		log.Fatal(err)
 	}
+	time.Sleep(time.Duration(entero("DESPUES", 0)) * time.Second)
 }
 
 func entero(nombre string, defecto int) int {
@@ -270,6 +288,15 @@ func leerCPU(ruta string) (int64, error) {
 		return 0, err
 	}
 	return strconv.ParseInt(strings.TrimSpace(string(b)), 10, 64)
+}
+
+func leerUptime(ruta string) (float64, error) {
+	b, err := os.ReadFile(ruta)
+	if err != nil {
+		return 0, err
+	}
+	primero, _, _ := strings.Cut(string(b), " ")
+	return strconv.ParseFloat(primero, 64)
 }
 
 var opciones = regexp.MustCompile(`(?m)^CONFIG_(?:HZ|NO_HZ\w*|HIGH_RES_TIMERS|POSIX_CPU_TIMERS_TASK_WORK|PERF_EVENTS)=\S+$`)

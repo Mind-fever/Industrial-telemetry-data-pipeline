@@ -102,10 +102,8 @@ func causaDelAtraso(ss []segundo, enParalelo int) string {
 	return ""
 }
 
-func (r *registro) volcar(escribir func(any), enviados, previstos int, finEnvio time.Duration) {
-	r.mu.Lock()
-	defer r.mu.Unlock()
-	atraso := 0.0
+// volcarSegundos escribe lo de cada segundo y cada reintento. Con el mutex tomado.
+func (r *registro) volcarSegundos(escribir func(any)) (atraso float64) {
 	for i := range r.segundos {
 		s := &r.segundos[i]
 		atraso = max(atraso, s.AtrasoMaxMs)
@@ -118,6 +116,20 @@ func (r *registro) volcar(escribir func(any), enviados, previstos int, finEnvio 
 	for _, d := range r.detalle {
 		escribir(d)
 	}
+	return atraso
+}
+
+// cortar escribe lo que haya, sin resumen: el generador no llegó a terminar. No
+// suelta el mutex, porque después de esto el proceso termina.
+func (r *registro) cortar(escribir func(any)) {
+	r.mu.Lock()
+	r.volcarSegundos(escribir)
+}
+
+func (r *registro) volcar(escribir func(any), enviados, previstos int, finEnvio time.Duration) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	atraso := r.volcarSegundos(escribir)
 	escribir(map[string]any{
 		"enviados": enviados, "previstos": previstos, "rechazadas": r.rechazadas,
 		"reintentos": r.reintentos, "motivos": r.motivos,

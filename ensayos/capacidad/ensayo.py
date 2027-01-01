@@ -132,7 +132,7 @@ class Sistema:
         return r.stdout
 
     def bajar(self) -> None:
-        subprocess.run(["docker", "rm", "-f", AUXILIAR, PERFILADOR], capture_output=True, timeout=60)
+        subprocess.run(["docker", "rm", "-f", AUXILIAR, PERFILADOR, f"{PROYECTO}-perf", f"{PROYECTO}-testigo"], capture_output=True, timeout=60)
         self.compose("down", "-v", "--remove-orphans")
 
     def contenedores(self) -> list[dict]:
@@ -383,12 +383,14 @@ def escrituras(log: str, desde: float, hasta: float) -> dict:
 def correr(nombre: str, tipo: str, carga: int | str, segundos: int, espera: int = 100, cambios: dict[str, str] | None = None, copias: int = 1,
            reparto: str = "dns", base: str = "influx", raiz: Path = RESULTADOS, minuto: int = 60, descarte: int = 20,
            corte: tuple[int, int, int] | None = None, paralelo: int = 64, perfil: int = 0, cpu_desde: int | None = None,
-           imagen: str = "", perfil_por_seg: int = 0) -> dict:
+           imagen: str = "", perfil_por_seg: int = 0, al_lado=None, evento_de_mas: bool = False) -> dict:
     """tipo: capacidad, latencia o corte (antes, detenida, después; en segundos). minuto se achica solo en la prueba corta.
 
     De docs/v2/004: paralelo son los lugares del generador; perfil, los segundos de perfil de CPU del núcleo, que empieza al terminar el
     descarte; cpu_desde, el segundo desde el que se mide la CPU; imagen, la del núcleo, si no es la recién construida;
-    perfil_por_seg, las muestras por segundo del perfil (0: las 100 de Go)."""
+    perfil_por_seg, las muestras por segundo del perfil (0: las 100 de Go).
+
+    De docs/v2/005: al_lado crea lo que acompaña a la corrida (perf.AlLado); evento_de_mas compara además contra uno que nunca se envió."""
     if ajenos():
         raise SystemExit(f"hay otros contenedores en marcha: {', '.join(ajenos())}. Detenelos antes de medir.")
     con_adaptadores = carga == "adaptadores"
@@ -405,7 +407,7 @@ def correr(nombre: str, tipo: str, carga: int | str, segundos: int, espera: int 
     s.env |= {"ESPERA_LOTE": f"{espera}ms", "SERIES": str(r["carga"]), "SEGUNDOS": str(segundos), "REPARTO": reparto, "EN_PARALELO": str(paralelo),
               "PPROF_ESCUCHA": PPROF if perfil else "", "PPROF_POR_SEGUNDO": str(perfil_por_seg or "")} | ({"NUCLEO_IMAGEN": imagen} if imagen else {})
     mapeos = Path(tempfile.mkdtemp(prefix="v2-capacidad-"))
-    o = None
+    o = lado = None
     try:
         if not con_adaptadores:
             escribir_mapeo(mapeos, carga)
@@ -425,6 +427,8 @@ def correr(nombre: str, tipo: str, carga: int | str, segundos: int, espera: int 
         else:
             s.compose("up", "-d", "--no-build", "--no-deps", "generador")
             t0 = _inicio_del_generador(s)
+            if al_lado:
+                lado = al_lado(carpeta, t0, segundos)
             lat0 = _latencias_en(t0 + descarte)
             disco0 = _disco(s, tipo)
             perfilado = _intentar(r, "perfil del núcleo", lambda: _perfilar(carpeta, perfil)) if perfil else None
@@ -438,6 +442,8 @@ def correr(nombre: str, tipo: str, carga: int | str, segundos: int, espera: int 
             inspeccion = s.contenedores()
         o.cerrar()
         o.guardar(carpeta, t0)
+        if lado:
+            r["al_lado"] = _intentar(r, "lo que acompaña a la corrida", lado.cerrar)
         r["contenedores"] = resumir_contenedores(o.cgroup, inspeccion, o.nombres, t0 + (min(descarte, segundos / 4) if cpu_desde is None else cpu_desde), fin)
         r["cpu_total"] = round(sum(c.get("cpu_nucleos", 0) for c in r["contenedores"].values()), 4)
         if not con_adaptadores and perfilado:
@@ -466,6 +472,10 @@ def correr(nombre: str, tipo: str, carga: int | str, segundos: int, espera: int 
             g = r["generador"]
             comparacion = _intentar(r, "comparación con la base", lambda: comparar(s.base.leer, s.base.cantidad(), int(g["inicio_ns"]), carga, g["enviados"]))
             r |= comparacion or {}
+            if evento_de_mas:
+                # El control que tiene que dar que no: si se espera uno que nunca se envió, tiene que faltar ese y ninguno más.
+                x = comparar(s.base.leer, s.base.cantidad(), int(g["inicio_ns"]), carga, g["enviados"] + 1)
+                r["control_evento_de_mas"] = {k: x[k] for k in ("faltan", "sobran", "valor_distinto")}
         if copias > 1:
             s.compose("stop", "nucleo")  # al detenerse escribe sus contadores finales
             partes = [ultimos_contadores(_log(c), "recibidas").get("recibidas", 0) for c in s.contenedores() if servicio_de(c) == "nucleo"]
@@ -484,6 +494,8 @@ def correr(nombre: str, tipo: str, carga: int | str, segundos: int, espera: int 
         print(f"{nombre}: {r['estado']}" + "".join(f"\n    {m}" for m in r["motivos"]), flush=True)
         return r
     finally:
+        if lado:
+            lado.soltar()
         if o and not o.fin.is_set():
             o.cerrar()
         s.bajar()
@@ -601,6 +613,7 @@ def _esperar_generador(s: Sistema, r: dict, carpeta: Path, fin: float) -> None:
         r["generador_termino"] = True
     except subprocess.TimeoutExpired:
         r["generador_termino"] = False
+        docker("stop", "-t", "10", f"{PROYECTO}-generador-1")  # al detenerlo escribe lo de cada segundo
     lineas = _lineas_del_generador(s)
     (carpeta / "generador.jsonl").write_text("\n".join(json.dumps(x, ensure_ascii=False) for x in lineas) + "\n", encoding="utf-8")
     r["generador"] = lineas[0] | lineas[-1] if "enviados" in lineas[-1] else None

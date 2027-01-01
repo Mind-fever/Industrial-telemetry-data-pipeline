@@ -1,6 +1,6 @@
 # 005. Por qué se frenó NATS
 
-**Sin aprobar.** Nada de esto está programado ni medido. Las condiciones se fijan antes de medir y no se cambian al ver los resultados. Sigue a la
+**Programada, sin medir.** Están aprobadas la programación y la prueba corta. La noche se aprueba después de ver los controles. Las condiciones se fijan antes de medir y no se cambian al ver los resultados. Sigue a la
 [004](../004-limite-cpu-y-corte/resultados.md), donde una de 3 corridas a 2.400 ev/s falló porque NATS dejó de confirmar por unos segundos, y el [método](../metodo.md) de la v2.
 
 ## Pregunta
@@ -33,6 +33,36 @@ deja de confirmar.
 | Que las pasadas vayan pegadas, porque la memoria viva está cerca del límite | El registro: sí |
 | Que las goroutines que atienden publicaciones queden esperando: Go las obliga a ayudar al recolector cuando piden memoria | En parte. perf dice cuánta CPU se fue en esa ayuda, no cuál goroutine esperó |
 
+### La otra explicación: la máquina lenta
+
+En la 004, el mismo trabajo llegó a costar casi 3 veces más CPU dentro de una corrida. Si la máquina se pone lenta justo ahí, NATS no llega con su cuota, y el recolector, que también cuesta más, aparece gastando mucho. **Un
+freno así se le cargaría al recolector sin que sea la causa.**
+
+Para separarlo hay un **testigo de velocidad**: un programa aparte que hace siempre la misma cuenta, de 1 ms, cinco veces por segundo, y anota cuánto tardó. Va en todas las corridas. Puede gastar hasta 0,02 núcleos: si gasta
+más, la corrida no vale.
+
+| El testigo en el freno, contra los tramos sanos de la misma corrida | Qué se hace |
+|---|---|
+| Tardó más de 1,25 veces la mediana, **y** más que en el 90 % de los tramos sanos | **"Pudo ser la máquina".** Ese freno no se le carga al recolector, gaste lo que gaste |
+| Otra cosa | La máquina no lo explica. Se sigue con el recolector |
+| Faltan datos del testigo | No se sabe |
+
+El 1,25 es el de la regla de [velocidad](../metodo.md#comparar-la-cpu-de-dos-corridas). Lo segundo está porque, si la máquina anda así de lenta muchas veces y NATS no se frena, esa lentitud sola no alcanza. Se informa cuántos tramos
+sanos fueron igual de lentos.
+
+**Lo que el testigo no ve:** corre en un procesador y NATS en otro. Si se pone lento solo el de NATS, no se entera. No se cambia el plan de energía de la PC.
+
+### El ciclo de 15 segundos
+
+En la 003 y la 004, cada 15 s justos la máquina parece andar más lenta durante 3 a 4 s. Se ve en lo que tarda en responder el núcleo. **Se miró si el freno de la 004 cae ahí:**
+
+- Antes del freno, lo lento caía en los segundos 4 a 7 de cada vuelta. El siguiente tocaba en el 304.
+- Los envíos empezaron a bajar en el **302**, dos segundos antes. O sea que **el freno no empezó con el ciclo,** pero siguió mientras pasaba. Pudo agravarlo.
+- Después del freno, el ciclo quedó corrido: pasó a los segundos 0 a 3. Lo que lo causa depende del ensayo, no de un reloj de la PC. Qué es, no se sabe.
+- Hay otro cada 60 s. El último terminó en el segundo 300, dos antes del freno.
+
+Con un solo freno no se puede decir más: lo lento ocupa casi un tercio del tiempo, y caer cerca por azar es fácil. La 005 anota en qué punto del ciclo empieza cada freno. **Se informa y no decide:** para eso está el testigo.
+
 ### Qué es un freno
 
 Un tramo entre dos lecturas del cgroup, de unos 5 s, desde el segundo 20, en el que pasan **las dos cosas**:
@@ -42,6 +72,9 @@ Un tramo entre dos lecturas del cgroup, de unos 5 s, desde el segundo 20, en el 
 
 Lo segundo se calcula con los envíos por segundo de `generador.jsonl`: los que tendrían que haber salido menos los que salieron, sobre la carga. **No se usa el atraso que anota el generador, porque se anota
 al enviar.** En el medio del freno de la 004 no salía nada, y ese atraso dice 0 en los segundos 306 a 309. Lo que faltaba salir ya iba por 6,5 s.
+
+**Si NATS se traba más de 30 s,** el generador deja de enviar y la corrida sigue contando: los segundos sin envíos valen como "no salió nada". Lo mismo si no llega a terminar: al detenerlo escribe lo de cada segundo. Sin
+eso, los peores frenos serían los únicos que no cuentan.
 
 Una corrida cuenta una sola vez, aunque tenga varios. Se cuenta el freno y no la falla, porque la pregunta es por el freno. Las fallas se informan aparte, con las reglas de la 004.
 
@@ -55,21 +88,24 @@ Contra las 72 corridas guardadas que tienen los dos datos, esta definición marc
 
 ### Qué se suma del recolector
 
-La CPU del recolector tiene tres partes. Se informan siempre por separado.
+La CPU del recolector tiene cuatro partes. Se informan siempre por separado.
 
 | Parte | Qué es | Entra en el 25 % de Go | Entra en la cuenta |
 |---|---|---|---|
 | Ayuda | Las goroutines de NATS, obligadas a colaborar al pedir memoria | No | Sí |
 | Fondo | Los hilos dedicados al recolector | Sí | Sí |
 | Ocioso | El recolector usando hilos de Go que no tenían otra cosa que hacer | No | **Sí** |
+| Resto | Barrer lo que ya no se usa y devolver memoria al sistema. Cerca del límite, Go lo hace más seguido | No | Sí |
 
 **El ocioso entra porque gasta la misma cuota.** Go cree que esos hilos están libres, pero con una cuota de 0,50 lo que gastan ahora falta en los próximos milisegundos. Go tampoco lo cuenta cuando
 limita al recolector.
 
-**La cuenta es CPU de verdad:** las muestras de perf que cayeron en el recolector, sobre todas las de NATS en ese tramo. Con medio núcleo y 200 por segundo son unas 500 por tramo, y un 40 % tiene un error de 4 a 6 puntos.
-Las tres partes se distinguen por la función de Go en la que cae cada muestra.
+**La cuenta es CPU de verdad:** las muestras de perf que cayeron en el recolector, sobre todas las de NATS en ese tramo. Con medio núcleo y 210 por segundo son unas 500 por tramo, y un 40 % tiene un error de 4 a 6 puntos.
 
-**No se usa el tiempo que anota el registro de Go.** Lo mide con el reloj: con NATS frenado, o con 12 hilos peleando por medio núcleo, una pasada parece gastar muchas veces lo que gastó.
+**El fondo y el ocioso, perf los ve juntos,** porque el compilador de Go los dejó en la misma función. Cuánto es de cada uno sale de la proporción que anota el registro para las pasadas de ese rato. Es menos exacto que lo
+demás, y solo decide si se dice "sobre todo el ocioso". El total no depende de eso.
+
+**El total no usa el tiempo que anota el registro de Go.** Lo mide con el reloj: con NATS frenado, o con 12 hilos peleando por medio núcleo, una pasada parece gastar muchas veces lo que gastó.
 
 ### Qué confirma y qué descarta
 
@@ -77,17 +113,22 @@ Son dos pruebas distintas y hacen falta las dos.
 
 **1. Qué hacía el recolector durante cada freno.**
 
-| Lo que muestran perf y el registro | Qué dice de ese freno |
+Se miran de arriba hacia abajo y vale la primera que se cumpla. Los tramos seguidos de un mismo freno se juntan.
+
+| Lo que muestran perf, el testigo y el registro | Qué dice de ese freno |
 |---|---|
-| El recolector se llevó el 40 % o más de la CPU de NATS, **y por lo menos el doble** que en los tramos sanos de esa misma corrida, y el límite de memoria estaba actuando | Fue el recolector |
+| perf registró menos del 80 % o más del 120 % de la CPU de ese freno, o tiene menos de 50 muestras | No se sabe |
+| El testigo anduvo lento, o faltan sus datos | Pudo ser la máquina, o no se sabe |
+| El recolector se llevó el 25 % o menos, o el límite no estaba actuando | No fue el recolector |
+| Se llevó el 40 % o más de la CPU de NATS, **y por lo menos el doble** que en los tramos sanos de esa misma corrida, con el límite actuando | Fue el recolector |
 | Lo mismo, pero sin el ocioso queda debajo del 40 % | Fue el recolector, **sobre todo el ocioso**. Se dice así |
-| Se llevó el 25 % o menos, o el límite no estaba actuando | No fue el recolector |
 | Otra cosa | No se sabe |
 
 - **El límite está actuando** si el objetivo de memoria de la pasada es menor que el doble de la memoria viva que dejó la anterior, que es el objetivo normal de Go. Se admiten 5 MB de diferencia, por el redondeo.
+  En un freno con varias pasadas, tiene que pasar en más de la mitad.
 - **El 40 %** es una elección: son 0,20 núcleos, casi la mitad de lo que NATS usa en total. Los controles dicen si separa.
-- **Los tramos sanos** son los que no tienen freno, con la memoria arriba de 150 MiB. Se compara con ellos porque con 192 MiB el límite puede estar actuando siempre, desde el minuto 4: sin esa comparación, cualquier freno se
-  le cargaría al recolector. Se usa la mediana.
+- **Los tramos sanos** son los que no tienen freno, con la memoria arriba del 87 % de `GOMEMLIMIT` (150 MiB con 192). Con 384 también desde 150, porque a más no llega. Se compara con ellos porque con 192 MiB el límite puede estar actuando siempre, desde el minuto 4: sin esa comparación, cualquier freno se
+  le cargaría al recolector. Se usa la mediana, y hacen falta 3 por lo menos.
 
 **2. Si cambiando solo la memoria cambia la cantidad de frenos.** Es la comparación de más abajo.
 
@@ -95,32 +136,37 @@ Son dos pruebas distintas y hacen falta las dos.
 
 Con dos cosas a la vez, sin cambiar NATS:
 
-- **perf,** desde otro contenedor: en qué función estaba NATS cada 5 ms de CPU. Dice quién se llevó la CPU. Si no fue el recolector, dice también qué fue.
+- **perf,** desde otro contenedor: en qué función estaba NATS cada 4,7 ms de CPU. Dice quién se llevó la CPU. Si no fue el recolector, dice también qué fue.
 - **`GODEBUG=gctrace=1`:** Go escribe una línea por cada pasada, con la memoria viva, su objetivo y cuántos hilos usa ([documentación](https://pkg.go.dev/runtime#hdr-Environment_Variables)). Dice si el límite estaba actuando. Se guarda entero y
   con la hora de cada línea.
 
-**Depende de la prueba de los perfiles.** La prueba corta de la 004 dice en unos minutos si perf funciona en este Docker y si reparte bien. **Si no funciona, la 005 no se mide así:** sin perf no se sabe quién se llevó la CPU, y
-vuelve a Santiago.
+**Es el mismo código que el [perfil del núcleo](../004-limite-cpu-y-corte/resultados.md#el-perfil-con-perf).** La prueba corta de la 004 mostró que perf funciona en este Docker y reparte bien, en una corrida. Si sus controles nuevos no
+pasan con el programa chico, hay que pensarlo antes de creerle a esta. De NATS también se admite hasta un 5 % sin clasificar.
 
-**Si alteran la medición:** 3 corridas sin perf ni registro, con 192 MiB, al lado de las 3 primeras con las dos cosas y alternando cuál va antes. Con una diferencia de más del 5 % entre promedios en la CPU de NATS o en el
-p95, se informa junto a los resultados. Es la regla que se usó con el perfil en la 004. Si un freno deja menos de 2 corridas limpias de algún lado, se informa que no se pudo comprobar. La comparación
+**Si alteran la medición:** 3 corridas sin perf ni registro, con 192 MiB, al lado de las 3 primeras con las dos cosas y alternando cuál va antes. Con una diferencia de más del 5 % entre promedios en el p95 o en la CPU de NATS,
+se informa junto a los resultados. La CPU se compara solo si NATS no llenó su cuota (llena, da siempre lo mismo) y la [velocidad de la máquina](../metodo.md#comparar-la-cpu-de-dos-corridas) fue parecida. Si un freno deja menos de 2 corridas limpias de algún lado, se informa que no se pudo comprobar. La comparación
 entre memorias no se rompe: todas las llevan.
 
 ## Antes de medir: la prueba corta y los controles
 
-Con contenedores reales y las mismas reglas. Todas a 2.400 ev/s, con perf y con el registro. **Si uno no da lo que tiene que dar, se detiene y no se mide la noche.**
+Con contenedores reales y las mismas reglas. Todas a 2.400 ev/s, con perf y con el registro. **Si uno no da lo que tiene que dar, no se mide la noche.** Donde dice "se detiene" es eso: los demás controles
+se corren igual, para ver todo de una vez. La excepción es el testigo solo, que va primero.
 
 | Corrida | Qué tiene que dar | Si no |
 |---|---|---|
-| **Freno provocado por CPU.** 6 min y medio con 192 MiB. A los 5 y medio, con el límite de memoria ya actuando, se baja la CPU de NATS a 0,05 por 12 s, con `docker update`, y se repone | Un freno, y que **no** fue el recolector | La regla no ve un freno, o culpa al recolector de todo: se detiene |
-| **Hilos de NATS.** En todas, se leen de su monitoreo | El mismo número siempre, y el del registro | Se informa. Cambia la explicación, no la regla |
-| **Cuota llena y sana.** 3 min con 1,00 en el núcleo, como en la 004 | Ningún freno. Cuota llena sin efecto. El recolector, menos del 40 % | La regla del 40 % no separa: se detiene |
+| **El testigo solo.** 45 s, sin el middleware: la máquina quieta, y después con todos los procesadores ocupados | Lento con la carga, y no más de 0,02 núcleos | No se corre nada más: se ahorra media hora |
+| **Freno provocado por CPU.** 6 min y medio con 192 MiB. A los 5 y medio, con el límite de memoria ya actuando, se baja la CPU de NATS a 0,10 por 12 s, con `docker update`, y se repone. Con menos no quedan muestras de perf para decidir | Un freno, y que **no** fue el recolector | La regla no ve un freno, o culpa al recolector de todo: se detiene |
+| **Hilos de NATS.** En todas, se leen de su monitoreo y del registro | El mismo número siempre | Se informa. Cambia la explicación, no la regla |
+| **Cuota llena y sana.** 3 min y medio con 1,00 en el núcleo, como en la 004 | Hasta el segundo 170: ningún freno, cuota llena sin efecto, y el recolector con menos del 40 % | La regla del 40 % no separa: se detiene |
+| **Máquina lenta a propósito.** En esa misma corrida, del segundo 170 al 190, otro contenedor ocupa todos los procesadores | El testigo la marca lenta. Si NATS se frena, no se le carga al recolector | El testigo no sirve: se detiene |
 | **Memoria viva.** 10 min con 384 MiB, sin presión | Ningún freno, el límite sin actuar, y la memoria viva de NATS | Sin memoria viva no hay predicción: se detiene |
 | **Recolector provocado.** 3 min con 192 MiB y `GOMEMLIMIT` en la mitad de la memoria viva que NATS tenía a los 2 minutos de la anterior | El recolector en el 40 % o más, con el límite actuando | perf o el registro no ven lo que se busca: se detiene |
 | **Comparación de eventos.** Con los datos de la primera, se pide un evento de más que nunca se envió | Que falte uno | No se puede decir que no hubo pérdidas: se detiene |
 
-**El del recolector provocado puede contestar la pregunta sin gastar la noche.** Si el recolector corre sin parar y NATS sigue confirmando, el mecanismo de la hipótesis no alcanza. Ahí se detiene, se informa y Santiago decide si
-se mide igual.
+**El control de la máquina lenta es más fácil que el caso real:** ahí se ocupan todos los procesadores, y lo que se sospecha es que el trabajo pase a los núcleos lentos. Que lo vea no asegura que vea lo otro.
+
+**El del recolector provocado puede contestar la pregunta sin gastar la noche.** Si el recolector corre sin parar y NATS sigue confirmando, el mecanismo de la hipótesis no alcanza. Ahí se informa en letras grandes y Santiago decide si
+se mide igual. Los controles pueden haber pasado y la noche no valer la pena.
 
 ### Qué memoria tendría que provocar el freno
 
@@ -154,7 +200,7 @@ Cambia la memoria de NATS. Lo demás es igual a la 004: 2.400 ev/s, 10 minutos, 
 **En la baja se baja solo `GOMEMLIMIT`,** no la memoria del contenedor. El recolector mira ese número. Con un contenedor más chico, Linux también podría frenar a NATS buscando memoria, y no se sabría cuál de los dos fue. En la de
 384 cambian las dos cosas, pero el límite del contenedor no actúa en ninguna: su contador de choques dio 0 en todas las corridas guardadas, y se mira en cada una.
 
-**Cómo se elige la baja.** Una corrida con 144, después 129 y después 115. Queda la primera que se frene. Esas corridas no cuentan para el resultado. Si ninguna se frena, no hay memoria baja y se comparan solo 192 y 384,
+**Cómo se elige la baja.** Una corrida con 144, después 129 y después 115. Queda la primera que se frene. Esas corridas no cuentan para el resultado, y una que no vale se repite una vez. Si ninguna se frena, no hay memoria baja y se comparan solo 192 y 384,
 en la misma cantidad de bloques.
 
 ## Cuántas corridas
@@ -165,14 +211,15 @@ Con 3 y 3 no se demuestra nada: si se repitiera el 1 de 3 contra 0 de 3, pasarí
 
 | Noche | Qué | Tiempo |
 |---|---|---|
-| Primera | Prueba corta y controles | 27 min |
-| | Elegir la memoria baja, hasta 3 corridas | 33 min |
-| | Sin perf ni registro, 3 corridas | 33 min |
-| | Bloques 1 a 11 | 6 h 6 min |
-| Segunda | Los controles de freno por CPU y de cuota llena | 12 min |
-| | Bloques 12 a 22 | 6 h 6 min |
+| Antes | Prueba corta y controles | 29 min |
+| Primera | Elegir la memoria baja, hasta 3 corridas | 35 min |
+| | Sin perf ni registro, 3 corridas | 35 min |
+| | Bloques 1 a 11 | 6 h 23 min |
+| Segunda | Los controles de freno por CPU y de cuota llena | 13 min |
+| | Bloques 12 a 22 | 6 h 23 min |
 
-La primera son unas 7 horas 40, con 20 minutos de margen, y la segunda, 6 horas 20. Cada corrida de 10 minutos ocupa 11,1. Si en la primera entran 10 bloques, el que falta pasa a la segunda.
+La primera son unas 7 horas 35, con 25 minutos de margen, y la segunda, 6 horas 40. Cada corrida de 10 minutos ocupa unos 11,6: los 11,1 de la 004 más lo que tarda perf en escribir, que es una estimación. Si en la primera
+entran 10 bloques, el que falta pasa a la segunda.
 
 **Qué diferencia alcanza.** Con 22 y 22, si con 384 no hay ningún freno, hacen falta **5** del otro lado (p de 0,024; con 4 da 0,054). Si hay uno, hacen falta 6, y si hay dos, 8.
 
@@ -237,33 +284,46 @@ de 10 minutos. La falla de la 004 queda sin explicar y el README sigue como est�
 - **Qué frenó a NATS en la 004.** Esa corrida no tiene perf ni registro, y no se puede recuperar. Lo más que se puede decir es que pasa lo mismo en las mismas condiciones.
 - **Si pasa también con 192 MiB,** si se frena menos de 1 de cada 3 veces.
 - **Cuál parte de NATS quedó esperando.** perf dice cuánta CPU se llevó el recolector, no a quién se la sacó.
+- **Si la máquina se puso lenta solo donde corría NATS.** El testigo corre en otro procesador.
 - **Si es otra causa, cuál.** perf muestra en qué estaba NATS. Es una pista, no una prueba.
 
 ## Reglas
 
-- **Qué corridas no cuentan:** las que no valen según la 004 y las que no tienen completos perf, el registro o el envío por segundo. Se informan, no se repiten y sacan de la comparación a su bloque entero.
+- **Qué corridas no cuentan:** las que no valen según la 004 y las que no tienen completos perf, el registro, el testigo o el envío por segundo. Se informan, no se repiten y sacan de la comparación a su bloque entero.
+  La única que se repite es la que falló antes de empezar a enviar, porque no hay nada que se haya podido ver.
+- **Si algo está roto:** con dos errores seguidos la noche se detiene, y el mismo comando sigue desde ahí. Si no, gastaría todas las corridas sin medir ninguna.
+- **Los controles de la segunda noche** se repiten una vez si la corrida no valió. Si valió y el control dio mal, no se mide.
 - **Picos de la notebook** (más del 85 % de CPU, a 10 s o menos de un freno): la corrida cuenta y queda marcada. Sacarla solo cuando se frena borraría frenos y nunca corridas sanas. La conclusión se calcula con esos frenos y
   sin ellos: si cambia, no se concluye.
 - **perf completo:** la misma regla de la 004, entre el 90 y el 110 % de la CPU que contó el cgroup.
-- **Sin memoria:** si NATS muere por falta de memoria, se informa aparte. No es un freno. Con dos muertes, la memoria baja se abandona y se sigue con las otras dos.
+- **Sin memoria:** si NATS muere por falta de memoria, se informa aparte. No es un freno. Con dos muertes, la memoria baja se abandona y se sigue con las otras dos. Desde ahí, un bloque cuenta con 192 y 384, y la baja se compara con las que tenga.
 - **Las pérdidas de eventos** se miran en todas las corridas, como en la 004. Si aparece una, se informa primero.
 - **Cuándo:** la noche del 1 al 2 y la del 2 al 3/1. La cola no empieza un bloque que no termine dentro de las 8 horas de esa noche o antes del 4/1 a las 0:00. **Si no está programada y probada para la primera,** la del 2 al 3 es
   la única y vale la fila de 11 bloques.
-- **No corre a la vez** que la prueba de los perfiles de la 004, que lleva unas 3 horas y 45 minutos. Su prueba corta va antes, porque dice si perf funciona.
+- **No corre a la vez** que el perfil del núcleo. Las dos pruebas cortas van una después de la otra, con un solo comando. Esa noche se usa la 005 si pasan sus controles, y si no, el perfil del núcleo.
 - **Resultados** en `ensayos/capacidad/resultados-005/`. Los anteriores no se tocan.
 
-## Qué se programa
+## Qué se programó
 
-Se reusan la cola, `ensayo.py` y las reglas de la 004. Lo nuevo:
+Se reusaron la cola, `ensayo.py` y las reglas de la 004. Lo nuevo:
 
 1. Una línea en `docker-compose.reparto.yml`, para pasarle `GODEBUG` a NATS. Vacía por defecto.
 2. Guardar el registro de NATS entero y con la hora, en lugar de las últimas 400 líneas, sus hilos de Go, y perf durante toda la corrida.
-3. Las reglas nuevas: qué es un freno, leer el registro y perf, la predicción y la tabla de conclusiones.
-4. El orden de las corridas, sobre la cola que ya existe, sin imprimir nada de la comparación hasta el final.
-5. La prueba corta con sus controles, que detiene todo si uno no da lo esperado.
-6. Las pruebas de todo eso, con la salida del registro y los frenos inventados, y la regla del freno contra las corridas guardadas.
+3. En el generador, que al detenerlo escriba lo de cada segundo. No cambia nada de lo que envía.
+4. El testigo de velocidad, en `cmd/testigo-velocidad`, y las reglas nuevas: qué es un freno, leer el registro, perf y el testigo, la predicción y la tabla de conclusiones.
+5. El orden de las corridas, sobre la cola que ya existe, sin imprimir nada de la comparación hasta el final.
+6. La prueba corta con sus controles, que detiene todo si uno no da lo esperado.
+7. Las pruebas de todo eso, con la salida del registro y los frenos inventados, y la regla del freno contra las corridas guardadas.
 
 No cambia el código del núcleo, de la persistencia ni de NATS.
+
+```powershell
+python ensayos/capacidad/cortas.py
+```
+
+```powershell
+python ensayos/capacidad/freno.py --noche 1
+```
 
 ## Fuera de alcance
 

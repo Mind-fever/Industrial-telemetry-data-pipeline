@@ -5,6 +5,8 @@ services:
   nats:
     environment:
       GOMEMLIMIT: "${NATS_GOMEMLIMIT:-172MiB}"
+      # Para que Go anote cada pasada de su recolector (docs/v2/005). Vacía, no cambia nada.
+      GODEBUG: "${NATS_GODEBUG:-}"
     mem_limit: "${NATS_MEMORIA:-192m}"
     memswap_limit: "${NATS_MEMORIA:-192m}"
     cpus: "${NATS_CPU:-0.5}"

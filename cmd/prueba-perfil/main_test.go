@@ -111,3 +111,13 @@ func TestOpcionesDelKernel(t *testing.T) {
 		t.Error("sin CONFIG_HZ tenía que dar error")
 	}
 }
+
+func TestLeerUptime(t *testing.T) {
+	a := filepath.Join(t.TempDir(), "uptime")
+	if err := os.WriteFile(a, []byte("77301.72 900000.10\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if u, err := leerUptime(a); err != nil || u != 77301.72 {
+		t.Errorf("uptime %v, %v", u, err)
+	}
+}

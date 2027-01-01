@@ -34,9 +34,11 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"os/signal"
 	"strconv"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
 
 	"github.com/Mind-fever/Industrial-telemetry-data-pipeline/internal/lectura"
@@ -71,6 +73,16 @@ func main() {
 	inicio := time.Now().Truncate(time.Second).Add(2 * time.Second)
 	reg := nuevoRegistro(inicio, enParalelo)
 	escribir(map[string]any{"inicio_ns": strconv.FormatInt(inicio.UnixNano(), 10), "series": series, "segundos": segundos, "en_paralelo": enParalelo, "destinos": destinos})
+
+	// Si el sistema se traba, los envíos quedan esperando y esto no termina nunca.
+	// Al detenerlo escribe igual lo de cada segundo: es cuando más hace falta.
+	corte := make(chan os.Signal, 1)
+	signal.Notify(corte, syscall.SIGTERM)
+	go func() {
+		<-corte
+		reg.cortar(escribir)
+		os.Exit(1)
+	}()
 
 	enviados := 0
 	for ; enviados < series*segundos; enviados++ {

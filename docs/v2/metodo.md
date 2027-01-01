@@ -14,6 +14,9 @@ Antes de cualquier medición larga:
 
 Los criterios se escriben antes de medir y no se cambian al ver los resultados.
 
+**Lo que se aprendió el 1/1/2027:** un perfil que registra casi toda la CPU puede repartirla mal. Hay que probar las dos cosas, con un programa del que se sepa el reparto. Y lo que se confirma en un programa chico no vale para
+el núcleo hasta medirlo en el núcleo.
+
 ## Comparar la CPU de dos corridas
 
 **La CPU de dos corridas se compara solo si la velocidad de la máquina fue parecida.** En la 004, el mismo trabajo llegó a costar casi 3 veces más tiempo de CPU dentro de una corrida. La notebook tiene núcleos rápidos y lentos,
@@ -25,7 +28,7 @@ Se comprueba con un servicio que haga **el mismo trabajo por evento en las dos c
 2. **Adentro de cada corrida,** los tramos lentos cuestan hasta 1,25 veces lo que los rápidos, sin contar el 10 % de cada punta (con menos de 10 tramos cuentan todos). Si no, esa corrida queda afuera.
 3. **Entre corridas,** con al menos 2 de cada lado, la más cara cuesta hasta un 5 % más que la más barata.
 
-**Con cargas distintas no se puede.** Ningún servicio hace el mismo trabajo por evento, porque con más carga van más eventos juntos. Haría falta un programa aparte que haga siempre lo mismo mientras se mide. No está hecho.
+**Con cargas distintas no se puede.** Ningún servicio hace el mismo trabajo por evento, porque con más carga van más eventos juntos. Hace falta un programa aparte que haga siempre la misma cuenta mientras se mide. Está hecho para la 005 ([`testigo-velocidad`](../../cmd/testigo-velocidad/main.go)) y falta probarlo.
 
 El 1,25 y el 5 % se eligieron mirando las corridas guardadas: sirven para revisarlas, y falta probarlos con una medición nueva. Si no se puede comparar, la diferencia que se vio se puede informar, pero no atribuir a lo que se cambió. Lo calcula [`velocidad.py`](../../ensayos/capacidad/velocidad.py):
 
@@ -58,7 +61,7 @@ Ningún número medido cambia. Lo que cambia es qué se puede concluir con cada 
 | **El tope de 2.800 es del generador** (004) | Las comprobaciones que no pasaron son una sola de cada una. La de 4.800 con demora se pasó por 5 ms (105 contra 100). Las dos tuvieron picos de CPU de la notebook | La regla se aplicó bien y el tope queda. No se sabe si es el máximo del generador: se dice "no pasó la comprobación" |
 | **Cada evento cuesta un 30 % menos a 2.400 que a 600,** y 4 veces la carga usa 2,8 veces la CPU (004) | A 600, el costo de un evento cambió casi 3 veces adentro de las corridas, a la vez en tres servicios. Además, a 2.400 NATS tuvo la cuota llena todo el tiempo | Se sacó. No se puede separar el efecto de la carga del de la máquina |
 | **20 ms cuesta 0,040 núcleos más en el corte** (004) | Con 20 ms, el mismo trabajo del núcleo costó un 21 % menos | El número queda como lo que se vio en esta notebook, con esa aclaración |
-| **Prender el perfil casi no altera** (004) | Se midió con 100 muestras por segundo, de las que llegaba la mitad | Vale para esos perfiles y, en la CPU, solo a 2.400. A 20 se vuelve a medir |
+| **Prender el perfil casi no altera** (004) | Se midió con 100 muestras por segundo, de las que llegaba la mitad | Vale para esos perfiles y, en la CPU, solo a 2.400. Con perf se vuelve a medir |
 | **NATS frenado causó la falla de 2.400** (004) | La regla "NATS frenado" se miró en 15 corridas y no en todas. En las demás aparece en las 6 de 1,00 a 2.400, que se sostienen | Estar frenado, solo, no alcanza. Se corrigió en la [005](005-freno-de-nats/spec.md) |
 | **El tope del recolector de Go sería de 1 núcleo en NATS** (004, hipótesis) | Supone 2 hilos de Go. El único dato guardado dice 12, y en esas corridas no se registró | Corregido en la 004. La 005 lo lee en cada corrida |
 | **La notebook no estaba exigida** durante la falla (004) | La CPU se lee cada 5 s: un pico más corto puede no verse | Queda como "no se vio", no como "no hubo" |
@@ -84,3 +87,11 @@ Leyó las dos mediciones que siguen, antes de correrlas. Lo más importante:
 - **Perfiles:** los tiempos de la prueba corta hacían que ninguna corrida fuera válida, y los de la larga, que una de cada tres no lo fuera. Las pruebas no lo veían porque inventaban ese dato. Ahora lo calculan de verdad.
 - **005:** la cuenta del recolector suponía 2 hilos en NATS, y el único dato guardado dice 12. Podía haber culpado al recolector en corridas sanas.
 - **005:** el control que tenía que dar que no, no podía dar otra cosa.
+
+Volvió a leer las dos, ya programadas, el 1/1/2027. Todo esto está corregido, y falta verlo con contenedores:
+
+- **005:** los frenos de más de 30 s dejaban la corrida como inválida, porque el generador dejaba de enviar. Se iban a descartar justo los peores.
+- **005:** si perf fallaba en una corrida que también fallaba por atraso, contaba como una corrida sin frenos.
+- **005:** si NATS moría dos veces con la memoria baja, se perdían también las comparaciones entre 192 y 384.
+- **005:** con algo roto, la noche gastaba todas las corridas en minutos y no se podían repetir.
+- **Las dos:** perf miraba cada 5 ms justos, dos veces por tic, y podía caer siempre en los mismos momentos. Ahora es cada 4,7.
