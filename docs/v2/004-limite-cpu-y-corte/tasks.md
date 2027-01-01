@@ -27,7 +27,7 @@ Los commits y el push los hace Santiago. Las marcadas con (S) son suyas.
 - [x] T15 Pregunta 1.
 - [x] T16 Pregunta 2, perfiles.
 - [x] T17 Pregunta 3, corte.
-- [ ] T18 (S) Commit de los resultados.
+- [x] T18 (S) Commit de los resultados.
 
 ## Corrección, solo si el perfil muestra algo corregible
 
@@ -41,6 +41,6 @@ No se hace: los perfiles quedaron incompletos.
 ## Cierre
 
 - [x] T23 `resultados.md`, tablas y figura, con las fallas y lo que no se midió.
-- [ ] T24 Un revisor aparte, contra los datos crudos, y correcciones.
-- [ ] T25 README en los dos idiomas y borrador del post, solo con lo confirmado.
+- [x] T24 Un revisor aparte, contra los datos crudos, y correcciones.
+- [x] T25 README en los dos idiomas y borrador del post, solo con lo confirmado.
 - [ ] T26 (S) Commit final.

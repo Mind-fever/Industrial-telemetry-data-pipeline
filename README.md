@@ -40,7 +40,7 @@ flowchart LR
 - **Confirm only after writing.** An event leaves the queue when InfluxDB has accepted it. If the write fails, JetStream delivers it again.
 - **Every event has an identity.** Source, asset, variable and timestamp identify it, so a repeated delivery lands on the same point instead of creating a duplicate.
 - **The core does not know the machines.** Names, units and scales live in YAML files. Adding the MQTT source did not change the code of the core, the persistence service or the dashboard.
-- **Limits are explicit.** Queues and buffers have a maximum size. When everything fills up, readings are discarded and counted, never lost silently.
+- **Limits are explicit.** Queues and buffers have a maximum size. When everything fills up, readings are discarded and counted, so that loss is visible.
 - **Small on purpose.** The six middleware services share a budget of 2 CPU cores and 672 MiB of memory, designed with an edge device in mind.
 
 ## Results
@@ -64,33 +64,28 @@ Methodology and evidence for each run (in Spanish): [functional tests](docs/vali
 
 ## Capacity and latency
 
-After the degree project I measured what it had left open: how much load the pipeline can hold and where the latency comes from. A load generator sent readings straight to the core, without the adapters. In those runs every event was compared with what ended up in the database, and none was lost.
+After the degree project I measured what it had left open: how much load the pipeline can hold, where the latency comes from, and what happens in an outage with a shorter batch wait. In the capacity and outage tests, a load generator sent readings straight to the core, without the adapters. In those runs every event was compared with what ended up in the database, and none was lost.
 
 | Test | Result |
 |---|---|
-| Original limits (core with 0.25 CPU) | **Held 1,200 events per second for 15 minutes.** 3 of 3 runs: two of 5 minutes and one of 15 |
-| Core with 0.50 CPU | **Held 2,400 events per second for 15 minutes.** 3 of 3 runs: two of 5 minutes and one of 15 |
-| Average latency at 60 events per second, batch wait of 100 ms (default) | 67 to 69 ms, 3 runs |
-| Same load, batch wait of 20 ms (`ESPERA_LOTE`) | 25 to 28 ms, 3 runs |
+| Original limits (core with 0.25 CPU) | **Held 1,200 events per second** in 3 of 3 runs: two of 5 minutes and one of 15 |
+| Core with 0.50 CPU | **Held 2,800 events per second, about 47 times the normal load,** in 3 of 3 runs: two of 10 minutes and one of 15. At 2,400, 1 of 3 failed (see below) |
+| Database stopped for 10 minutes at the normal load, 60 events per second | 6 of 6 runs with nothing lost or duplicated: 3 with a batch wait of 100 ms and 3 with 20 ms. Caught up in 3.8 to 5.4 seconds |
+| Average latency at 60 events per second, batch wait of 100 ms (default) | 67 to 69 ms, 3 runs, with the adapters. Of that, 52 to 53 ms is waiting in the queue and for the batch |
+| Same load, batch wait of 20 ms (`ESPERA_LOTE`, in `docker-compose.ensayo.yml`) | 25 to 28 ms, 3 runs, with the adapters |
 
-![Result of every capacity run, and average latency by stage with a batch wait of 100 and 20 ms](ensayos/capacidad/resultados/figura-en.png)
+![Runs at each load, CPU of the core at 600 and 2,400 events per second, and time to catch up after the outage](ensayos/capacidad/resultados-004/figura-en.png)
 
 What these numbers do not say:
 
-- **The limit was not found.** 2,400 was the highest load tested, so this does not show that twice the CPU gives twice the capacity. With the original limits, 1,600 failed once and held once, and 2,000 and 2,400 held in a single 5-minute run each. None of the three is confirmed. <!-- PENDIENTE: revisar con la 004 -->
-- **NATS memory is a risk.** It reached 180 of 192 MiB (94%) in the 15-minute run at 2,400, above the 85% my rules treat as exhausted if a run fails. This one did not fail. It could be the next limit, but that was not tested. <!-- PENDIENTE: revisar con la 004 -->
-- **The 20 ms wait costs CPU.** It adds 0.048 cores at 60 events per second, just under the 0.05 I had set as the maximum, and 0.134 at 600 (one run), well over it. It was not tested with a database outage. <!-- PENDIENTE: revisar con la 004 -->
-- **One laptop, with InfluxDB.** Capacity is measured from the core onwards. The latency runs do include the adapters.
+- **2,800 is not the limit of the system.** Nothing higher was tested, because the load generator, on the same laptop, did not pass my check for higher loads. The limit was not found.
+- **One of the 3 runs at 2,400 failed.** NATS stopped confirming in time for a few seconds and the load generator fell 7.7 seconds behind; the maximum I had set was 1. No event was lost. The cause is not proven: NATS memory is the suspect, but two other runs reached 179.6 MiB, against 167.8 in the failed one, and held.
+- **With the original limits, nothing above 1,200 is confirmed.** 1,600 failed once and held once, and 2,000 and 2,400 held in a single 5-minute run each. Later there were 3 runs of 3 minutes at 1,600 and 3 at 2,400, which held, but they are too short to measure capacity.
+- **The 20 ms wait is proposed, not applied.** It survived the outage, but it costs CPU: at 60 events per second it adds on average 0.040 cores in the outage test and 0.048 in the latency test, under the 0.05 I had set as the maximum. At 600 it adds 0.134 (one run), which is over it. The default is still 100 ms.
+- **Where the core spends its CPU is not known.** The profiles came out incomplete and I do not draw conclusions from them: [what happened](docs/v2/004-limite-cpu-y-corte/resultados.md#en-qué-gasta-sin-respuesta) (in Spanish).
+- **One laptop, with InfluxDB.**
 
-**PENDIENTE (pending): what is measured next.** The rules are already fixed in the [spec](docs/v2/004-limite-cpu-y-corte/spec.md) (in Spanish).
-
-| Question | Result |
-|---|---|
-| Which is the first load that fails twice, and why? | PENDIENTE |
-| Where does the core spend its CPU? | PENDIENTE |
-| Does the 20 ms wait survive a 10-minute database outage? | PENDIENTE |
-
-Rules, every run and raw data (in Spanish): [results](docs/v2/003-capacidad-y-latencia/resultados.md).
+Rules, every run and raw data (in Spanish): [1,200 events per second and latency](docs/v2/003-capacidad-y-latencia/resultados.md), and [2,800 events per second, CPU and outage](docs/v2/004-limite-cpu-y-corte/resultados.md).
 
 ## Limitations
 
@@ -122,7 +117,12 @@ Open Grafana at http://localhost:3000 (user and password: `admin`). The home pag
 
 ```bash
 docker compose stop influxdb         # the queue starts to grow
-docker compose start influxdb        # wait a few minutes before this one
+```
+
+Wait a few minutes and start it again:
+
+```bash
+docker compose start influxdb
 ```
 
 While the database is down, the dashboard has no data and the queue can be seen at http://localhost:8222/jsz?streams=true. When it comes back, the missing period fills in with its original timestamps.
@@ -131,6 +131,8 @@ While the database is down, the dashboard has no data and the queue can be seen 
 docker compose down                  # stops everything and keeps the data
 go test ./...                        # unit tests, needs Go
 ```
+
+More about the environment (in Spanish): [deployments/README.md](deployments/README.md).
 
 ## Project structure
 
@@ -141,7 +143,7 @@ go test ./...                        # unit tests, needs Go
 | `config/` | Mapping of each source and configuration of the adapters |
 | `deployments/` | Configuration of NATS, Mosquitto and Grafana, with the dashboards |
 | `scripts/` | Measurement and failure injection scripts |
-| `docs/` | Research, design and validation documents (in Spanish) |
+| `docs/` | Research, design and validation [documents](docs/README.md) (in Spanish) |
 
 ## About the project
 

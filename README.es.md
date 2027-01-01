@@ -40,7 +40,7 @@ flowchart LR
 - **Confirmar solo después de escribir.** Un evento sale de la cola cuando InfluxDB lo aceptó. Si la escritura falla, JetStream lo vuelve a entregar.
 - **Cada evento tiene identidad.** La forman la fuente, el activo, la variable y el timestamp. Así, una entrega repetida cae sobre el mismo punto en lugar de crear un duplicado.
 - **El núcleo no conoce las máquinas.** Los nombres, las unidades y las escalas están en archivos YAML. Sumar la fuente MQTT no cambió el código del núcleo, de la persistencia ni del tablero.
-- **Los límites son explícitos.** Las colas y los buffers tienen un tamaño máximo. Si todo se llena, las lecturas se descartan y se cuentan: nunca se pierden en silencio.
+- **Los límites son explícitos.** Las colas y los buffers tienen un tamaño máximo. Si todo se llena, las lecturas se descartan y se cuentan, así que esa pérdida queda a la vista.
 - **Chico a propósito.** Los seis servicios del middleware comparten un presupuesto de 2 núcleos de CPU y 672 MiB de memoria, pensado para un dispositivo de borde.
 
 ## Resultados
@@ -64,33 +64,28 @@ Procedimiento y evidencia de cada corrida: [pruebas funcionales](docs/validation
 
 ## Capacidad y latencia
 
-Después del trabajo final medí lo que había quedado abierto: cuánta carga aguanta el pipeline y de dónde sale la latencia. Un generador mandó las lecturas directo al núcleo, sin los adaptadores. En esas corridas, cada evento se comparó con lo que quedó en la base, y no se perdió ninguno.
+Después del trabajo final medí lo que había quedado abierto: cuánta carga aguanta el pipeline, de dónde sale la latencia y qué pasa en un corte si se baja la espera. En las pruebas de capacidad y en las del corte, un generador mandó las lecturas directo al núcleo, sin los adaptadores. En esas corridas, cada evento se comparó con lo que quedó en la base, y no se perdió ninguno.
 
 | Ensayo | Resultado |
 |---|---|
-| Límites originales (núcleo con 0,25 de CPU) | **Sostuvo 1.200 eventos por segundo durante 15 minutos.** 3 de 3 corridas: dos de 5 minutos y una de 15 |
-| Núcleo con 0,50 de CPU | **Sostuvo 2.400 eventos por segundo durante 15 minutos.** 3 de 3 corridas: dos de 5 minutos y una de 15 |
-| Latencia media a 60 eventos por segundo, espera del lote de 100 ms (por defecto) | 67 a 69 ms, 3 corridas |
-| La misma carga, espera del lote de 20 ms (`ESPERA_LOTE`) | 25 a 28 ms, 3 corridas |
+| Límites originales (núcleo con 0,25 de CPU) | **Sostuvo 1.200 eventos por segundo** en 3 de 3 corridas: dos de 5 minutos y una de 15 |
+| Núcleo con 0,50 de CPU | **Sostuvo 2.800 eventos por segundo, unas 47 veces la carga nominal,** en 3 de 3 corridas: dos de 10 minutos y una de 15. A 2.400 falló 1 de 3 (ver abajo) |
+| Base detenida 10 minutos a la carga nominal, 60 eventos por segundo | 6 de 6 corridas sin pérdidas ni duplicados: 3 con una espera del lote de 100 ms y 3 con 20 ms. Al día en 3,8 a 5,4 segundos |
+| Latencia media a 60 eventos por segundo, espera del lote de 100 ms (por defecto) | 67 a 69 ms, 3 corridas, con los adaptadores. De ahí, 52 a 53 ms son la espera en la cola y del lote |
+| La misma carga, espera del lote de 20 ms (`ESPERA_LOTE`, en `docker-compose.ensayo.yml`) | 25 a 28 ms, 3 corridas, con los adaptadores |
 
-![Resultado de cada corrida de capacidad, y latencia media por tramo con una espera del lote de 100 y de 20 ms](ensayos/capacidad/resultados/figura.png)
+![Corridas a cada carga, CPU del núcleo a 600 y 2.400 eventos por segundo, y tiempo hasta ponerse al día después del corte](ensayos/capacidad/resultados-004/figura.png)
 
 Lo que estos números no dicen:
 
-- **No se encontró el límite.** 2.400 fue la carga más alta que se probó, así que esto no muestra que el doble de CPU dé el doble de capacidad. Con los límites originales, 1.600 falló una vez y se sostuvo otra, y 2.000 y 2.400 se sostuvieron en una sola corrida de 5 minutos cada uno. Ninguno de los tres está confirmado. <!-- PENDIENTE: revisar con la 004 -->
-- **La memoria de NATS es un riesgo.** Llegó a 180 de 192 MiB (94 %) en la corrida de 15 minutos a 2.400, arriba del 85 % que mis reglas toman como agotada si la corrida falla. Esta no falló. Puede ser el próximo límite, pero no se probó. <!-- PENDIENTE: revisar con la 004 -->
-- **La espera de 20 ms cuesta CPU.** Suma 0,048 núcleos a 60 eventos por segundo, apenas debajo del máximo de 0,05 que había fijado, y 0,134 a 600 (una corrida), que lo supera. No se probó con un corte de la base. <!-- PENDIENTE: revisar con la 004 -->
-- **Una sola notebook, con InfluxDB.** La capacidad se midió del núcleo en adelante. Las corridas de latencia sí incluyen los adaptadores.
+- **2.800 no es el límite del sistema.** No se probó más arriba porque el generador de carga, en la misma notebook, no pasó mi comprobación para cargas mayores. El límite no se encontró.
+- **Una de las 3 corridas a 2.400 falló.** NATS dejó de confirmar a tiempo por unos segundos y el generador se atrasó 7,7 segundos; el máximo que había fijado era 1. No se perdió ningún evento. La causa no está probada: la memoria de NATS es la sospechosa, pero otras dos corridas llegaron a 179,6 MiB, contra 167,8 de la que falló, y se sostuvieron.
+- **Con los límites originales, más de 1.200 no está confirmado.** 1.600 falló una vez y se sostuvo otra, y 2.000 y 2.400 se sostuvieron en una sola corrida de 5 minutos cada uno. Después hubo 3 corridas de 3 minutos a 1.600 y 3 a 2.400, sostenidas, pero son muy cortas para medir capacidad.
+- **La espera de 20 ms está propuesta, no aplicada.** Aguantó el corte, pero cuesta CPU: a 60 eventos por segundo suma en promedio 0,040 núcleos en el ensayo del corte y 0,048 en el de latencia, debajo del máximo de 0,05 que había fijado. A 600 suma 0,134 (una corrida) y lo supera. El valor por defecto sigue en 100 ms.
+- **No se sabe en qué gasta CPU el núcleo.** Los perfiles quedaron incompletos y no los uso para concluir: [qué pasó](docs/v2/004-limite-cpu-y-corte/resultados.md#en-qué-gasta-sin-respuesta).
+- **Una sola notebook, con InfluxDB.**
 
-**PENDIENTE: lo que se mide ahora.** Las reglas ya están fijadas en la [spec](docs/v2/004-limite-cpu-y-corte/spec.md).
-
-| Pregunta | Resultado |
-|---|---|
-| ¿Cuál es la primera carga que falla dos veces, y por qué? | PENDIENTE |
-| ¿En qué gasta CPU el núcleo? | PENDIENTE |
-| ¿La espera de 20 ms aguanta un corte de la base de 10 minutos? | PENDIENTE |
-
-Reglas, todas las corridas y datos crudos: [resultados](docs/v2/003-capacidad-y-latencia/resultados.md).
+Reglas, todas las corridas y datos crudos: [1.200 eventos por segundo y latencia](docs/v2/003-capacidad-y-latencia/resultados.md), y [2.800 eventos por segundo, CPU y corte](docs/v2/004-limite-cpu-y-corte/resultados.md).
 
 ## Límites
 
@@ -122,7 +117,12 @@ Grafana queda en http://localhost:3000 (usuario y contraseña: `admin`). La pág
 
 ```bash
 docker compose stop influxdb         # la cola empieza a crecer
-docker compose start influxdb        # esperar unos minutos antes de este
+```
+
+Esperar unos minutos y volver a arrancarla:
+
+```bash
+docker compose start influxdb
 ```
 
 Con la base caída, el tablero queda sin datos y la cola se puede ver en http://localhost:8222/jsz?streams=true. Cuando vuelve, el tramo que faltaba se completa con sus timestamps originales.
