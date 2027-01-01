@@ -1,6 +1,6 @@
 ﻿Reprocesamiento de C:\Repos\Industrial-telemetry-data-pipeline\docs\validation\resilience-tests\2026-12-01_235734-prueba-saturacion-1mib-buffer600-120s
 hecho: 2026-12-02T00:37:38.513-03:00
-revisión: 1e74da86b6d4b7eaf42228fd615662f256afe573 (archivos con cambios sin commit: 9) [corregida a mano el 02/12/2026: el script escribió solo el primer carácter del hash, "1"; corregido en reprocesar-prueba.ps1 de .claude/a12, la copia de esta carpeta tiene el error]
+revisión: 1e74da86b6d4b7eaf42228fd615662f256afe573 (archivos con cambios sin commit: 9) [corregida a mano el 02/12/2026: el script escribió solo el primer carácter del hash, "1"; corregido en reprocesar-prueba.ps1, la copia de esta carpeta tiene el error]
 copias (SHA-256 igual al original):
   captura-adaptador-modbus.txt 168AEB93BA8B143EBF9AFE23B779535EE432EF7BD088C810FB12397FF2E7414F
   captura-adaptador-modbus.pcap.gz 7DC05095816FEAEC0DFD865590B4C696769E8A9120D068E524344D2A7333EB54
