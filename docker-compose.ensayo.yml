@@ -15,6 +15,7 @@ services:
     image: "${NUCLEO_IMAGEN:-v2-capacidad-nucleo}"
     environment:
       PPROF_ESCUCHA: "${PPROF_ESCUCHA:-}"
+      PPROF_POR_SEGUNDO: "${PPROF_POR_SEGUNDO:-}"
       METRICAS_INSTANCIA: "${METRICAS_INSTANCIA:-}"
     volumes:
       - "${MAPEOS_ENSAYO:-./config/mapeos}:/etc/nucleo/mapeos:ro"

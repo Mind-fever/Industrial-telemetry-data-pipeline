@@ -63,7 +63,8 @@ Fue la primera corrida, `limite-2400-r1`. Falló por un atraso de 7,7 s (se admi
 - **La notebook no estaba exigida:** 44 % de CPU en el segundo 305 y 9 % en el 311.
 
 **Hipótesis, no probada:** el recolector de memoria de Go trabajó sin parar cerca de ese límite y dejó a NATS sin CPU. Go reduce ese riesgo [limitando el recolector](https://go.dev/doc/gc-guide#Memory_limit) a cerca del
-50 % de la CPU, pero lo calcula sobre los hilos que usa y no sobre la cuota. Con dos hilos sería 1 núcleo, el doble de lo que NATS tiene acá.
+50 % de la CPU, pero lo calcula sobre los hilos que usa y no sobre la cuota. **Corregido el 1/1/2027:** acá decía que con dos hilos sería 1 núcleo. El número de hilos no se había comprobado. El único dato
+guardado, de la misma imagen de NATS con la misma cuota ([`varz.json`](../../../cmd/persistencia/testdata/varz.json)), dice 12. Con 12 el tope sería de 6 núcleos: en la práctica, no protege a NATS. En estas corridas no se registró.
 
 **En contra:** `limite-2400-r2` y `limite-2800-r3` llegaron a 179,6 MiB y se sostuvieron, sin un solo tramo así. La cercanía al límite, sola, no alcanza para explicar la falla.
 No hay un perfil de NATS ni un registro de su recolector, y su log no dice nada en ese momento.
@@ -106,8 +107,12 @@ tics caen al azar, la cuenta da 63 %. Se acerca al 55 a 62 % con la cuota sin ll
 
 Los perfiles guardados no alcanzan para confirmarlo, porque no dicen de qué hilo es cada muestra.
 
-**Prueba preparada, sin correr. Unos 15 minutos.** Un programa chico en Go, en un contenedor sin el middleware, gasta CPU de dos formas: sin parar y de a ratos de menos de 1 ms.
-Se perfila cada una a 100 y a 20 muestras por segundo, 3 veces de 60 s, y se compara con su cgroup. También se lee cuántos tics usa el kernel que está corriendo.
+**Prueba preparada, sin correr.** Son unas 3 horas y 45 minutos, con un solo comando, y sigue el [método](../metodo.md). Busca un perfil en el que se pueda confiar y, con ese, en qué gasta CPU el núcleo.
+
+#### Parte 1. Por qué faltan muestras
+
+Un programa chico en Go, en un contenedor sin el middleware y sin límite de CPU, gasta CPU de dos formas: sin parar y de a ratos de menos de 1 ms. Se perfila cada una a 100 y a 20 muestras por segundo,
+3 veces de 60 s, y se compara con su cgroup. También se lee cuántos tics usa el kernel que está corriendo.
 
 | Resultado | Qué dice |
 |---|---|
@@ -117,6 +122,80 @@ Se perfila cada una a 100 y a 20 muestras por segundo, 3 veces de 60 s, y se com
 | Sin parar a 100, menos de 90 % | El problema es otro, del perfil o del cgroup |
 
 Cada fila se exige en las 3 corridas. Si los resultados no entran en ninguna, por ejemplo de a ratos entre 75 y 90 %, no se concluye.
+
+#### Parte 2. Con la cuota llena
+
+Lo mismo con 0,25 y con 0,50 de CPU, porque en la 004 con la cuota llena faltaron más muestras (44 a 53 %) que sin llenarla (55 a 62 %). Son 30 corridas de 60 s.
+
+El programa reparte su CPU entre tres funciones y cuenta cuánto le da a cada una: cerca de 70, 20 y 10 %. Así se sabe también si el perfil reparte bien. Uno completo puede mentir: la cuota se repone cada
+100 ms, que son justo 10 tics, y el perfil podría mirar siempre el mismo momento. Para eso hay una tercera forma, **por fases**, que después de cada freno hace siempre lo mismo en el mismo orden. Va solo a 20.
+
+| Qué se mira, para cada cuota | Qué dice |
+|---|---|
+| El programa no usó el 95 % de la cuota en alguna corrida | La cuota no se llenó: no se concluye |
+| De a ratos a 100, las 3 corridas registran menos que las 3 sin cuota | Se reproduce lo de la 004. Si no, queda sin explicar |
+| Sin parar a 100: las 3 con menos de 90 %, o las 3 con 90 % o más | La cuota sola hace perder muestras, o no |
+| A 20, las 3 registran entre 90 y 110 %, y las 3 juntas dan el reparto con 5 puntos de error o menos. Las tres formas | A 20 el perfil sirve con esa cuota |
+
+**Qué se mide del núcleo depende de esto.** Si a 20 no sirve sin cuota, no se mide. Si no sirve con 0,25 o con 0,50, esa cuota se saltea y se mide el resto: la pregunta principal es con 1,00. No hace falta que la
+parte 1 confirme la causa.
+
+#### Parte 3. En qué gasta CPU el núcleo
+
+El núcleo, a 20 por segundo, en las seis combinaciones de la 004: 18 corridas con perfil y 9 sin él. Cambia la duración: 290 s en vez de 180, con un perfil de 210 s en vez de 90.
+
+| Cuota y carga | Muestras en 90 s | en 210 s |
+|---|---|---|
+| 0,25 a 1.600 y a 2.400 | 450 | 1.050 |
+| 0,50 a 1.600 y a 2.400 | 895 | 2.090 |
+| 1,00 a 600 | 460 | 1.070 |
+| 1,00 a 2.400 | 1.295 | 3.020 |
+
+| Error con 0,25 de CPU | 90 s | 210 s |
+|---|---|---|
+| Un grupo del 10 %, en una corrida | 4,2 puntos | 2,7 |
+| Un grupo del 10 %, con las 3 juntas | 2,4 | 1,6 |
+| Diferencia entre uno del 40 y uno del 30 %, en una corrida | 11,5 | **7,6** |
+
+Es el error del 95 %, agrandado una vez y media porque las muestras no son independientes. Ese agrandado es una estimación: si las 3 corridas se separan más, se usa esa separación. **Con 90 s no alcanza**
+para distinguir 10 puntos entre dos grupos en una corrida. Con 210, sí.
+
+| Resultado | Qué se concluye |
+|---|---|
+| Un perfil registra menos del 90 % o más del 110 % | Se detiene en esa corrida. No se sabe en qué gasta, y hace falta otra herramienta |
+| Un grupo es el mayor en las 3, y le saca al segundo más que los dos errores sumados | Es en lo que más gasta, para esa cuota y carga |
+| Cualquier otra cosa | No se distingue cuál gasta más. Se informa cada grupo con su error |
+
+**Al lado va cuánto de todo eso son llamadas al sistema operativo.** Los grupos dicen para qué se gasta y esto dice en qué. En los perfiles incompletos de la 004 eran 57 a 63 % de lo registrado, repartido entre HTTP,
+NATS y el planificador: decir solo "HTTP" lo taparía.
+
+Con 0,25 a 1.600 lo más probable es que no se distinga: en la 004, HTTP y NATS salieron casi iguales.
+
+Las demás reglas son las de la 004: si prender el perfil cambia más del 5 % el p95 o la CPU, se informa al lado.
+
+#### Antes de cada parte, su prueba corta
+
+Con contenedores reales y las mismas reglas. Si algo no pasa, se detiene.
+
+| | Programa | Núcleo |
+|---|---|---|
+| Tiene que dar que sí | Sin parar a 100 y sin cuota: 90 % o más, y el reparto bien | A 20, con 0,25 y con 1,00, a 2.400: entre 90 y 110 % |
+| Tiene que dar que no | El mismo perfil contra un reparto falso, y los 18 perfiles de la 004, que se sabe que están incompletos | A 100, con 0,25, a 2.400: menos de 90 %, como en la 004 |
+| Además | Que el programa llene las dos cuotas | |
+
+#### Si a 20 no llega al 90 %
+
+La otra herramienta es **perf**, del propio Linux. Su reloj `cpu-clock` no depende del tic ni de los contadores del procesador, que una máquina virtual puede no tener. El kernel de WSL2 lo trae prendido
+([`CONFIG_PERF_EVENTS` y `CONFIG_HIGH_RES_TIMERS`](https://github.com/microsoft/WSL2-Linux-Kernel/blob/linux-msft-wsl-5.15.167.4/arch/x86/configs/config-wsl)). **Falta ver que ande adentro de Docker Desktop:** la prueba
+corta lo corre contra el mismo programa y dice si funciona y si mide bien. No detiene nada. Perfilar el núcleo con perf no está programado.
+
+#### Qué cambió en el código del núcleo
+
+Una variable nueva, `PPROF_POR_SEGUNDO`. Vacía por defecto, y solo se lee si el perfil está prendido. Cómo se sabe que no cambia lo ya medido:
+
+- **Sin perfil:** el código que corre es el mismo. `git diff 8ddc3dd -- cmd/nucleo internal` muestra solo `perfil.go`, su prueba y el arranque del perfil en `main.go`.
+- **Con el perfil a 100:** una prueba lee el período del perfil y comprueba que sigue siendo el de Go, también después de haber hecho uno a 20.
+- **En la medición:** las 9 corridas sin perfil se pueden poner al lado de las de la 004. Duran más, así que es una referencia y no una prueba.
 
 ```powershell
 python ensayos/capacidad/perfil_tic.py

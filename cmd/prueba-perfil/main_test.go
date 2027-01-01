@@ -10,9 +10,11 @@ import (
 	"time"
 )
 
+func ratos(fin <-chan struct{}) { formas["ratos"].gastar(1_000, fin) }
+
 func TestMedirDevuelveLaDiferenciaDelCgroup(t *testing.T) {
 	lecturas := []int64{1_000, 51_000}
-	r, err := medir(formas["ratos"], 20, 300*time.Millisecond, func() (int64, error) {
+	r, err := medir(ratos, 4, 20, 300*time.Millisecond, func() (int64, error) {
 		x := lecturas[0]
 		lecturas = lecturas[1:]
 		return x, nil
@@ -30,8 +32,51 @@ func TestMedirDevuelveLaDiferenciaDelCgroup(t *testing.T) {
 
 func TestMedirAvisaSiNoPuedeLeerElCgroup(t *testing.T) {
 	falla := errors.New("no está")
-	if _, err := medir(formas["seguido"], 100, 30*time.Millisecond, func() (int64, error) { return 0, falla }); !errors.Is(err, falla) {
+	if _, err := medir(ratos, 4, 100, 30*time.Millisecond, func() (int64, error) { return 0, falla }); !errors.Is(err, falla) {
 		t.Errorf("error %v, se esperaba %v", err, falla)
+	}
+}
+
+// El reparto de la CPU es el de las vueltas solo si cada vuelta cuesta lo mismo
+// en las tres. Se comprueba que hagan la misma cuenta y no cuánto tardan: con
+// núcleos rápidos y lentos, el tiempo cambia más que lo que se busca. Lo que
+// cuestan de verdad lo mira el control de la prueba corta, sin parar a 100.
+func TestLasTresFuncionesHacenLoMismo(t *testing.T) {
+	for _, n := range []int{0, 1, 1000} {
+		if a, b, c := trabajoA(7, n), trabajoB(7, n), trabajoC(7, n); a != b || b != c {
+			t.Errorf("con %d vueltas: %d, %d y %d", n, a, b, c)
+		}
+	}
+}
+
+func TestCadaFormaCuentaSuReparto(t *testing.T) {
+	porMs := vueltasPorMs()
+	for nombre, f := range formas {
+		r, err := medir(func(fin <-chan struct{}) { f.gastar(porMs, fin) }, f.goroutines, 0, 500*time.Millisecond, func() (int64, error) { return 0, nil })
+		if err != nil {
+			t.Fatal(err)
+		}
+		if nombre == "fases" {
+			// Con la PC ocupada, una pausa ajena también la hace volver a empezar: el
+			// reparto cambia, y por eso se cuenta. Acá alcanza con que pase por las tres.
+			if slices.Contains(r.Vueltas[:], 0) {
+				t.Errorf("fases: %v", r.Vueltas)
+			}
+			continue
+		}
+		suma := float64(r.Vueltas[0] + r.Vueltas[1] + r.Vueltas[2])
+		for i, debe := range []float64{0.7, 0.2, 0.1} {
+			if parte := float64(r.Vueltas[i]) / suma; parte < debe-0.06 || parte > debe+0.06 {
+				t.Errorf("%s: la función %d hizo %.2f, se esperaba cerca de %.1f", nombre, i, parte, debe)
+			}
+		}
+	}
+}
+
+func TestSinPerfilPropio(t *testing.T) {
+	r, err := medir(ratos, 4, 0, 30*time.Millisecond, func() (int64, error) { return 7, nil })
+	if err != nil || len(r.Perfil) != 0 {
+		t.Errorf("%d bytes, %v", len(r.Perfil), err)
 	}
 }
 

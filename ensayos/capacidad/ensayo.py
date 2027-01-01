@@ -383,11 +383,12 @@ def escrituras(log: str, desde: float, hasta: float) -> dict:
 def correr(nombre: str, tipo: str, carga: int | str, segundos: int, espera: int = 100, cambios: dict[str, str] | None = None, copias: int = 1,
            reparto: str = "dns", base: str = "influx", raiz: Path = RESULTADOS, minuto: int = 60, descarte: int = 20,
            corte: tuple[int, int, int] | None = None, paralelo: int = 64, perfil: int = 0, cpu_desde: int | None = None,
-           imagen: str = "") -> dict:
+           imagen: str = "", perfil_por_seg: int = 0) -> dict:
     """tipo: capacidad, latencia o corte (antes, detenida, después; en segundos). minuto se achica solo en la prueba corta.
 
     De docs/v2/004: paralelo son los lugares del generador; perfil, los segundos de perfil de CPU del núcleo, que empieza al terminar el
-    descarte; cpu_desde, el segundo desde el que se mide la CPU; imagen, la del núcleo, si no es la recién construida."""
+    descarte; cpu_desde, el segundo desde el que se mide la CPU; imagen, la del núcleo, si no es la recién construida;
+    perfil_por_seg, las muestras por segundo del perfil (0: las 100 de Go)."""
     if ajenos():
         raise SystemExit(f"hay otros contenedores en marcha: {', '.join(ajenos())}. Detenelos antes de medir.")
     con_adaptadores = carga == "adaptadores"
@@ -397,12 +398,12 @@ def correr(nombre: str, tipo: str, carga: int | str, segundos: int, espera: int 
     carpeta.mkdir(parents=True)  # una corrida no pisa a otra
     r = {"nombre": nombre, "tipo": tipo, "carga": CARGA_ADAPTADORES if con_adaptadores else carga, "con_adaptadores": con_adaptadores,
          "segundos": segundos, "espera_ms": espera, "cambios": cambios or {}, "copias": copias, "reparto": reparto, "base": base, "minuto": minuto,
-         "paralelo": paralelo, "perfil_s": perfil, "descarte": descarte, "imagen_del_nucleo": imagen,
+         "paralelo": paralelo, "perfil_s": perfil, "perfil_por_seg": perfil_por_seg, "descarte": descarte, "imagen_del_nucleo": imagen,
          "commit": git("rev-parse", "HEAD"), "modificados": git("status", "--porcelain").splitlines(),
          "comienzo": datetime.now().isoformat(timespec="seconds"), "sin_observacion": []}
     s = Sistema(base, cambios, copias)
     s.env |= {"ESPERA_LOTE": f"{espera}ms", "SERIES": str(r["carga"]), "SEGUNDOS": str(segundos), "REPARTO": reparto, "EN_PARALELO": str(paralelo),
-              "PPROF_ESCUCHA": PPROF if perfil else ""} | ({"NUCLEO_IMAGEN": imagen} if imagen else {})
+              "PPROF_ESCUCHA": PPROF if perfil else "", "PPROF_POR_SEGUNDO": str(perfil_por_seg or "")} | ({"NUCLEO_IMAGEN": imagen} if imagen else {})
     mapeos = Path(tempfile.mkdtemp(prefix="v2-capacidad-"))
     o = None
     try:

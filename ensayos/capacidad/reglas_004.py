@@ -201,12 +201,12 @@ def concluir_perfil(con: dict[tuple[str, int], list[dict]], sin: dict[tuple[str,
     todas = {c: con.get(c, []) + sin.get(c, []) for c in sorted({*con, *sin})}
     llena = {c: any(cuota(r) >= CUOTA_LLENA for r in rs) for c, rs in todas.items()}
 
-    no_repiten = [nombre(c) for c in COMO_LA_003 if any(cuota_fuera_del_perfil(r) < CUOTA_LLENA for r in con[c])]
+    no_repiten = [nombre(c) for c in COMO_LA_003 if any(cuota_fuera_del_perfil(r) < CUOTA_LLENA for r in con.get(c, []))]
     incompleto = lambda r: r["gasto"]["cpu_nucleos"] < PERFIL_COMPLETO * r["perfil"]["nucleo_durante"]
     incompletos = [r["nombre"] for rs in con.values() for r in rs if incompleto(r)]
 
     altera = {}
-    for c in CON_Y_SIN:
+    for c in (c for c in CON_Y_SIN if c in con):
         x = {"p95": _dif([_p95(r) for r in con[c]], [_p95(r) for r in sin[c]])}
         if not llena[c]:
             x["cpu"] = _dif([_cpu(r) for r in con[c]], [_cpu(r) for r in sin[c]])
@@ -241,7 +241,7 @@ def concluir_perfil(con: dict[tuple[str, int], list[dict]], sin: dict[tuple[str,
                 candidatos[clave] = partes
     return {"corridas": {nombre(c): [{"nombre": r["nombre"], "con_perfil": "gasto" in r, "estado": r["estado"], "motivos": r["motivos"]} for r in rs] for c, rs in todas.items()},
             "cuota": {nombre(c): [round(cuota(r), 4) for r in rs] for c, rs in todas.items()}, "no_repiten_la_003": no_repiten,
-            "explica_la_003": not no_repiten and not any(incompleto(r) for c in COMO_LA_003 for r in con[c]), "perfiles_incompletos": incompletos, "altera": altera, "grupos": grupos,
+            "explica_la_003": all(c in con for c in COMO_LA_003) and not no_repiten and not any(incompleto(r) for c in COMO_LA_003 for r in con[c]), "perfiles_incompletos": incompletos, "altera": altera, "grupos": grupos,
             "us_por_evento": costo, "sin_us_por_evento": sin_costo, "de_600_a_2400": crece, "carga_que_decide": decide, "candidatos": candidatos}
 
 

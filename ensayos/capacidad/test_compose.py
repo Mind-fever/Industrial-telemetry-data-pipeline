@@ -48,7 +48,7 @@ def test_los_limites_de_la_004():
 
 def test_el_perfil_esta_apagado_y_sin_puerto():
     nucleo = servicios(*ENSAYO)["nucleo"]
-    assert nucleo["environment"]["PPROF_ESCUCHA"] == "" and not nucleo.get("ports")
+    assert nucleo["environment"]["PPROF_ESCUCHA"] == nucleo["environment"]["PPROF_POR_SEGUNDO"] == "" and not nucleo.get("ports")
     # El nombre que Compose le da a la imagen que construye: con otro, se mediría una imagen vieja.
     assert nucleo["image"] == f"{PROYECTO}-nucleo"
     assert "PPROF_ESCUCHA" not in servicios(*TESIS)["nucleo"]["environment"]

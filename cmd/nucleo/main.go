@@ -22,6 +22,7 @@
 //	ESCUCHA               dirección HTTP (por defecto :8080)
 //	METRICAS_INSTANCIA    con "si", las métricas llevan la etiqueta instancia, para distinguir varias copias del núcleo
 //	PPROF_ESCUCHA         perfil de CPU, apagado si está vacía (perfil.go); solo acepta 127.0.0.1:PUERTO
+//	PPROF_POR_SEGUNDO     muestras por segundo de ese perfil, de 1 a 100 (por defecto 100, las de Go); sin PPROF_ESCUCHA no se usa
 //	TELEMETRIA_MAX_BYTES  tamaño máximo del stream en bytes (por defecto 67108864, 64 MiB: un corte de 1 h con la carga del prototipo, medido en A10)
 package main
 
@@ -131,8 +132,12 @@ func main() {
 		log.Fatalf("PPROF_ESCUCHA: %v", err)
 	}
 	if perfil != nil {
+		porSegundo, err := frecuenciaPerfil(os.Getenv("PPROF_POR_SEGUNDO"))
+		if err != nil {
+			log.Fatalf("PPROF_POR_SEGUNDO: %v", err)
+		}
 		log.Printf("perfil de CPU en %s", perfil.Addr())
-		go func() { log.Printf("perfil de CPU: %v", servirPerfil(perfil)) }()
+		go func() { log.Printf("perfil de CPU: %v", servirPerfil(perfil, porSegundo)) }()
 	}
 	srv := &http.Server{
 		Addr:              variable("ESCUCHA", ":8080"),

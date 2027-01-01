@@ -1,15 +1,20 @@
 // Programa de prueba de docs/v2/004. No es parte del middleware.
 //
-// Busca por qué los perfiles de CPU del núcleo registran casi la mitad de lo
-// que contó el cgroup. Gasta CPU de una forma conocida, se perfila a sí mismo
-// y escribe una línea JSON con el perfil y con la CPU que contó su cgroup en el
-// mismo tiempo. La comparación la hace ensayos/capacidad/perfil_tic.py.
+// Sirve para saber cuándo se le puede creer a un perfil de CPU. Gasta CPU de una
+// forma conocida y la reparte entre tres funciones, contando cuántas vueltas
+// hace cada una: cerca de 70, 20 y 10 %. Se perfila a sí mismo y escribe una línea JSON con el perfil y con la
+// CPU que contó su cgroup en el mismo tiempo. Un perfil sirve si registró casi
+// toda la CPU y si encontró ese reparto. Lo evalúa
+// ensayos/capacidad/perfil_tic.py.
 //
 // Configuración por variable de entorno:
 //
-//	FORMA     "seguido" gasta CPU sin parar; "ratos", de a ratos de menos de 1 ms
-//	POR_SEG   muestras por segundo que pide el perfil (por defecto 100, lo de Go)
-//	SEGUNDOS  cuánto dura el perfil (por defecto 60)
+//	FORMA     "seguido" gasta CPU sin parar; "ratos", de a ratos de menos de 1 ms;
+//	          "fases", sin parar y haciendo siempre lo mismo después de cada
+//	          freno de la cuota
+//	POR_SEG   muestras por segundo que pide el perfil (por defecto 100, lo de
+//	          Go). Con 0 no se perfila: lo mira perf desde afuera
+//	SEGUNDOS  cuánto dura la medición (por defecto 60)
 package main
 
 import (
@@ -26,6 +31,7 @@ import (
 	"runtime/pprof"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"time"
 )
 
@@ -42,20 +48,26 @@ type resultado struct {
 	PorSegundo  int      `json:"por_segundo"`
 	Segundos    float64  `json:"segundos"`
 	CPUCgroupNs int64    `json:"cpu_cgroup_ns"`
-	Kernel      []string `json:"kernel"` // el tic y lo que cambia cómo se cuenta
+	Vueltas     [3]int64 `json:"vueltas"` // las de cada función: el reparto verdadero
+	Kernel      []string `json:"kernel"`  // el tic y lo que cambia cómo se cuenta
 	Go          string   `json:"go"`
 	Perfil      []byte   `json:"perfil"` // pprof comprimido; en JSON va en base64
 }
 
 func main() {
 	forma := os.Getenv("FORMA")
-	gastar, ok := formas[forma]
+	f, ok := formas[forma]
 	if !ok {
-		log.Fatalf("FORMA %q: tiene que ser seguido o ratos", forma)
+		log.Fatalf("FORMA %q: tiene que ser seguido, ratos o fases", forma)
 	}
 	porSeg, segundos := entero("POR_SEG", 100), entero("SEGUNDOS", 60)
+	if segundos == 0 {
+		log.Fatal("SEGUNDOS tiene que ser mayor que cero")
+	}
 	runtime.GOMAXPROCS(hilos)
-	r, err := medir(gastar, porSeg, time.Duration(segundos)*time.Second, func() (int64, error) { return leerCPU(rutaCPU) })
+	vueltas := vueltasPorMs()
+	r, err := medir(func(fin <-chan struct{}) { f.gastar(vueltas, fin) }, f.goroutines, porSeg, time.Duration(segundos)*time.Second,
+		func() (int64, error) { return leerCPU(rutaCPU) })
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -74,26 +86,65 @@ func entero(nombre string, defecto int) int {
 		return defecto
 	}
 	n, err := strconv.Atoi(v)
-	if err != nil || n <= 0 {
-		log.Fatalf("%s %q: tiene que ser un entero mayor que cero", nombre, v)
+	if err != nil || n < 0 {
+		log.Fatalf("%s %q: tiene que ser un entero, cero o mayor", nombre, v)
 	}
 	return n
 }
 
-// Cada forma corre en los dos hilos hasta que se cierra fin.
-var formas = map[string]func(fin <-chan struct{}){
-	"seguido": func(fin <-chan struct{}) {
+type forma struct {
+	goroutines int
+	gastar     func(vueltas int, fin <-chan struct{})
+}
+
+var formas = map[string]forma{
+	"seguido": {hilos, func(vueltas int, fin <-chan struct{}) {
 		for !cerrado(fin) {
-			ocupar(time.Millisecond)
+			repartir(vueltas)
 		}
-	},
-	// Duraciones al azar, para que no queden alineadas con el reloj del kernel.
-	"ratos": func(fin <-chan struct{}) {
+	}},
+	// Cuatro goroutines piden juntas unos 0,7 núcleos, como el núcleo a 2.400
+	// ev/s: con 0,25 y con 0,50 la cuota se llena. Las duraciones van al azar para
+	// no quedar alineadas con el reloj del kernel, y las pausas son de más de 1 ms
+	// porque Go redondea a 1 ms las más cortas.
+	"ratos": {4, func(vueltas int, fin <-chan struct{}) {
 		for !cerrado(fin) {
-			ocupar(entre(100*time.Microsecond, 900*time.Microsecond))
-			time.Sleep(entre(500*time.Microsecond, 1500*time.Microsecond))
+			repartir(vueltas/10 + rand.IntN(vueltas*8/10))
+			time.Sleep(time.Millisecond + rand.N(2*time.Millisecond))
 		}
-	},
+	}},
+}
+
+// Con 0,25 de CPU, la cuota le da a cada hilo unos 12 ms de cada 100. "fases"
+// reparte esos 12 ms en orden y vuelve a empezar después de cada freno. Si el
+// perfil mirara siempre el mismo momento de cada período, acá se vería.
+const (
+	rafaga   = 12 * time.Millisecond
+	paso     = rafaga / 120
+	hayFreno = 5 * time.Millisecond
+)
+
+func init() {
+	formas["fases"] = forma{hilos, func(vueltas int, fin <-chan struct{}) {
+		n := int(int64(vueltas) * int64(paso) / int64(time.Millisecond))
+		hecho, antes := time.Duration(0), time.Now()
+		for !cerrado(fin) {
+			switch {
+			case hecho < rafaga*70/100:
+				hacer(0, n)
+			case hecho < rafaga*90/100:
+				hacer(1, n)
+			default:
+				hacer(2, n)
+			}
+			ahora := time.Now()
+			hecho += paso
+			if hecho >= rafaga || ahora.Sub(antes) > hayFreno {
+				hecho = 0
+			}
+			antes = ahora
+		}
+	}}
 }
 
 func cerrado(fin <-chan struct{}) bool {
@@ -105,40 +156,104 @@ func cerrado(fin <-chan struct{}) bool {
 	}
 }
 
-func ocupar(d time.Duration) {
-	for hasta := time.Now().Add(d); time.Now().Before(hasta); {
-	}
+// repartir hace n vueltas entre las tres funciones. Van siempre en el mismo
+// orden, como los pasos de una petición: si el perfil mirara más el comienzo de
+// cada rato que el final, el reparto saldría torcido.
+func repartir(n int) {
+	hacer(0, n*70/100)
+	hacer(1, n*20/100)
+	hacer(2, n*10/100)
 }
 
-func entre(a, b time.Duration) time.Duration { return a + rand.N(b-a) }
+var hechas [3]atomic.Int64
+
+func hacer(cual, n int) {
+	runtime.KeepAlive([...]func(uint64, int) uint64{trabajoA, trabajoB, trabajoC}[cual](uint64(n), n))
+	hechas[cual].Add(int64(n))
+}
+
+func vueltas() (v [3]int64) {
+	for i := range v {
+		v[i] = hechas[i].Load()
+	}
+	return v
+}
+
+// Las tres hacen el mismo trabajo por vuelta: así la parte de CPU de cada una es
+// la parte de vueltas que recibe, también si la cuota frena al programa.
+
+//go:noinline
+func trabajoA(x uint64, n int) uint64 {
+	for range n {
+		x = x*6364136223846793005 + 1442695040888963407
+	}
+	return x
+}
+
+//go:noinline
+func trabajoB(x uint64, n int) uint64 {
+	for range n {
+		x = x*6364136223846793005 + 1442695040888963407
+	}
+	return x
+}
+
+//go:noinline
+func trabajoC(x uint64, n int) uint64 {
+	for range n {
+		x = x*6364136223846793005 + 1442695040888963407
+	}
+	return x
+}
+
+// vueltasPorMs se queda con la prueba más rápida: la cuota puede frenar las demás.
+func vueltasPorMs() int {
+	const n = 200_000
+	menor := time.Hour
+	for range 50 {
+		t := time.Now()
+		runtime.KeepAlive(trabajoA(1, n))
+		menor = min(menor, time.Since(t))
+	}
+	if menor <= 0 { // el reloj de Windows no llega a medirlo; en Linux no pasa
+		menor = 100 * time.Microsecond
+	}
+	return int(n * time.Millisecond / menor)
+}
 
 // medir perfila a gastar. cpu lee los nanosegundos de CPU del contenedor.
-func medir(gastar func(<-chan struct{}), porSeg int, d time.Duration, cpu func() (int64, error)) (resultado, error) {
+func medir(gastar func(<-chan struct{}), goroutines, porSeg int, d time.Duration, cpu func() (int64, error)) (resultado, error) {
 	fin := make(chan struct{})
 	defer close(fin)
-	for range hilos {
+	for range goroutines {
 		go gastar(fin)
 	}
 	time.Sleep(d / 30) // que arranquen antes de medir
 
 	var perfil bytes.Buffer
-	if porSeg != 100 {
-		// StartCPUProfile pide siempre 100. Si la frecuencia ya está puesta, Go
-		// conserva esta y escribe un aviso en stderr. Lo que quedó de verdad está
-		// en el perfil, y perfil_tic.py lo comprueba.
-		runtime.SetCPUProfileRate(porSeg)
-	}
-	if err := pprof.StartCPUProfile(&perfil); err != nil {
-		return resultado{}, err
+	if porSeg != 0 {
+		if porSeg != 100 {
+			// Lo mismo que hace el núcleo (cmd/nucleo/perfil.go): StartCPUProfile
+			// pide siempre 100, pero Go conserva la frecuencia que ya está puesta y
+			// escribe un aviso en stderr.
+			runtime.SetCPUProfileRate(porSeg)
+		}
+		if err := pprof.StartCPUProfile(&perfil); err != nil {
+			return resultado{}, err
+		}
 	}
 	// Las dos lecturas van adentro del perfil, para no contarle CPU que no vio.
 	antes, err := cpu()
+	v := vueltas()
 	inicio := time.Now()
 	if err == nil {
 		time.Sleep(d)
 	}
 	duracion := time.Since(inicio)
 	despues, err2 := cpu()
+	for i, x := range vueltas() {
+		v[i] = x - v[i]
+	}
 	pprof.StopCPUProfile()
 	if err != nil {
 		return resultado{}, err
@@ -146,7 +261,7 @@ func medir(gastar func(<-chan struct{}), porSeg int, d time.Duration, cpu func()
 	if err2 != nil {
 		return resultado{}, err2
 	}
-	return resultado{PorSegundo: porSeg, Segundos: duracion.Seconds(), CPUCgroupNs: despues - antes, Perfil: perfil.Bytes()}, nil
+	return resultado{PorSegundo: porSeg, Segundos: duracion.Seconds(), CPUCgroupNs: despues - antes, Vueltas: v, Perfil: perfil.Bytes()}, nil
 }
 
 func leerCPU(ruta string) (int64, error) {
@@ -157,7 +272,7 @@ func leerCPU(ruta string) (int64, error) {
 	return strconv.ParseInt(strings.TrimSpace(string(b)), 10, 64)
 }
 
-var opciones = regexp.MustCompile(`(?m)^CONFIG_(?:HZ|NO_HZ\w*|HIGH_RES_TIMERS|POSIX_CPU_TIMERS_TASK_WORK)=\S+$`)
+var opciones = regexp.MustCompile(`(?m)^CONFIG_(?:HZ|NO_HZ\w*|HIGH_RES_TIMERS|POSIX_CPU_TIMERS_TASK_WORK|PERF_EVENTS)=\S+$`)
 
 // opcionesDelKernel lee la configuración del kernel que está corriendo.
 func opcionesDelKernel(ruta string) ([]string, error) {

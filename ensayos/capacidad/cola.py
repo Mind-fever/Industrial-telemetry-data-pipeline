@@ -248,7 +248,7 @@ class Cola(Serie):
 
     # --- Pregunta 2
 
-    def corrida_de_cpu(self, nombre: str, cuota: str, carga: int, con_perfil: bool, **kw) -> dict:
+    def corrida_de_cpu(self, nombre: str, cuota: str, carga: int, con_perfil: bool, segundos: int = 180, desde: int = 60, perfil_s: int = 90, **kw) -> dict:
         def revisar(r: dict) -> list[str]:
             faltan = r4.faltan_para_la_cpu(r, con_perfil)
             if con_perfil and not faltan:
@@ -258,8 +258,8 @@ class Cola(Serie):
                     return [f"el perfil no se puede leer: {e}"]
             return faltan
 
-        return self.una(nombre, "capacidad", carga, 180, cambios={"NUCLEO_CPU": cuota}, paralelo=r4.LUGARES, descarte=60, cpu_desde=60,
-                        perfil=90 if con_perfil else 0, revisar=revisar, **kw)
+        return self.una(nombre, "capacidad", carga, segundos, cambios={"NUCLEO_CPU": cuota}, paralelo=r4.LUGARES, descarte=desde, cpu_desde=desde,
+                        perfil=perfil_s if con_perfil else 0, revisar=revisar, **kw)
 
     def cpu(self) -> dict:
         con, sin = {}, {}
