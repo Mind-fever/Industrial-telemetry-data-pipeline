@@ -1,0 +1,193 @@
+{
+ "nombre": "limite-2800-r3-i1",
+ "tipo": "capacidad",
+ "carga": 2800,
+ "con_adaptadores": false,
+ "segundos": 900,
+ "espera_ms": 100,
+ "cambios": {
+  "NUCLEO_CPU": "0.5"
+ },
+ "copias": 1,
+ "reparto": "dns",
+ "base": "influx",
+ "minuto": 60,
+ "paralelo": 256,
+ "perfil_s": 0,
+ "descarte": 20,
+ "imagen_del_nucleo": "",
+ "commit": "8ddc3dd95cd4cf1224b1ee7e1e6e137f4fd0db33",
+ "modificados": [
+  "M docs/validation/metrics-analysis/2026-12-03_005138-regimen-60min-corrida-1-intento-1/influx-latencia.csv",
+  "?? ensayos/capacidad/resultados-004/bitacora.txt",
+  "?? ensayos/capacidad/resultados-004/codigo.json",
+  "?? ensayos/capacidad/resultados-004/corta.json",
+  "?? ensayos/capacidad/resultados-004/generador-3600-0ms-i1/",
+  "?? ensayos/capacidad/resultados-004/generador-3600-30ms-i1/",
+  "?? ensayos/capacidad/resultados-004/generador-4800-0ms-i1/",
+  "?? ensayos/capacidad/resultados-004/generador-4800-30ms-i1/",
+  "?? ensayos/capacidad/resultados-004/generador-6000-0ms-i1/",
+  "?? ensayos/capacidad/resultados-004/generador-6000-30ms-i1/",
+  "?? ensayos/capacidad/resultados-004/generador.json",
+  "?? ensayos/capacidad/resultados-004/limite-2400-r1-i1/",
+  "?? ensayos/capacidad/resultados-004/limite-2400-r2-i1/",
+  "?? ensayos/capacidad/resultados-004/limite-2400-r3-i1/",
+  "?? ensayos/capacidad/resultados-004/limite-2800-r1-i1/",
+  "?? ensayos/capacidad/resultados-004/limite-2800-r2-i1/"
+ ],
+ "comienzo": "2026-12-31T21:58:59",
+ "sin_observacion": [],
+ "generador_termino": true,
+ "generador": {
+  "destinos": [
+   "http://nucleo:8080"
+  ],
+  "en_paralelo": 256,
+  "inicio_ns": "1798765179000000000",
+  "segundos": 900,
+  "series": 2800,
+  "atraso_max_ms": 279.843213,
+  "causa_del_atraso": "",
+  "enviados": 2520000,
+  "fin_envio_s": 899.999850563,
+  "motivos": {},
+  "previstos": 2520000,
+  "rechazadas": 0,
+  "reintentos": 0
+ },
+ "cola_vacia_al_final": true,
+ "contenedores": {
+  "influxdb": {
+   "limite_cpu": 0.5,
+   "limite_mib": 352.0,
+   "sin_memoria": false,
+   "reinicios": 0,
+   "detenido": false,
+   "codigo": 0,
+   "imagen": "sha256:4c5a9e4c2178365839e41c9d11dccd9690615873ee289127a07297a09884e91a",
+   "rss_max_mib": 152.4,
+   "failcnt": 0,
+   "cpu_nucleos": 0.0254,
+   "frenado": 0.0036,
+   "frenado_s": 2.95,
+   "ventana_s": 873.2
+  },
+  "nats": {
+   "limite_cpu": 0.5,
+   "limite_mib": 192.0,
+   "sin_memoria": false,
+   "reinicios": 0,
+   "detenido": false,
+   "codigo": 0,
+   "imagen": "sha256:b270f5e2428354c0335612694d7dd2fb588148e567a5757fdff325ef9c9332e6",
+   "rss_max_mib": 179.6,
+   "failcnt": 0,
+   "cpu_nucleos": 0.4262,
+   "frenado": 0.0844,
+   "frenado_s": 284.39,
+   "ventana_s": 873.2
+  },
+  "nucleo": {
+   "limite_cpu": 0.5,
+   "limite_mib": 32.0,
+   "sin_memoria": false,
+   "reinicios": 0,
+   "detenido": false,
+   "codigo": 0,
+   "imagen": "sha256:4a825c3c2d7bff7be3648b0fb3dbc040d183dc59db143a141ce708614756817d",
+   "rss_max_mib": 21.5,
+   "failcnt": 0,
+   "cpu_nucleos": 0.4915,
+   "frenado": 0.9604,
+   "frenado_s": 895.28,
+   "ventana_s": 873.2
+  },
+  "persistencia": {
+   "limite_cpu": 0.25,
+   "limite_mib": 32.0,
+   "sin_memoria": false,
+   "reinicios": 0,
+   "detenido": false,
+   "codigo": 0,
+   "imagen": "sha256:a7b40f5af1db3abaa504c4460a9479e0c0c4b02420995125b72cd70f4f2a8328",
+   "rss_max_mib": 11.4,
+   "failcnt": 0,
+   "cpu_nucleos": 0.1798,
+   "frenado": 0.0103,
+   "frenado_s": 4.9,
+   "ventana_s": 873.2
+  }
+ },
+ "cpu_total": 1.1229,
+ "notebook": {
+  "cpu_por_minuto": [
+   32.0,
+   24.0,
+   21.5,
+   27.0,
+   22.0,
+   24.0,
+   26.5,
+   24.0,
+   23.0,
+   24.0,
+   26.0,
+   23.0,
+   30.0,
+   31.0,
+   20.0
+  ],
+  "frecuencia_segundo_minuto": 204.0,
+  "frecuencia_ultimo_minuto": 203.0
+ },
+ "muestras_de_cola_perdidas": 0,
+ "cola_segundo_minuto": 182.0,
+ "cola_ultimo_minuto": 194,
+ "latencia": {
+  "carga-01": {
+   "total": {
+    "eventos": 2464119,
+    "negativas": 0,
+    "media": 80.59,
+    "p50": 79,
+    "p95": 151,
+    "p99": 215
+   },
+   "lectura_a_cola": {
+    "eventos": 2464091,
+    "negativas": 28,
+    "media": 17.11,
+    "p50": 5,
+    "p95": 56,
+    "p99": 104
+   },
+   "cola_a_cierre": {
+    "eventos": 2464119,
+    "negativas": 0,
+    "media": 56.5,
+    "p50": 56,
+    "p95": 106,
+    "p99": 116
+   },
+   "cierre_a_204": {
+    "eventos": 2464119,
+    "negativas": 0,
+    "media": 6.98,
+    "p50": 7,
+    "p95": 11,
+    "p99": 16
+   }
+  }
+ },
+ "esperados": 2520000,
+ "guardados": 2520000,
+ "faltan": 0,
+ "sobran": 0,
+ "valor_distinto": 0,
+ "escrituras_por_s": 9.09,
+ "eventos_por_lote": 307.9,
+ "reentregas": 0,
+ "estado": "sostiene",
+ "motivos": [],
+ "terminado": "2026-12-31T22:15:09"
+}

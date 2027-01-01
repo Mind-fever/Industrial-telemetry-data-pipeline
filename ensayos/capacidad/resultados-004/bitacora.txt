@@ -1,0 +1,105 @@
+31/12 14:06:36 == corta: empieza
+31/12 14:07:15 == corta: se detuvo. compose up -d --no-build --wait nats influxdb nucleo persistencia:  Network v2-capacidad_interna  Creating
+ Network v2-capacidad_interna  Created
+ Volume "v2-capacidad_influxdb-datos"  Creating
+ Volume "v2-capacidad_influxdb-datos"  Created
+ Volume "v2-capacidad_nats-datos"  Creating
+ Volume "v2-capacidad_nats-datos"  Created
+ Container v2-capacidad-nats-1  Creating
+ Container v2-capacidad-influxdb-1  Creating
+ Container v2-capacidad-influxdb-1  Created
+ Container v2-capacidad-nats-1  Created
+ Container v2-capacidad-nucleo-1  Creating
+Error response from daemon: Access is denied.
+
+31/12 14:07:15 Traceback (most recent call last):
+  File "C:\Repos\Industrial-telemetry-data-pipeline\ensayos\capacidad\cola.py", line 330, in todo
+    getattr(self, parte)()
+  File "C:\Repos\Industrial-telemetry-data-pipeline\ensayos\capacidad\cola.py", line 305, in corta
+    rs = [self.correr("limite", "capacidad", 2400, 40, cambios=r4.BASE, descarte=5, **k),
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Repos\Industrial-telemetry-data-pipeline\ensayos\capacidad\ensayo.py", line 413, in correr
+    s.compose("up", "-d", "--no-build", "--wait", "nats", s.base.servicio, "nucleo", "persistencia", *(ADAPTADORES if con_adaptadores else []))
+  File "C:\Repos\Industrial-telemetry-data-pipeline\ensayos\capacidad\ensayo.py", line 131, in compose
+    raise RuntimeError(f"compose {' '.join(args)}: {r.stderr[-1500:]}")
+RuntimeError: compose up -d --no-build --wait nats influxdb nucleo persistencia:  Network v2-capacidad_interna  Creating
+ Network v2-capacidad_interna  Created
+ Volume "v2-capacidad_influxdb-datos"  Creating
+ Volume "v2-capacidad_influxdb-datos"  Created
+ Volume "v2-capacidad_nats-datos"  Creating
+ Volume "v2-capacidad_nats-datos"  Created
+ Container v2-capacidad-nats-1  Creating
+ Container v2-capacidad-influxdb-1  Creating
+ Container v2-capacidad-influxdb-1  Created
+ Container v2-capacidad-nats-1  Created
+ Container v2-capacidad-nucleo-1  Creating
+Error response from daemon: Access is denied.
+
+
+31/12 14:10:16 == corta: empieza
+31/12 14:18:50 == corta: terminó
+31/12 14:18:50 == generador: empieza
+31/12 14:21:04 generador-6000-0ms-i1: terminó
+31/12 14:23:19 generador-6000-30ms-i1: terminó
+31/12 14:25:34 generador-4800-0ms-i1: terminó
+31/12 14:27:49 generador-4800-30ms-i1: terminó
+31/12 14:30:04 generador-3600-0ms-i1: terminó
+31/12 14:32:19 generador-3600-30ms-i1: terminó
+31/12 14:32:19 == generador: terminó
+31/12 14:32:19 == limite: salteada
+31/12 14:32:19 == cpu: salteada
+31/12 14:32:19 == corte: salteada
+31/12 20:49:54 == corta: ya estaba
+31/12 20:49:54 == generador: empieza
+31/12 20:52:08 generador-6000-0ms-i1: terminó
+31/12 20:54:23 generador-6000-30ms-i1: terminó
+31/12 20:56:38 generador-4800-0ms-i1: terminó
+31/12 20:58:52 generador-4800-30ms-i1: terminó
+31/12 21:01:07 generador-3600-0ms-i1: terminó
+31/12 21:03:22 generador-3600-30ms-i1: terminó
+31/12 21:03:22 == generador: terminó
+31/12 21:03:22 == limite: empieza
+31/12 21:14:28 limite-2400-r1-i1: falla el generador se atrasó 7,7 s; 1018 reintentos en 1440000 eventos
+31/12 21:25:35 limite-2400-r2-i1: sostiene
+31/12 21:36:41 limite-2400-r3-i1: sostiene
+31/12 21:47:50 limite-2800-r1-i1: sostiene
+31/12 21:58:58 limite-2800-r2-i1: sostiene
+31/12 22:15:14 limite-2800-r3-i1: sostiene
+31/12 22:15:14 == limite: terminó
+31/12 22:15:14 == cpu: empieza
+31/12 22:19:14 cpu-025-1600-con-r1-i1: sostiene
+31/12 22:23:13 cpu-025-2400-con-r1-i1: sostiene
+31/12 22:27:08 cpu-05-1600-con-r1-i1: sostiene
+31/12 22:31:08 cpu-05-2400-con-r1-i1: sostiene
+31/12 22:35:06 cpu-05-2400-sin-r1-i1: sostiene
+31/12 22:38:57 cpu-10-600-con-r1-i1: sostiene
+31/12 22:42:48 cpu-10-600-sin-r1-i1: sostiene
+31/12 22:46:47 cpu-10-2400-con-r1-i1: sostiene
+31/12 22:50:45 cpu-10-2400-sin-r1-i1: sostiene
+31/12 22:54:40 cpu-025-1600-con-r2-i1: sostiene
+31/12 22:58:38 cpu-025-2400-con-r2-i1: sostiene
+31/12 23:02:33 cpu-05-1600-con-r2-i1: sostiene
+31/12 23:06:33 cpu-05-2400-sin-r2-i1: sostiene
+31/12 23:10:32 cpu-05-2400-con-r2-i1: sostiene
+31/12 23:14:23 cpu-10-600-sin-r2-i1: sostiene
+31/12 23:18:15 cpu-10-600-con-r2-i1: sostiene
+31/12 23:22:13 cpu-10-2400-sin-r2-i1: sostiene
+31/12 23:26:13 cpu-10-2400-con-r2-i1: sostiene
+31/12 23:30:08 cpu-025-1600-con-r3-i1: sostiene
+31/12 23:34:06 cpu-025-2400-con-r3-i1: sostiene
+31/12 23:38:03 cpu-05-1600-con-r3-i1: sostiene
+31/12 23:42:01 cpu-05-2400-con-r3-i1: sostiene
+31/12 23:45:59 cpu-05-2400-sin-r3-i1: sostiene
+31/12 23:49:51 cpu-10-600-con-r3-i1: sostiene
+31/12 23:53:41 cpu-10-600-sin-r3-i1: sostiene
+31/12 23:57:40 cpu-10-2400-con-r3-i1: sostiene
+01/01 00:01:38 cpu-10-2400-sin-r3-i1: sostiene
+01/01 00:01:38 == cpu: terminó
+01/01 00:01:38 == corte: empieza
+01/01 00:16:24 corte-100ms-r1-i1: sostiene
+01/01 00:31:14 corte-20ms-r1-i1: sostiene
+01/01 00:46:03 corte-20ms-r2-i1: sostiene
+01/01 01:00:52 corte-100ms-r2-i1: sostiene
+01/01 01:15:39 corte-100ms-r3-i1: sostiene
+01/01 01:30:27 corte-20ms-r3-i1: sostiene
+01/01 01:30:27 == corte: terminó

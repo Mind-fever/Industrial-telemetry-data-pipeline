@@ -1,0 +1,80 @@
+{
+ "base": {
+  "NUCLEO_CPU": "0.5"
+ },
+ "carga_maxima": 2880,
+ "fallo": null,
+ "confirmado": 2800,
+ "inestables": [
+  2400
+ ],
+ "causa": null,
+ "notebook": null,
+ "llego_al_tope": false,
+ "horas": 1.19,
+ "corridas": [
+  {
+   "nombre": "limite-2400-r1-i1",
+   "carga": 2400,
+   "segundos": 600,
+   "cambios": {
+    "NUCLEO_CPU": "0.5"
+   },
+   "resultado": "falla",
+   "motivos": [
+    "el generador se atrasó 7,7 s",
+    "1018 reintentos en 1440000 eventos"
+   ]
+  },
+  {
+   "nombre": "limite-2400-r2-i1",
+   "carga": 2400,
+   "segundos": 600,
+   "cambios": {
+    "NUCLEO_CPU": "0.5"
+   },
+   "resultado": "sostiene",
+   "motivos": []
+  },
+  {
+   "nombre": "limite-2400-r3-i1",
+   "carga": 2400,
+   "segundos": 600,
+   "cambios": {
+    "NUCLEO_CPU": "0.5"
+   },
+   "resultado": "sostiene",
+   "motivos": []
+  },
+  {
+   "nombre": "limite-2800-r1-i1",
+   "carga": 2800,
+   "segundos": 600,
+   "cambios": {
+    "NUCLEO_CPU": "0.5"
+   },
+   "resultado": "sostiene",
+   "motivos": []
+  },
+  {
+   "nombre": "limite-2800-r2-i1",
+   "carga": 2800,
+   "segundos": 600,
+   "cambios": {
+    "NUCLEO_CPU": "0.5"
+   },
+   "resultado": "sostiene",
+   "motivos": []
+  },
+  {
+   "nombre": "limite-2800-r3-i1",
+   "carga": 2800,
+   "segundos": 900,
+   "cambios": {
+    "NUCLEO_CPU": "0.5"
+   },
+   "resultado": "sostiene",
+   "motivos": []
+  }
+ ]
+}

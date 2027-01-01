@@ -1,0 +1,218 @@
+{
+ "aguanta": true,
+ "motivos": [],
+ "cpu_de_mas_antes_del_corte": 0.0401,
+ "proponer_el_cambio": true,
+ "corridas": [
+  {
+   "nombre": "corte-100ms-r1-i1",
+   "estado": "sostiene",
+   "motivos": [],
+   "esperados": 50400,
+   "faltan": 0,
+   "valor_distinto": 0,
+   "sobran": 0,
+   "reentregas": 46012,
+   "corte_s": 600.0,
+   "cola_al_volver": 36046,
+   "recuperacion_s": 5.4,
+   "cpu_por_fase": {
+    "antes": {
+     "nats": 0.0702,
+     "nucleo": 0.0581,
+     "persistencia": 0.0338,
+     "influxdb": 0.0124,
+     "total": 0.1745
+    },
+    "durante": {
+     "nats": 0.0481,
+     "nucleo": 0.0574,
+     "persistencia": 0.0035,
+     "total": 0.109
+    },
+    "despues": {
+     "nats": 0.0715,
+     "nucleo": 0.0552,
+     "persistencia": 0.0344,
+     "influxdb": 0.0121,
+     "total": 0.1732
+    }
+   }
+  },
+  {
+   "nombre": "corte-100ms-r2-i1",
+   "estado": "sostiene",
+   "motivos": [],
+   "esperados": 50400,
+   "faltan": 0,
+   "valor_distinto": 0,
+   "sobran": 0,
+   "reentregas": 46012,
+   "corte_s": 600.0,
+   "cola_al_volver": 36046,
+   "recuperacion_s": 4.3,
+   "cpu_por_fase": {
+    "antes": {
+     "nats": 0.0698,
+     "nucleo": 0.058,
+     "persistencia": 0.034,
+     "influxdb": 0.0124,
+     "total": 0.1742
+    },
+    "durante": {
+     "nats": 0.0484,
+     "nucleo": 0.058,
+     "persistencia": 0.0035,
+     "total": 0.1099
+    },
+    "despues": {
+     "nats": 0.0658,
+     "nucleo": 0.0501,
+     "persistencia": 0.0311,
+     "influxdb": 0.0111,
+     "total": 0.1581
+    }
+   }
+  },
+  {
+   "nombre": "corte-100ms-r3-i1",
+   "estado": "sostiene",
+   "motivos": [],
+   "esperados": 50400,
+   "faltan": 0,
+   "valor_distinto": 0,
+   "sobran": 0,
+   "reentregas": 46018,
+   "corte_s": 600.0,
+   "cola_al_volver": 36049,
+   "recuperacion_s": 4.5,
+   "cpu_por_fase": {
+    "antes": {
+     "nats": 0.069,
+     "nucleo": 0.0571,
+     "persistencia": 0.0339,
+     "influxdb": 0.0125,
+     "total": 0.1725
+    },
+    "durante": {
+     "nats": 0.0483,
+     "nucleo": 0.0576,
+     "persistencia": 0.0037,
+     "total": 0.1096
+    },
+    "despues": {
+     "nats": 0.0705,
+     "nucleo": 0.055,
+     "persistencia": 0.0338,
+     "influxdb": 0.0117,
+     "total": 0.171
+    }
+   }
+  },
+  {
+   "nombre": "corte-20ms-r1-i1",
+   "estado": "sostiene",
+   "motivos": [],
+   "esperados": 50400,
+   "faltan": 0,
+   "valor_distinto": 0,
+   "sobran": 0,
+   "reentregas": 47011,
+   "corte_s": 600.0,
+   "cola_al_volver": 36039,
+   "recuperacion_s": 3.8,
+   "cpu_por_fase": {
+    "antes": {
+     "nats": 0.0775,
+     "nucleo": 0.045,
+     "persistencia": 0.0532,
+     "influxdb": 0.0399,
+     "total": 0.2156
+    },
+    "durante": {
+     "nats": 0.0477,
+     "nucleo": 0.0576,
+     "persistencia": 0.0035,
+     "total": 0.1088
+    },
+    "despues": {
+     "nats": 0.0772,
+     "nucleo": 0.0435,
+     "persistencia": 0.0509,
+     "influxdb": 0.0378,
+     "total": 0.2094
+    }
+   }
+  },
+  {
+   "nombre": "corte-20ms-r2-i1",
+   "estado": "sostiene",
+   "motivos": [],
+   "esperados": 50400,
+   "faltan": 0,
+   "valor_distinto": 0,
+   "sobran": 0,
+   "reentregas": 47015,
+   "corte_s": 600.0,
+   "cola_al_volver": 36046,
+   "recuperacion_s": 4.0,
+   "cpu_por_fase": {
+    "antes": {
+     "nats": 0.0767,
+     "nucleo": 0.0451,
+     "persistencia": 0.0519,
+     "influxdb": 0.0398,
+     "total": 0.2135
+    },
+    "durante": {
+     "nats": 0.0474,
+     "nucleo": 0.0565,
+     "persistencia": 0.0035,
+     "total": 0.1074
+    },
+    "despues": {
+     "nats": 0.0766,
+     "nucleo": 0.0436,
+     "persistencia": 0.0507,
+     "influxdb": 0.0376,
+     "total": 0.2085
+    }
+   }
+  },
+  {
+   "nombre": "corte-20ms-r3-i1",
+   "estado": "sostiene",
+   "motivos": [],
+   "esperados": 50400,
+   "faltan": 0,
+   "valor_distinto": 0,
+   "sobran": 0,
+   "reentregas": 47015,
+   "corte_s": 600.0,
+   "cola_al_volver": 36044,
+   "recuperacion_s": 4.0,
+   "cpu_por_fase": {
+    "antes": {
+     "nats": 0.0763,
+     "nucleo": 0.0449,
+     "persistencia": 0.0521,
+     "influxdb": 0.0391,
+     "total": 0.2124
+    },
+    "durante": {
+     "nats": 0.0485,
+     "nucleo": 0.0586,
+     "persistencia": 0.0035,
+     "total": 0.1106
+    },
+    "despues": {
+     "nats": 0.0778,
+     "nucleo": 0.0439,
+     "persistencia": 0.0514,
+     "influxdb": 0.0382,
+     "total": 0.2113
+    }
+   }
+  }
+ ]
+}

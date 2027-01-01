@@ -1,0 +1,188 @@
+{
+ "nombre": "limite-2400-r1-i1",
+ "tipo": "capacidad",
+ "carga": 2400,
+ "con_adaptadores": false,
+ "segundos": 600,
+ "espera_ms": 100,
+ "cambios": {
+  "NUCLEO_CPU": "0.5"
+ },
+ "copias": 1,
+ "reparto": "dns",
+ "base": "influx",
+ "minuto": 60,
+ "paralelo": 256,
+ "perfil_s": 0,
+ "descarte": 20,
+ "imagen_del_nucleo": "",
+ "commit": "8ddc3dd95cd4cf1224b1ee7e1e6e137f4fd0db33",
+ "modificados": [
+  "M docs/validation/metrics-analysis/2026-12-03_005138-regimen-60min-corrida-1-intento-1/influx-latencia.csv",
+  "?? ensayos/capacidad/resultados-004/bitacora.txt",
+  "?? ensayos/capacidad/resultados-004/codigo.json",
+  "?? ensayos/capacidad/resultados-004/corta.json",
+  "?? ensayos/capacidad/resultados-004/generador-3600-0ms-i1/",
+  "?? ensayos/capacidad/resultados-004/generador-3600-30ms-i1/",
+  "?? ensayos/capacidad/resultados-004/generador-4800-0ms-i1/",
+  "?? ensayos/capacidad/resultados-004/generador-4800-30ms-i1/",
+  "?? ensayos/capacidad/resultados-004/generador-6000-0ms-i1/",
+  "?? ensayos/capacidad/resultados-004/generador-6000-30ms-i1/",
+  "?? ensayos/capacidad/resultados-004/generador.json"
+ ],
+ "comienzo": "2026-12-31T21:03:23",
+ "sin_observacion": [],
+ "generador_termino": true,
+ "generador": {
+  "destinos": [
+   "http://nucleo:8080"
+  ],
+  "en_paralelo": 256,
+  "inicio_ns": "1798761842000000000",
+  "segundos": 600,
+  "series": 2400,
+  "atraso_max_ms": 7729.626784,
+  "causa_del_atraso": "sistema",
+  "enviados": 1440000,
+  "fin_envio_s": 599.999586917,
+  "motivos": {
+   "503 mensajería no disponible": 1018
+  },
+  "previstos": 1440000,
+  "rechazadas": 0,
+  "reintentos": 1018
+ },
+ "cola_vacia_al_final": true,
+ "contenedores": {
+  "influxdb": {
+   "limite_cpu": 0.5,
+   "limite_mib": 352.0,
+   "sin_memoria": false,
+   "reinicios": 0,
+   "detenido": false,
+   "codigo": 0,
+   "imagen": "sha256:4c5a9e4c2178365839e41c9d11dccd9690615873ee289127a07297a09884e91a",
+   "rss_max_mib": 131.9,
+   "failcnt": 0,
+   "cpu_nucleos": 0.0242,
+   "frenado": 0.0035,
+   "frenado_s": 2.13,
+   "ventana_s": 577.2
+  },
+  "nats": {
+   "limite_cpu": 0.5,
+   "limite_mib": 192.0,
+   "sin_memoria": false,
+   "reinicios": 0,
+   "detenido": false,
+   "codigo": 0,
+   "imagen": "sha256:b270f5e2428354c0335612694d7dd2fb588148e567a5757fdff325ef9c9332e6",
+   "rss_max_mib": 167.8,
+   "failcnt": 0,
+   "cpu_nucleos": 0.423,
+   "frenado": 0.0866,
+   "frenado_s": 165.67,
+   "ventana_s": 577.2
+  },
+  "nucleo": {
+   "limite_cpu": 0.5,
+   "limite_mib": 32.0,
+   "sin_memoria": false,
+   "reinicios": 0,
+   "detenido": false,
+   "codigo": 0,
+   "imagen": "sha256:4a825c3c2d7bff7be3648b0fb3dbc040d183dc59db143a141ce708614756817d",
+   "rss_max_mib": 19.8,
+   "failcnt": 0,
+   "cpu_nucleos": 0.4879,
+   "frenado": 0.9595,
+   "frenado_s": 545.77,
+   "ventana_s": 577.2
+  },
+  "persistencia": {
+   "limite_cpu": 0.25,
+   "limite_mib": 32.0,
+   "sin_memoria": false,
+   "reinicios": 0,
+   "detenido": false,
+   "codigo": 0,
+   "imagen": "sha256:a7b40f5af1db3abaa504c4460a9479e0c0c4b02420995125b72cd70f4f2a8328",
+   "rss_max_mib": 11.7,
+   "failcnt": 0,
+   "cpu_nucleos": 0.1797,
+   "frenado": 0.0103,
+   "frenado_s": 3.09,
+   "ventana_s": 577.2
+  }
+ },
+ "cpu_total": 1.1148,
+ "notebook": {
+  "cpu_por_minuto": [
+   25.0,
+   21.0,
+   31.0,
+   26.0,
+   24.5,
+   30.0,
+   22.0,
+   25.0,
+   30.5,
+   26.0
+  ],
+  "frecuencia_segundo_minuto": 203.0,
+  "frecuencia_ultimo_minuto": 198.0
+ },
+ "muestras_de_cola_perdidas": 0,
+ "cola_segundo_minuto": 196,
+ "cola_ultimo_minuto": 169.0,
+ "latencia": {
+  "carga-01": {
+   "total": {
+    "eventos": 1392254,
+    "negativas": 0,
+    "media": 152.24,
+    "p50": 76,
+    "p95": 153,
+    "p99": Infinity
+   },
+   "lectura_a_cola": {
+    "eventos": 1392235,
+    "negativas": 19,
+    "media": 86.55,
+    "p50": 2,
+    "p95": 56,
+    "p99": Infinity
+   },
+   "cola_a_cierre": {
+    "eventos": 1392254,
+    "negativas": 0,
+    "media": 59.1,
+    "p50": 55,
+    "p95": 106,
+    "p99": 114
+   },
+   "cierre_a_204": {
+    "eventos": 1392254,
+    "negativas": 0,
+    "media": 6.59,
+    "p50": 7,
+    "p95": 11,
+    "p99": 14
+   }
+  }
+ },
+ "esperados": 1440000,
+ "guardados": 1440000,
+ "faltan": 0,
+ "sobran": 0,
+ "valor_distinto": 0,
+ "escrituras_por_s": 9.05,
+ "eventos_por_lote": 265.2,
+ "reentregas": 0,
+ "estado": "falla",
+ "motivos": [
+  "el generador se atrasó 7,7 s",
+  "1018 reintentos en 1440000 eventos"
+ ],
+ "terminado": "2026-12-31T21:14:24"
+}

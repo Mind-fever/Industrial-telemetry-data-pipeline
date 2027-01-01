@@ -1,0 +1,26 @@
+{
+ "carga_maxima": 2880,
+ "intentos": [
+  {
+   "carga": 6000,
+   "problemas": {
+    "30 ms": [
+     "se atrasó 447 ms desde el segundo 20",
+     "CPU de la notebook en 64 %"
+    ]
+   }
+  },
+  {
+   "carga": 4800,
+   "problemas": {
+    "30 ms": [
+     "se atrasó 105 ms desde el segundo 20"
+    ]
+   }
+  },
+  {
+   "carga": 3600,
+   "problemas": {}
+  }
+ ]
+}

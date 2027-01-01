@@ -1,0 +1,202 @@
+{
+ "nombre": "cpu-05-2400-con-r2-i1",
+ "tipo": "capacidad",
+ "carga": 2400,
+ "con_adaptadores": false,
+ "segundos": 180,
+ "espera_ms": 100,
+ "cambios": {
+  "NUCLEO_CPU": "0.5"
+ },
+ "copias": 1,
+ "reparto": "dns",
+ "base": "influx",
+ "minuto": 60,
+ "paralelo": 256,
+ "perfil_s": 90,
+ "descarte": 60,
+ "imagen_del_nucleo": "",
+ "commit": "8ddc3dd95cd4cf1224b1ee7e1e6e137f4fd0db33",
+ "modificados": [
+  "M docs/validation/metrics-analysis/2026-12-03_005138-regimen-60min-corrida-1-intento-1/influx-latencia.csv",
+  "?? ensayos/capacidad/resultados-004/bitacora.txt",
+  "?? ensayos/capacidad/resultados-004/codigo.json",
+  "?? ensayos/capacidad/resultados-004/corta.json",
+  "?? ensayos/capacidad/resultados-004/cpu-025-1600-con-r1-i1/",
+  "?? ensayos/capacidad/resultados-004/cpu-025-1600-con-r2-i1/",
+  "?? ensayos/capacidad/resultados-004/cpu-025-2400-con-r1-i1/",
+  "?? ensayos/capacidad/resultados-004/cpu-025-2400-con-r2-i1/",
+  "?? ensayos/capacidad/resultados-004/cpu-05-1600-con-r1-i1/",
+  "?? ensayos/capacidad/resultados-004/cpu-05-1600-con-r2-i1/",
+  "?? ensayos/capacidad/resultados-004/cpu-05-2400-con-r1-i1/",
+  "?? ensayos/capacidad/resultados-004/cpu-05-2400-sin-r1-i1/",
+  "?? ensayos/capacidad/resultados-004/cpu-05-2400-sin-r2-i1/",
+  "?? ensayos/capacidad/resultados-004/cpu-10-2400-con-r1-i1/",
+  "?? ensayos/capacidad/resultados-004/cpu-10-2400-sin-r1-i1/",
+  "?? ensayos/capacidad/resultados-004/cpu-10-600-con-r1-i1/",
+  "?? ensayos/capacidad/resultados-004/cpu-10-600-sin-r1-i1/",
+  "?? ensayos/capacidad/resultados-004/generador-3600-0ms-i1/",
+  "?? ensayos/capacidad/resultados-004/generador-3600-30ms-i1/",
+  "?? ensayos/capacidad/resultados-004/generador-4800-0ms-i1/",
+  "?? ensayos/capacidad/resultados-004/generador-4800-30ms-i1/",
+  "?? ensayos/capacidad/resultados-004/generador-6000-0ms-i1/",
+  "?? ensayos/capacidad/resultados-004/generador-6000-30ms-i1/",
+  "?? ensayos/capacidad/resultados-004/generador.json",
+  "?? ensayos/capacidad/resultados-004/limite-2400-r1-i1/",
+  "?? ensayos/capacidad/resultados-004/limite-2400-r2-i1/",
+  "?? ensayos/capacidad/resultados-004/limite-2400-r3-i1/",
+  "?? ensayos/capacidad/resultados-004/limite-2800-r1-i1/",
+  "?? ensayos/capacidad/resultados-004/limite-2800-r2-i1/",
+  "?? ensayos/capacidad/resultados-004/limite-2800-r3-i1/",
+  "?? ensayos/capacidad/resultados-004/limite.json"
+ ],
+ "comienzo": "2026-12-31T23:06:34",
+ "sin_observacion": [],
+ "generador_termino": true,
+ "generador": {
+  "destinos": [
+   "http://nucleo:8080"
+  ],
+  "en_paralelo": 256,
+  "inicio_ns": "1798769233000000000",
+  "segundos": 180,
+  "series": 2400,
+  "atraso_max_ms": 381.992305,
+  "causa_del_atraso": "",
+  "enviados": 432000,
+  "fin_envio_s": 179.999604724,
+  "motivos": {},
+  "previstos": 432000,
+  "rechazadas": 0,
+  "reintentos": 0
+ },
+ "cola_vacia_al_final": true,
+ "contenedores": {
+  "influxdb": {
+   "limite_cpu": 0.5,
+   "limite_mib": 352.0,
+   "sin_memoria": false,
+   "reinicios": 0,
+   "detenido": false,
+   "codigo": 0,
+   "imagen": "sha256:4c5a9e4c2178365839e41c9d11dccd9690615873ee289127a07297a09884e91a",
+   "rss_max_mib": 68.4,
+   "failcnt": 0,
+   "cpu_nucleos": 0.0242,
+   "frenado": 0.0,
+   "frenado_s": 0.0,
+   "ventana_s": 115.5
+  },
+  "nats": {
+   "limite_cpu": 0.5,
+   "limite_mib": 192.0,
+   "sin_memoria": false,
+   "reinicios": 0,
+   "detenido": false,
+   "codigo": 0,
+   "imagen": "sha256:b270f5e2428354c0335612694d7dd2fb588148e567a5757fdff325ef9c9332e6",
+   "rss_max_mib": 132.1,
+   "failcnt": 0,
+   "cpu_nucleos": 0.4231,
+   "frenado": 0.0623,
+   "frenado_s": 20.68,
+   "ventana_s": 115.5
+  },
+  "nucleo": {
+   "limite_cpu": 0.5,
+   "limite_mib": 32.0,
+   "sin_memoria": false,
+   "reinicios": 0,
+   "detenido": false,
+   "codigo": 0,
+   "imagen": "sha256:4a825c3c2d7bff7be3648b0fb3dbc040d183dc59db143a141ce708614756817d",
+   "rss_max_mib": 20.7,
+   "failcnt": 0,
+   "cpu_nucleos": 0.4965,
+   "frenado": 0.9749,
+   "frenado_s": 117.09,
+   "ventana_s": 115.5
+  },
+  "persistencia": {
+   "limite_cpu": 0.25,
+   "limite_mib": 32.0,
+   "sin_memoria": false,
+   "reinicios": 0,
+   "detenido": false,
+   "codigo": 0,
+   "imagen": "sha256:a7b40f5af1db3abaa504c4460a9479e0c0c4b02420995125b72cd70f4f2a8328",
+   "rss_max_mib": 11.8,
+   "failcnt": 0,
+   "cpu_nucleos": 0.1812,
+   "frenado": 0.0095,
+   "frenado_s": 0.21,
+   "ventana_s": 115.5
+  }
+ },
+ "cpu_total": 1.125,
+ "perfil": {
+  "desde_s": 60.0,
+  "hasta_s": 150.5,
+  "nucleo_durante": 0.497,
+  "nucleo_fuera": 0.497
+ },
+ "notebook": {
+  "cpu_por_minuto": [
+   22.0,
+   29.0,
+   34.0
+  ],
+  "frecuencia_segundo_minuto": 200.0,
+  "frecuencia_ultimo_minuto": 173.5
+ },
+ "muestras_de_cola_perdidas": 0,
+ "cola_segundo_minuto": 188,
+ "cola_ultimo_minuto": 154.5,
+ "latencia": {
+  "carga-01": {
+   "total": {
+    "eventos": 288033,
+    "negativas": 0,
+    "media": 77.43,
+    "p50": 76,
+    "p95": 144,
+    "p99": 195
+   },
+   "lectura_a_cola": {
+    "eventos": 288024,
+    "negativas": 9,
+    "media": 15.26,
+    "p50": 2,
+    "p95": 52,
+    "p99": 84
+   },
+   "cola_a_cierre": {
+    "eventos": 288033,
+    "negativas": 0,
+    "media": 55.48,
+    "p50": 55,
+    "p95": 106,
+    "p99": 112
+   },
+   "cierre_a_204": {
+    "eventos": 288033,
+    "negativas": 0,
+    "media": 6.69,
+    "p50": 7,
+    "p95": 11,
+    "p99": 13
+   }
+  }
+ },
+ "esperados": 432000,
+ "guardados": 432000,
+ "faltan": 0,
+ "sobran": 0,
+ "valor_distinto": 0,
+ "escrituras_por_s": 9.12,
+ "eventos_por_lote": 263.2,
+ "reentregas": 0,
+ "estado": "sostiene",
+ "motivos": [],
+ "terminado": "2026-12-31T23:10:27"
+}

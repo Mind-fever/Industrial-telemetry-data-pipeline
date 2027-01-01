@@ -1,0 +1,12 @@
+{
+ "cmd": "54eef69b2c01a3d5dcca1562d369e281e6632589",
+ "internal": "7c9968229b0ecd9afa39148f868ae0bd82c9e143",
+ "config": "143c36b9b7f62014214166c59ccd404656541b5e",
+ "deployments": "85ea7973f7061758c4a795bb96f7faee229cf1f0",
+ "go.mod": "09c665f18ad0833cc2084e3c1b6b2f6b7aad8755",
+ "go.sum": "be743b4c0764e2bc59d13dab71485397113b1edb",
+ "Dockerfile": "cafb2b0692fdf22785fa3947251bc2a533fe295d",
+ "docker-compose.yml": "c0db9352bd0a09c0b1425d47fcf866405fa7b30a",
+ "docker-compose.ensayo.yml": "da278d8796e925fe94f54e4c46168b6a275bde52",
+ "docker-compose.reparto.yml": "11430dfb80cedc2ebe835796f70061eb2eb7608b"
+}

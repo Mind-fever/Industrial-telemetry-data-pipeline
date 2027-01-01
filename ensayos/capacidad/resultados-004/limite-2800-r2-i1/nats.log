@@ -1,0 +1,26 @@
+[1] 2027/01/01 00:47:54.045378 [INF] Starting nats-server
+[1] 2027/01/01 00:47:54.045595 [INF]   Version:  2.12.15
+[1] 2027/01/01 00:47:54.045601 [INF]   Git:      [8460a42]
+[1] 2027/01/01 00:47:54.045604 [INF]   Name:     NBEFQORT7WSRJPSLUTNCJBNWT7BOBZJC7AL7WDPDQCYQLVDQLTINLERX
+[1] 2027/01/01 00:47:54.045634 [INF]   Node:     Y0vea7Ma
+[1] 2027/01/01 00:47:54.045637 [INF]   ID:       NBEFQORT7WSRJPSLUTNCJBNWT7BOBZJC7AL7WDPDQCYQLVDQLTINLERX
+[1] 2027/01/01 00:47:54.045678 [INF] Using configuration file: /etc/nats/nats.conf (sha256:7db0fade0bcf282dc007ef21652744e0e9e6f0711e176101b8830b266fb1d8b6)
+[1] 2027/01/01 00:47:54.083661 [INF] Starting http monitor on 0.0.0.0:8222
+[1] 2027/01/01 00:47:54.084155 [INF] Starting JetStream
+[1] 2027/01/01 00:47:54.084702 [INF]     _ ___ _____ ___ _____ ___ ___   _   __  __
+[1] 2027/01/01 00:47:54.084773 [INF]  _ | | __|_   _/ __|_   _| _ \ __| /_\ |  \/  |
+[1] 2027/01/01 00:47:54.084776 [INF] | || | _|  | | \__ \ | | |   / _| / _ \| |\/| |
+[1] 2027/01/01 00:47:54.084777 [INF]  \__/|___| |_| |___/ |_| |_|_\___/_/ \_\_|  |_|
+[1] 2027/01/01 00:47:54.084778 [INF] 
+[1] 2027/01/01 00:47:54.084780 [INF]          https://docs.nats.io/jetstream
+[1] 2027/01/01 00:47:54.084781 [INF] 
+[1] 2027/01/01 00:47:54.084783 [INF] ---------------- JETSTREAM ----------------
+[1] 2027/01/01 00:47:54.084785 [INF]   Strict:          true
+[1] 2027/01/01 00:47:54.084796 [INF]   Max Memory:      16.00 MB
+[1] 2027/01/01 00:47:54.084799 [INF]   Max Storage:     1.00 GB
+[1] 2027/01/01 00:47:54.084800 [INF]   Store Directory: "/data/jetstream"
+[1] 2027/01/01 00:47:54.084802 [INF]   API Level:       3
+[1] 2027/01/01 00:47:54.084804 [INF] -------------------------------------------
+[1] 2027/01/01 00:47:54.086965 [INF] Took 2.739443ms to start JetStream
+[1] 2027/01/01 00:47:54.087151 [INF] Listening for client connections on 0.0.0.0:4222
+[1] 2027/01/01 00:47:54.087754 [INF] Server is ready

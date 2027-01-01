@@ -1,0 +1,81 @@
+{
+ "carpeta": "corta-20261231-141016",
+ "estados": {
+  "limite": [
+   "sostiene",
+   []
+  ],
+  "causa": [
+   "sostiene",
+   []
+  ],
+  "cpu": [
+   "sostiene",
+   []
+  ],
+  "corte": [
+   "sostiene",
+   []
+  ]
+ },
+ "generador": [],
+ "grupos": {
+  "recolector": {
+   "nucleos": 0.0085,
+   "parte": 0.0191,
+   "en_el_sistema": 0.0011
+  },
+  "planificador": {
+   "nucleos": 0.068,
+   "parte": 0.1532,
+   "en_el_sistema": 0.098
+  },
+  "http": {
+   "nucleos": 0.182,
+   "parte": 0.4099,
+   "en_el_sistema": 0.2162
+  },
+  "json_y_transformacion": {
+   "nucleos": 0.046,
+   "parte": 0.1036,
+   "en_el_sistema": 0.0
+  },
+  "nats": {
+   "nucleos": 0.139,
+   "parte": 0.3131,
+   "en_el_sistema": 0.1914
+  },
+  "metricas_y_log": {
+   "nucleos": 0.0,
+   "parte": 0.0,
+   "en_el_sistema": 0.0
+  },
+  "otros": {
+   "nucleos": 0.0005,
+   "parte": 0.0011,
+   "en_el_sistema": 0.0
+  }
+ },
+ "cpu_por_fase": {
+  "antes": {
+   "nats": 0.0732,
+   "nucleo": 0.044,
+   "persistencia": 0.0496,
+   "influxdb": 0.0387,
+   "total": 0.2055
+  },
+  "durante": {
+   "nats": 0.0434,
+   "nucleo": 0.0573,
+   "persistencia": 0.0031,
+   "total": 0.1038
+  },
+  "despues": {
+   "nats": 0.0755,
+   "nucleo": 0.0428,
+   "persistencia": 0.0512,
+   "influxdb": 0.0369,
+   "total": 0.2064
+  }
+ }
+}

@@ -1,0 +1,39 @@
+{
+ "nombre": "generador-6000-30ms-i1",
+ "tipo": "generador",
+ "carga": 6000,
+ "demora_ms": 30,
+ "segundos": 120,
+ "paralelo": 256,
+ "minuto": 60,
+ "commit": "8ddc3dd95cd4cf1224b1ee7e1e6e137f4fd0db33",
+ "comienzo": "2026-12-31T20:52:09",
+ "sin_observacion": [],
+ "generador_termino": true,
+ "generador": {
+  "destinos": [
+   "http://receptor:8080"
+  ],
+  "en_paralelo": 256,
+  "inicio_ns": "1798761140000000000",
+  "segundos": 120,
+  "series": 6000,
+  "atraso_max_ms": 447.220736,
+  "causa_del_atraso": "",
+  "enviados": 720000,
+  "fin_envio_s": 119.999904791,
+  "motivos": {},
+  "previstos": 720000,
+  "rechazadas": 0,
+  "reintentos": 0
+ },
+ "notebook": {
+  "cpu_por_minuto": [
+   64.0,
+   22.0
+  ],
+  "frecuencia_segundo_minuto": 210.0,
+  "frecuencia_ultimo_minuto": 210.0
+ },
+ "terminado": "2026-12-31T20:54:21"
+}
