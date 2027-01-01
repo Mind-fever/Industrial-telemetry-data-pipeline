@@ -234,7 +234,7 @@ Con contenedores reales y las mismas reglas. Si algo no pasa, se detiene. La exc
 
 ### El perfil con perf
 
-**Programado, sin medir.** Los criterios se escribieron el 1/1/2027, antes de correrlo con el núcleo.
+**En pausa: está programado y no se midió.** Los criterios se escribieron el 1/1/2027, antes de correrlo con el núcleo.
 
 [perf](https://man7.org/linux/man-pages/man1/perf-record.1.html) es el perfil del propio Linux. Anota cada 4,7 ms de CPU en qué función está el proceso y quién la llamó, y no depende del tic.
 No son 5 justos porque la cuota se repone cada 100 ms y el tic es cada 10: podría mirar siempre los mismos momentos, como el perfil de Go. Por ahora tiene una sola corrida
@@ -375,7 +375,7 @@ CPU en núcleos, de los cuatro servicios. Las entregas repetidas caen sobre el m
   Con la base apagada no se escribe y cuestan igual. Cuando vuelve, se separan otra vez. No es azar: con 20 ms todo lo demás sale más barato. Puede ser que escribir más seguido mantenga despierto al procesador, y no está
   probado. En otra máquina, el costo puede ser mayor.
 - **En la 003,** con los adaptadores y a la misma carga, sumó 0,048 en promedio. Según qué corrida se compare con cuál, va de 0,043 a 0,056: no alcanza para asegurar que queda debajo del tope. A 600 ev/s sumó 0,134, en una corrida.
-- **Propuesta:** la regla escrita antes de medir se cumplió. **No lo recomiendo todavía:** queda muy cerca del tope y depende de la máquina. Sigue en 100 ms, y decide Santiago.
+- **Propuesta:** la regla escrita antes de medir se cumplió. **No lo recomiendo todavía:** queda muy cerca del tope y depende de la máquina. Sigue en 100 ms.
 
 ## Las corridas que no cuentan
 
@@ -396,7 +396,7 @@ Todo es de una sola notebook, con InfluxDB y sin los adaptadores.
 ## Lo que no se hizo
 
 - Más de 2.800 ev/s. Hace falta un generador en otra máquina.
-- El perfil del núcleo con perf: está programado y sin medir. Tampoco la corrección del núcleo.
+- El perfil del núcleo con perf: está programado, sin medir y en pausa. Tampoco la corrección del núcleo.
 - Probar la causa de la falla de 2.400: con un registro del recolector de NATS, o con más memoria en NATS.
 - Lo que la [spec](spec.md#fuera-de-alcance) dejó afuera.
 

@@ -1,6 +1,6 @@
 # 004. Primer límite, CPU del núcleo y corte con 20 ms
 
-Aprobada por Santiago el 31/12/2026, con dos ajustes en la pregunta 2 que ya están incorporados. Las condiciones se fijan antes de medir y no se cambian después de ver los resultados. Sigue a la
+Fecha: 31/12/2026. Las condiciones se fijan antes de medir y no se cambian después de ver los resultados. Sigue a la
 [003](../003-capacidad-y-latencia/resultados.md), que terminó en 2.400 ev/s sin encontrar el límite.
 
 ## Preguntas
@@ -31,7 +31,7 @@ Todo sale de las corridas guardadas de la 003, sin medir de nuevo.
 - **Dónde:** la misma notebook, enchufada, sin otro uso y sin otros contenedores en marcha. Del núcleo en adelante y con InfluxDB.
 - **Una corrida se sostiene** con las reglas de la 003: no falta, sobra ni cambia un evento; atraso de hasta 1 s; la cola no crece más de un
   segundo de carga; reintentos de hasta el 0,01 %; y ningún contenedor sin memoria ni reiniciado.
-- **3 corridas** para todo lo que vaya al post o al README. Se informan una por una, con las que fallan.
+- **3 corridas** para todo lo que vaya al README. Se informan una por una, con las que fallan.
 - **No cambian** las garantías de entrega, el modelo de datos ni los límites del `docker-compose.yml`. La ventana de duplicados de 2 minutos es
   parte de las garantías: no se achica, aunque sea la causa.
 - **Resultados** en `ensayos/capacidad/resultados-004/`. Los de la 003 no se tocan.
@@ -172,8 +172,8 @@ Con una diferencia de más del 5 % entre promedios, se informa junto a los resul
 | CPU | De los cuatro servicios: antes, durante el corte y después |
 
 - **20 ms aguanta el corte si,** en las 3 corridas, no hay pérdidas ni duplicados y se pone al día en no más de 5 s por encima de la peor de 100 ms.
-- **El valor por defecto sigue en 100 ms.** Propongo cambiarlo solo si aguanta el corte y su CPU antes del corte suma hasta 0,05 núcleos. Lo decide
-  Santiago, sabiendo que a 600 ev/s ya superó ese tope en la 003.
+- **El valor por defecto sigue en 100 ms.** Se cambia solo si aguanta el corte y su CPU antes del corte suma hasta 0,05 núcleos,
+  teniendo en cuenta que a 600 ev/s ya superó ese tope en la 003.
 
 ## Fuera de alcance
 
@@ -182,4 +182,4 @@ alta, InfluxDB en pausa en lugar de detenido, TimescaleDB y ARM. Lo que aparezca
 
 ## Si falta tiempo
 
-El post sale el 5/1 con lo confirmado. Se saca primero la pregunta 3 y después la corrección de la 2. Si nada llega, se publica el borrador actual.
+Se saca primero la pregunta 3 y después la corrección de la 2. Se publica solo lo confirmado.

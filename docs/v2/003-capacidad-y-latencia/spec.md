@@ -1,6 +1,6 @@
 # 003. Capacidad máxima y latencia
 
-Aprobada por Santiago el 30/12/2026. Las condiciones se fijan antes de medir y no se cambian después de ver los resultados.
+Fecha: 30/12/2026. Las condiciones se fijan antes de medir y no se cambian después de ver los resultados.
 Lo que se sumó después de la primera noche de ensayos está aparte, con fecha, en [Agregado del 31/12/2026](#agregado-del-31122026-después-de-la-primera-noche).
 
 ## Por qué
@@ -165,16 +165,16 @@ espera elegida no se traslada a TimescaleDB sin medirla.
 El presupuesto de 2 GB y 4 núcleos es una restricción elegida para la tesis, simulada en una PC x86: no dice cuánto aguanta una Raspberry. En
 una planta, la mensajería y la base suelen ir en una PC industrial. Separar el equipo junto a las máquinas de la PC de planta es otra spec.
 
-### Para después del 5/1
+### Para después
 
 - Medir un perfil "servidor": la mensajería y la base en una PC dedicada con más recursos, y Grafana afuera. Se hace una sola vez, con
   TimescaleDB, antes de unir el proyecto con el agente.
 
 Lo que aparezca durante esta etapa se anota acá y no se suma al alcance.
 
-## Entregables para el post del 5/1
+## Entregables
 
-Capacidad con los límites de la tesis y con el reparto nuevo, primer límite, resultado de las dos copias, latencia antes y después, una figura y las tablas para el README. `v1-tesis` queda intacto. En el post va
+Capacidad con los límites de la tesis y con el reparto nuevo, primer límite, resultado de las dos copias, latencia antes y después, una figura y las tablas para el README. `v1-tesis` queda intacto. Se informa
 "sostuvo X durante 15 minutos", no "la capacidad máxima es X".
 
 **La fecha manda: se recorta el alcance, no la calidad.** Si falta tiempo, se saca en este orden:
@@ -183,4 +183,4 @@ Capacidad con los límites de la tesis y con el reparto nuevo, primer límite, r
 2. El corte de la base: el valor por defecto sigue en 100 ms y el elegido se presenta como opción, sin probar ante un corte.
 3. El paso 2: el primer límite se informa como no identificado.
 
-Las 3 corridas de cada resultado no se recortan: un número sin confirmar no va al post.
+Las 3 corridas de cada resultado no se recortan: un número sin confirmar no se publica.

@@ -1,6 +1,6 @@
 # 005. Por qué se frenó NATS
 
-**Programada, sin medir.** Están aprobadas la programación y la prueba corta. La noche se aprueba después de ver los controles. Las condiciones se fijan antes de medir y no se cambian al ver los resultados. Sigue a la
+**En pausa: está programada y no se midió.** El freno fue de unos segundos en una corrida, sin perder eventos, y conocer la causa no cambia el diseño. La prioridad es conectar el pipeline con el agente de IA. Las condiciones se fijan antes de medir y no se cambian al ver los resultados. Sigue a la
 [004](../004-limite-cpu-y-corte/resultados.md), donde una de 3 corridas a 2.400 ev/s falló porque NATS dejó de confirmar por unos segundos, y el [método](../metodo.md) de la v2.
 
 ## Pregunta
@@ -165,7 +165,7 @@ se corren igual, para ver todo de una vez. La excepción es el testigo solo, que
 
 **El control de la máquina lenta es más fácil que el caso real:** ahí se ocupan todos los procesadores, y lo que se sospecha es que el trabajo pase a los núcleos lentos. Que lo vea no asegura que vea lo otro.
 
-**El del recolector provocado puede contestar la pregunta sin gastar la noche.** Si el recolector corre sin parar y NATS sigue confirmando, el mecanismo de la hipótesis no alcanza. Ahí se informa en letras grandes y Santiago decide si
+**El del recolector provocado puede contestar la pregunta sin gastar la noche.** Si el recolector corre sin parar y NATS sigue confirmando, el mecanismo de la hipótesis no alcanza. Ahí se informa en letras grandes y se decide si
 se mide igual. Los controles pueden haber pasado y la noche no valer la pena.
 
 ### Qué memoria tendría que provocar el freno
@@ -277,7 +277,7 @@ Un freno con 384 se informa siempre con lo que mostró perf: ahí el límite no 
 **Si con 192 el freno no vuelve a aparecer:** no se descarta la hipótesis ni se da por arreglado. Con 0 de 22, lo que se puede decir es que, con 95 % de confianza, pasa en menos del 13 % de las corridas
 de 10 minutos. La falla de la 004 queda sin explicar y el README sigue como está. Si tampoco aparece con la memoria baja, es un dato en contra de la hipótesis.
 
-**Aunque se confirme,** es para 2.400 ev/s en esta notebook. No se cambia el límite de NATS: se propone, y lo decide Santiago. No se dice que con más memoria suba la capacidad.
+**Aunque se confirme,** es para 2.400 ev/s en esta notebook. No se cambia el límite de NATS: solo se propone. No se dice que con más memoria suba la capacidad.
 
 ### Qué puede seguir sin respuesta aunque todo salga bien
 
