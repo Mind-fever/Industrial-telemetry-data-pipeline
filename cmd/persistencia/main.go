@@ -24,6 +24,8 @@
 //
 //	NATS_URL            servidor NATS (por defecto nats://nats:4222)
 //	NATS_MONITOREO      monitoreo HTTP de NATS (por defecto http://nats:8222)
+//	DESTINO             base de destino: influx (por defecto) o timescale
+//	TIMESCALE_URL       conexión a TimescaleDB, solo con DESTINO=timescale
 //	INFLUX_URL          InfluxDB (por defecto http://influxdb:8086)
 //	INFLUX_DB           base de datos (por defecto middleware)
 //	ESPERA_LOTE         espera para juntar un lote de telemetría, de 1ms a 1s (por defecto 100ms)
@@ -140,7 +142,10 @@ func main() {
 		log.Fatalf("consumidor %s: %v", consumidorMetricas, err)
 	}
 
-	w := nuevoEscritor(variable("INFLUX_URL", "http://influxdb:8086"), variable("INFLUX_DB", "middleware"), timeoutEscritura)
+	w, err := elegirEscritor()
+	if err != nil {
+		log.Fatal(err)
+	}
 	lat := nuevasLatencias()
 	tr := nuevosTramos()
 	pTel := &procesador{nombre: "telemetria", convertir: pendienteDeEvento, w: w, c: &contadores{}, lat: lat, tramos: tr,
@@ -200,6 +205,19 @@ func main() {
 	srv.Shutdown(ctx)
 	cancelar()
 	log.Print("persistencia detenida")
+}
+
+// elegirEscritor arma la escritura de la base elegida con DESTINO. No se
+// conecta: la persistencia tiene que poder arrancar con la base caída.
+func elegirEscritor() (escritor, error) {
+	switch d := variable("DESTINO", "influx"); d {
+	case "influx":
+		return nuevoEscritor(variable("INFLUX_URL", "http://influxdb:8086"), variable("INFLUX_DB", "middleware"), timeoutEscritura), nil
+	case "timescale":
+		return nuevoEscritorTimescale(os.Getenv("TIMESCALE_URL"), timeoutEscritura)
+	default:
+		return nil, fmt.Errorf("DESTINO %q desconocido: influx o timescale", d)
+	}
 }
 
 // crearConsumidor crea o actualiza un consumidor durable sobre un stream, sin

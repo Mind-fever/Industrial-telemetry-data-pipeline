@@ -75,7 +75,7 @@ func pendienteDeMuestra(datos []byte) (pendiente, error) {
 	if err := validarMuestra(m); err != nil {
 		return pendiente{}, err
 	}
-	return pendiente{linea: lineaDeMuestra(m), id: idDeMuestra(m)}, nil
+	return pendiente{linea: lineaDeMuestra(m), id: idDeMuestra(m), muestra: &m}, nil
 }
 
 // validarMuestra exige nombres del alfabeto de A5, 5.3 (así no hay nada que

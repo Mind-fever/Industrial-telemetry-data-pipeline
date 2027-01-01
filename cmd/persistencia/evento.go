@@ -96,5 +96,5 @@ func pendienteDeEvento(datos []byte) (pendiente, error) {
 	if err != nil {
 		return pendiente{}, err
 	}
-	return pendiente{linea: linea(e), id: e.ID(), fuente: e.Fuente, timestamp: e.Timestamp}, nil
+	return pendiente{linea: linea(e), id: e.ID(), fuente: e.Fuente, timestamp: e.Timestamp, ev: &e}, nil
 }

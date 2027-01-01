@@ -2,3 +2,6 @@
 ~$*
 
 /docs/report/
+__pycache__/
+ensayos/base-de-datos/mapeos/
+ensayos/base-de-datos/resultados/*-corta/

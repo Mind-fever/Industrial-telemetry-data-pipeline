@@ -72,19 +72,22 @@ const (
 
 // clasificar distingue un 400 de escritura parcial, otro 400 y un fallo común.
 func clasificar(err error) clase {
-	var r *errRechazo
-	switch {
-	case !errors.As(err, &r):
-		return falloComun
-	case r.parcial:
-		return rechazoParcial
-	default:
-		return rechazoGenerico
+	var r interface{ clase() clase }
+	if errors.As(err, &r) {
+		return r.clase()
 	}
+	return falloComun
 }
 
-// escritor escribe puntos en InfluxDB por HTTP, con la biblioteca estándar.
-type escritor struct {
+func (e *errRechazo) clase() clase {
+	if e.parcial {
+		return rechazoParcial
+	}
+	return rechazoGenerico
+}
+
+// escritorInflux escribe puntos en InfluxDB por HTTP, con la biblioteca estándar.
+type escritorInflux struct {
 	url     string
 	cliente *http.Client
 }
@@ -93,8 +96,8 @@ type escritor struct {
 // menor que la espera de confirmación del consumidor, como medida práctica:
 // el timeout no cancela una escritura que InfluxDB ya recibió (Notas para la
 // Fase III); la protección ante escrituras superpuestas es la idempotencia.
-func nuevoEscritor(base, baseDatos string, timeout time.Duration) *escritor {
-	return &escritor{
+func nuevoEscritor(base, baseDatos string, timeout time.Duration) *escritorInflux {
+	return &escritorInflux{
 		url: strings.TrimRight(base, "/") + "/write?db=" + url.QueryEscape(baseDatos) + "&precision=ns",
 		cliente: &http.Client{
 			Timeout: timeout,
@@ -110,8 +113,8 @@ func nuevoEscritor(base, baseDatos string, timeout time.Duration) *escritor {
 
 // escribir manda los puntos en una sola petición. Devuelve nil solo con 204,
 // que es la única respuesta que confirma la escritura de todos los puntos.
-func (w *escritor) escribir(lineas []string) error {
-	cuerpo := strings.Join(lineas, "\n")
+func (w *escritorInflux) escribir(ps []pendiente) error {
+	cuerpo := strings.Join(lineasDe(ps), "\n")
 	resp, err := w.cliente.Post(w.url, "text/plain; charset=utf-8", bytes.NewBufferString(cuerpo))
 	if err != nil {
 		return fmt.Errorf("escritura en InfluxDB: %w", err)
@@ -128,3 +131,5 @@ func (w *escritor) escribir(lineas []string) error {
 		return fmt.Errorf("InfluxDB respondió %d: %s", resp.StatusCode, strings.TrimSpace(string(detalle)))
 	}
 }
+
+func (w *escritorInflux) confirmacion() string { return "InfluxDB respondió 204" }

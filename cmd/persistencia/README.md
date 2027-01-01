@@ -216,7 +216,7 @@ Consulta "SELECT valor, activo FROM corta.telemetria WHERE activo='compresor-7' 
 Consulta "SELECT valor, activo FROM autogen.telemetria WHERE activo='compresor-7'"
 ```
 
-(El lote de 3 recibió 400, "partial write: dropped 1 points outside retention policy". Los dos actuales se confirmaron, cada uno con su 204. El viejo quedó 1 sin confirmar, con una línea "rechazado por InfluxDB, queda para reentrega" cada 2 s y `terminados=0`. Al corregir la política se escribió y se confirmó: 0 mensajes y el punto `1794830400250000007 200`.)
+(El lote de 3 recibió 400, "partial write: dropped 1 points outside retention policy". Los dos actuales se confirmaron, cada uno con su 204. El viejo quedó 1 sin confirmar, con una línea "rechazado por la base, queda para reentrega" cada 2 s y `terminados=0`. Al corregir la política se escribió y se confirmó: 0 mensajes y el punto `1794830400250000007 200`.)
 
 El fallo común y el 400 genérico durante el aislamiento se comprueban con la prueba unitaria `TestFalloComunCortaElAislamiento`, y el 400 genérico de un lote, con `TestRechazoGenericoDevuelveElLote`. En el ensayo no se puede provocar en el momento justo sin agregar un modo de falla al programa.
 

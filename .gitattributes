@@ -1,0 +1,2 @@
+# Los scripts que corren dentro de un contenedor Linux no pueden tener CRLF.
+*.sh text eol=lf

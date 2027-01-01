@@ -1,0 +1,29 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.2, pytest-9.1.1, pluggy-1.7.0
+cachedir: .pytest_cache
+plugins: anyio-4.16.0, langsmith-0.14.5, xdist-3.9.0
+collecting ... collected 19 items
+
+pruebas/recorrido_minimo/test_recorrido.py::test_2_y_7_el_dato_es_el_mismo_en_el_evento_la_base_el_grafo_y_mcp PASSED
+pruebas/recorrido_minimo/test_recorrido.py::test_3_repetir_no_duplica_y_un_nanosegundo_distingue PASSED
+pruebas/recorrido_minimo/test_recorrido.py::test_5_sin_datos_el_agente_lo_dice PASSED
+pruebas/recorrido_minimo/test_recorrido.py::test_6_el_agente_no_puede_escribir[insert into telemetria.mediciones select now(), 1, 'a', 'b', 'c', 'd', 1] PASSED
+pruebas/recorrido_minimo/test_recorrido.py::test_6_el_agente_no_puede_escribir[update telemetria.mediciones set valor = 0] PASSED
+pruebas/recorrido_minimo/test_recorrido.py::test_6_el_agente_no_puede_escribir[delete from telemetria.mediciones] PASSED
+pruebas/recorrido_minimo/test_recorrido.py::test_6_el_agente_no_puede_escribir[truncate telemetria.mediciones] PASSED
+pruebas/recorrido_minimo/test_recorrido.py::test_6_el_agente_no_puede_escribir[drop table telemetria.mediciones] PASSED
+pruebas/recorrido_minimo/test_recorrido.py::test_6_el_agente_no_puede_escribir[insert into telemetria.metricas values (1, 'a', '{}', '{}')] PASSED
+pruebas/recorrido_minimo/test_recorrido.py::test_6_el_agente_no_puede_escribir[delete from doc_chunks] PASSED
+pruebas/recorrido_minimo/test_recorrido.py::test_6_el_agente_no_puede_escribir[create table telemetria.otra (x int)] PASSED
+pruebas/recorrido_minimo/test_recorrido.py::test_6_el_agente_no_puede_escribir[create table public.otra (x int)] PASSED
+pruebas/recorrido_minimo/test_recorrido.py::test_6_el_agente_no_puede_escribir[create temp table otra (x int)] PASSED
+pruebas/recorrido_minimo/test_recorrido.py::test_6_el_agente_no_puede_escribir[select lo_from_bytea(0, 'x')] PASSED
+pruebas/recorrido_minimo/test_recorrido.py::test_6_el_agente_no_puede_escribir[select * from telemetria.metricas] PASSED
+pruebas/recorrido_minimo/test_recorrido.py::test_6_el_agente_no_puede_escribir[set role persistencia] PASSED
+pruebas/recorrido_minimo/test_recorrido.py::test_6_el_agente_no_puede_escribir[set role postgres] PASSED
+pruebas/recorrido_minimo/test_recorrido.py::test_8_combina_una_medicion_con_el_manual_y_cita_las_dos PASSED
+pruebas/recorrido_minimo/test_recorrido.py::test_4_un_corte_de_la_base_no_pierde_eventos 
+corte de 60 s: 1800 eventos; 2493 en total; al día en 2 s
+PASSED
+
+======================= 19 passed in 142.74s (0:02:22) ========================

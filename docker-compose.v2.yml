@@ -1,0 +1,55 @@
+# Versión 2: guarda en TimescaleDB en lugar de InfluxDB. Se usa junto con el
+# archivo de la tesis, que no cambia:
+#   docker compose -p v2-timescale -f docker-compose.yml -f docker-compose.v2.yml up -d --build --wait \
+#     timescaledb nats nucleo persistencia simulador-modbus adaptador-modbus
+# Las claves de acá son solo para la estación: la base escucha en 127.0.0.1.
+services:
+  timescaledb:
+    # Variante -oss: solo el código con licencia Apache 2.0. Trae pgvector.
+    image: timescale/timescaledb:2.32.3-pg16-oss@sha256:aff8d057477e1d7cca1432ca5962409809e7cba11bd162b6a6543cdd27c305fb
+    volumes:
+      - ./deployments/timescale/01-esquema.sh:/docker-entrypoint-initdb.d/01-esquema.sh:ro
+      - timescale-datos:/var/lib/postgresql/data
+    environment:
+      POSTGRES_PASSWORD: "${TIMESCALE_CLAVE:-postgres}"
+      POSTGRES_DB: telemetria
+      PERSISTENCIA_CLAVE: "${PERSISTENCIA_CLAVE:-persistencia-local}"
+      TIMESCALEDB_TELEMETRY: "off"
+    # Los mismos límites que InfluxDB en docker-compose.yml.
+    mem_limit: 352m
+    memswap_limit: 352m
+    cpus: 0.5
+    ports:
+      - "127.0.0.1:${TIMESCALE_PUERTO:-15432}:5432"
+    networks: [interna]
+    healthcheck:
+      # Por TCP: mientras corre el esquema inicial solo escucha el socket local.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "telemetria"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  nats:
+    ports: !override
+      - "127.0.0.1:${NATS_PUERTO:-18222}:8222"
+
+  nucleo:
+    ports: !override
+      - "127.0.0.1:${NUCLEO_PUERTO:-18090}:8080"
+
+  persistencia:
+    environment:
+      DESTINO: timescale
+      TIMESCALE_URL: "postgres://persistencia:${PERSISTENCIA_CLAVE:-persistencia-local}@timescaledb:5432/telemetria"
+
+  # Solo para la prueba: escucha todo lo que se publica, por fuera de la persistencia.
+  observador:
+    image: natsio/nats-box:0.20.1@sha256:dd57687c32199867bfc42823e935174f37754a4281de957d6717469948b5b18b
+    profiles: [prueba]
+    command: ["nats", "sub", "--raw", "telemetria.>"]
+    environment:
+      NATS_URL: nats://nats:4222
+    networks: [interna]
+
+volumes:
+  timescale-datos: {}

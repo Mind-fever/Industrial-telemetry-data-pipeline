@@ -7,8 +7,18 @@ import (
 
 	"github.com/nats-io/nats.go/jetstream"
 
+	"github.com/Mind-fever/Industrial-telemetry-data-pipeline/internal/evento"
 	"github.com/Mind-fever/Industrial-telemetry-data-pipeline/internal/metricas"
 )
+
+// escritor guarda un lote entero en la base. Devuelve nil solo si la base
+// confirmó todos los mensajes: es lo único que habilita el ack. Hay dos:
+// InfluxDB (influx.go) y TimescaleDB (timescale.go).
+type escritor interface {
+	escribir(ps []pendiente) error
+	// confirmacion dice, para el log, qué respuesta de la base se tomó como confirmación.
+	confirmacion() string
+}
 
 // contadores son acumulativos desde el arranque (A4, 4.8). Hay un juego por
 // stream consumido; van al log y al stream de métricas en cada toma.
@@ -48,6 +58,10 @@ type pendiente struct {
 	msg   jetstream.Msg
 	linea string // el punto en el formato de escritura de InfluxDB
 	id    string // identidad para el log
+	// ev y muestra son lo mismo que linea, sin formatear: los usa la escritura
+	// en TimescaleDB. Se completa uno solo, según el stream.
+	ev      *evento.Evento
+	muestra *metricas.Muestra
 	// fuente y timestamp alimentan la latencia de ingesta; solo los usa el
 	// procesador de telemetría.
 	fuente    string
@@ -75,7 +89,7 @@ type procesador struct {
 	nombre string // stream que consume, para el log
 	// convertir lee un mensaje y arma su punto; un error es definitivo.
 	convertir func(datos []byte) (pendiente, error)
-	w         *escritor
+	w         escritor
 	c         *contadores
 	lat       *latencias // nil en el procesador de métricas
 	tramos    *tramos    // nil en el procesador de métricas
@@ -127,7 +141,7 @@ func (p *procesador) procesar(msgs []jetstream.Msg, entrega time.Time) {
 		return
 	}
 
-	err := p.w.escribir(lineasDe(validos))
+	err := p.w.escribir(validos)
 	if err == nil {
 		p.confirmar(validos)
 		return
@@ -174,7 +188,7 @@ func (p *procesador) aislar(validos []pendiente, entrega time.Time) {
 			p.devolver(validos[i:])
 			return
 		}
-		err := p.w.escribir([]string{v.linea})
+		err := p.w.escribir(validos[i : i+1])
 		if err == nil {
 			p.confirmar(validos[i : i+1])
 			continue
@@ -210,7 +224,7 @@ func (p *procesador) confirmar(ps []pendiente) {
 	fin := time.Now().UnixNano()
 	if p.estado != escribiendo {
 		p.estado = escribiendo
-		log.Printf("%s: InfluxDB respondió 204 (primera escritura desde el arranque o desde el último fallo): se confirman %d mensajes", p.nombre, len(ps))
+		log.Printf("%s: %s (primera escritura desde el arranque o desde el último fallo): se confirman %d mensajes", p.nombre, p.w.confirmacion(), len(ps))
 	}
 	for _, v := range ps {
 		if p.lat != nil {
@@ -231,7 +245,7 @@ func (p *procesador) confirmar(ps []pendiente) {
 // rechazado deja para reentrega un evento válido que InfluxDB rechazó solo
 // con una escritura parcial, con la causa en el log.
 func (p *procesador) rechazado(v pendiente, err error) {
-	log.Printf("%s: %s (secuencia %d) rechazado por InfluxDB, queda para reentrega: %v",
+	log.Printf("%s: %s (secuencia %d) rechazado por la base, queda para reentrega: %v",
 		p.nombre, v.id, secuencia(v.msg), err)
 	p.devolver([]pendiente{v})
 }
