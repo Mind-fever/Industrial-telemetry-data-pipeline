@@ -1,0 +1,180 @@
+The files belonging to this database system will be owned by user "postgres".
+This user must also own the server process.
+
+The database cluster will be initialized with locale "en_US.utf8".
+The default database encoding has accordingly been set to "UTF8".
+The default text search configuration will be set to "english".
+
+Data page checksums are disabled.
+
+fixing permissions on existing directory /var/lib/postgresql/data ... ok
+creating subdirectories ... ok
+selecting dynamic shared memory implementation ... posix
+selecting default max_connections ... 100
+selecting default shared_buffers ... 128MB
+selecting default time zone ... UTC
+creating configuration files ... ok
+running bootstrap script ... ok
+sh: locale: not found
+2026-12-28 06:31:30.645 UTC [36] WARNING:  no usable system locales were found
+performing post-bootstrap initialization ... ok
+syncing data to disk ... ok
+
+
+Success. You can now start the database server using:
+
+    pg_ctl -D /var/lib/postgresql/data -l logfile start
+
+initdb: warning: enabling "trust" authentication for local connections
+initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+waiting for server to start....2026-12-28 06:31:31.340 UTC [42] LOG:  starting PostgreSQL 16.16 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+2026-12-28 06:31:31.342 UTC [42] LOG:  listening on Unix socket "/run/postgresql/.s.PGSQL.5432"
+2026-12-28 06:31:31.347 UTC [45] LOG:  database system was shut down at 2026-12-28 06:31:31 UTC
+2026-12-28 06:31:31.351 UTC [42] LOG:  database system is ready to accept connections
+2026-12-28 06:31:31.352 UTC [48] LOG:  TimescaleDB background worker launcher connected to shared catalogs
+ done
+server started
+CREATE DATABASE
+
+
+/usr/local/bin/docker-entrypoint.sh: sourcing /docker-entrypoint-initdb.d/000_install_timescaledb.sh
+CREATE EXTENSION
+2026-12-28 06:31:31.764 UTC [60] ERROR:  function "alter_job" is not supported under the current "apache" license
+2026-12-28 06:31:31.764 UTC [60] HINT:  Upgrade your license to 'timescale' to use this free community feature.
+2026-12-28 06:31:31.764 UTC [60] STATEMENT:  SELECT alter_job(1,scheduled:=false);
+psql:/tmp/tmp.fnMbAE:2: ERROR:  function "alter_job" is not supported under the current "apache" license
+HINT:  Upgrade your license to 'timescale' to use this free community feature.
+2026-12-28 06:31:31.828 UTC [64] LOG:  job 3 threw an error
+2026-12-28 06:31:31.829 UTC [64] ERROR:  functionality not supported under the current "apache" license. Learn more at https://tsdb.co/pdbir1r3
+2026-12-28 06:31:31.829 UTC [64] HINT:  To access all features and the best time-series experience, try out Timescale Cloud.
+2026-12-28 06:31:31.831 UTC [42] LOG:  background worker "Job History Log Retention Policy [3]" (PID 64) exited with exit code 1
+CREATE EXTENSION
+2026-12-28 06:31:32.129 UTC [66] ERROR:  background worker "TimescaleDB Background Worker Scheduler for database 1" trying to connect to template database, exiting
+2026-12-28 06:31:32.130 UTC [65] ERROR:  function "alter_job" is not supported under the current "apache" license
+2026-12-28 06:31:32.130 UTC [65] HINT:  Upgrade your license to 'timescale' to use this free community feature.
+2026-12-28 06:31:32.130 UTC [65] STATEMENT:  SELECT alter_job(1,scheduled:=false);
+psql:/tmp/tmp.fnMbAE:2: ERROR:  function "alter_job" is not supported under the current "apache" license
+HINT:  Upgrade your license to 'timescale' to use this free community feature.
+CREATE EXTENSION
+2026-12-28 06:31:32.429 UTC [68] ERROR:  function "alter_job" is not supported under the current "apache" license
+2026-12-28 06:31:32.429 UTC [68] HINT:  Upgrade your license to 'timescale' to use this free community feature.
+2026-12-28 06:31:32.429 UTC [68] STATEMENT:  SELECT alter_job(1,scheduled:=false);
+psql:/tmp/tmp.fnMbAE:2: ERROR:  function "alter_job" is not supported under the current "apache" license
+HINT:  Upgrade your license to 'timescale' to use this free community feature.
+
+/usr/local/bin/docker-entrypoint.sh: running /docker-entrypoint-initdb.d/001_timescaledb_tune.sh
+[37;1mUsing postgresql.conf at this path:
+[0m/var/lib/postgresql/data/postgresql.conf
+
+2026-12-28 06:31:32.439 UTC [79] LOG:  job 3 threw an error
+2026-12-28 06:31:32.440 UTC [79] ERROR:  functionality not supported under the current "apache" license. Learn more at https://tsdb.co/pdbir1r3
+2026-12-28 06:31:32.440 UTC [79] HINT:  To access all features and the best time-series experience, try out Timescale Cloud.
+2026-12-28 06:31:32.442 UTC [42] LOG:  background worker "Job History Log Retention Policy [3]" (PID 79) exited with exit code 1
+[37;1mWriting backup to:
+[0m/tmp/timescaledb_tune.backup202612280631
+
+[37;1mRecommendations based on 352.00 MB of available memory and 1 CPUs for PostgreSQL 16
+shared_buffers = 88MB
+effective_cache_size = 264MB
+maintenance_work_mem = 44MB
+work_mem = 5632kB
+wal_buffers = 2703kB
+min_wal_size = 512MB
+default_statistics_target = 100
+random_page_cost = 1.1
+checkpoint_completion_target = 0.9
+max_connections = 25
+max_locks_per_transaction = 128
+autovacuum_max_workers = 10
+autovacuum_naptime = 10
+default_toast_compression = lz4
+jit = off
+effective_io_concurrency = 256
+timescaledb.last_tuned = '2026-12-28T06:31:32Z'
+timescaledb.last_tuned_version = '0.19.1'
+[0m[37;1mSaving changes to: /var/lib/postgresql/data/postgresql.conf
+[0m[37;1mRestart PostgreSQL to apply the modified configuration
+
+/usr/local/bin/docker-entrypoint.sh: running /docker-entrypoint-initdb.d/01-esquema.sh
+CREATE EXTENSION
+[0mNOTICE:  extension "timescaledb" already exists, skipping
+CREATE EXTENSION
+CREATE SCHEMA
+CREATE TABLE
+ create_hypertable 
+-------------------
+ (1,t)
+(1 row)
+
+CREATE TABLE
+CREATE ROLE
+GRANT
+GRANT
+CREATE ROLE
+GRANT
+GRANT
+
+waiting for server to shut down....2026-12-28 06:31:32.636 UTC [42] LOG:  received fast shutdown request
+2026-12-28 06:31:32.638 UTC [42] LOG:  aborting any active transactions
+2026-12-28 06:31:32.638 UTC [69] FATAL:  terminating background worker "TimescaleDB Background Worker Scheduler" due to administrator command
+2026-12-28 06:31:32.638 UTC [48] FATAL:  terminating background worker "TimescaleDB Background Worker Launcher" due to administrator command
+2026-12-28 06:31:32.638 UTC [61] FATAL:  terminating background worker "TimescaleDB Background Worker Scheduler" due to administrator command
+2026-12-28 06:31:32.640 UTC [42] LOG:  background worker "TimescaleDB Background Worker Launcher" (PID 48) exited with exit code 1
+2026-12-28 06:31:32.640 UTC [42] LOG:  background worker "logical replication launcher" (PID 49) exited with exit code 1
+2026-12-28 06:31:32.640 UTC [42] LOG:  background worker "TimescaleDB Background Worker Scheduler" (PID 69) exited with exit code 1
+2026-12-28 06:31:32.640 UTC [42] LOG:  background worker "TimescaleDB Background Worker Scheduler" (PID 61) exited with exit code 1
+2026-12-28 06:31:32.641 UTC [43] LOG:  shutting down
+2026-12-28 06:31:32.643 UTC [43] LOG:  checkpoint starting: shutdown immediate
+2026-12-28 06:31:32.729 UTC [43] LOG:  checkpoint complete: wrote 1829 buffers (11.2%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.018 s, sync=0.065 s, total=0.089 s; sync files=773, longest=0.005 s, average=0.001 s; distance=10457 kB, estimate=10457 kB; lsn=0/1F3F510, redo lsn=0/1F3F510
+2026-12-28 06:31:32.734 UTC [42] LOG:  database system is shut down
+ done
+server stopped
+
+PostgreSQL init process complete; ready for start up.
+
+2026-12-28 06:31:32.752 UTC [1] LOG:  starting PostgreSQL 16.16 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+2026-12-28 06:31:32.752 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+2026-12-28 06:31:32.752 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+2026-12-28 06:31:32.755 UTC [1] LOG:  listening on Unix socket "/run/postgresql/.s.PGSQL.5432"
+2026-12-28 06:31:32.760 UTC [92] LOG:  database system was shut down at 2026-12-28 06:31:32 UTC
+2026-12-28 06:31:32.780 UTC [1] LOG:  database system is ready to accept connections
+2026-12-28 06:31:32.781 UTC [95] LOG:  TimescaleDB background worker launcher connected to shared catalogs
+2026-12-28 06:31:45.837 UTC [90] LOG:  checkpoints are occurring too frequently (13 seconds apart)
+2026-12-28 06:31:45.837 UTC [90] HINT:  Consider increasing the configuration parameter "max_wal_size".
+2026-12-28 06:31:45.837 UTC [90] LOG:  checkpoint starting: wal
+2026-12-28 06:31:55.594 UTC [90] LOG:  checkpoint complete: wrote 84 buffers (0.7%); 0 WAL file(s) added, 0 removed, 33 recycled; write=9.557 s, sync=0.080 s, total=9.757 s; sync files=198, longest=0.013 s, average=0.001 s; distance=527757 kB, estimate=527757 kB; lsn=0/40543AA0, redo lsn=0/222A2BC0
+2026-12-28 06:31:56.285 UTC [90] LOG:  checkpoints are occurring too frequently (11 seconds apart)
+2026-12-28 06:31:56.285 UTC [90] HINT:  Consider increasing the configuration parameter "max_wal_size".
+2026-12-28 06:31:56.285 UTC [90] LOG:  checkpoint starting: wal
+2026-12-28 06:32:04.621 UTC [90] LOG:  checkpoint complete: wrote 38 buffers (0.3%); 0 WAL file(s) added, 0 removed, 33 recycled; write=8.132 s, sync=0.092 s, total=8.337 s; sync files=112, longest=0.008 s, average=0.001 s; distance=540678 kB, estimate=540678 kB; lsn=0/6169E428, redo lsn=0/432A4438
+2026-12-28 06:32:05.249 UTC [90] LOG:  checkpoints are occurring too frequently (9 seconds apart)
+2026-12-28 06:32:05.249 UTC [90] HINT:  Consider increasing the configuration parameter "max_wal_size".
+2026-12-28 06:32:05.249 UTC [90] LOG:  checkpoint starting: wal
+2026-12-28 06:32:13.730 UTC [90] LOG:  checkpoint complete: wrote 71 buffers (0.6%); 0 WAL file(s) added, 0 removed, 33 recycled; write=8.338 s, sync=0.035 s, total=8.481 s; sync files=121, longest=0.004 s, average=0.001 s; distance=540668 kB, estimate=540677 kB; lsn=0/82101898, redo lsn=0/642A35E0
+2026-12-28 06:32:16.703 UTC [160] LOG:  skipping analyze of "_hyper_1_25_chunk" --- lock not available
+2026-12-28 06:32:17.523 UTC [160] LOG:  skipping analyze of "_hyper_1_26_chunk" --- lock not available
+2026-12-28 06:32:18.417 UTC [90] LOG:  checkpoint starting: immediate force wait
+2026-12-28 06:32:18.538 UTC [90] LOG:  checkpoint complete: wrote 10488 buffers (93.1%); 0 WAL file(s) added, 0 removed, 31 recycled; write=0.065 s, sync=0.009 s, total=0.121 s; sync files=75, longest=0.002 s, average=0.001 s; distance=508936 kB, estimate=537503 kB; lsn=0/833A57F8, redo lsn=0/833A57C0
+2026-12-28 06:32:19.925 UTC [1] LOG:  received fast shutdown request
+2026-12-28 06:32:19.928 UTC [1] LOG:  aborting any active transactions
+2026-12-28 06:32:19.929 UTC [95] FATAL:  terminating background worker "TimescaleDB Background Worker Launcher" due to administrator command
+2026-12-28 06:32:19.929 UTC [97] FATAL:  terminating background worker "TimescaleDB Background Worker Scheduler" due to administrator command
+2026-12-28 06:32:19.929 UTC [98] FATAL:  terminating background worker "TimescaleDB Background Worker Scheduler" due to administrator command
+2026-12-28 06:32:19.930 UTC [1] LOG:  background worker "TimescaleDB Background Worker Launcher" (PID 95) exited with exit code 1
+2026-12-28 06:32:19.931 UTC [1] LOG:  background worker "logical replication launcher" (PID 96) exited with exit code 1
+2026-12-28 06:32:19.931 UTC [1] LOG:  background worker "TimescaleDB Background Worker Scheduler" (PID 97) exited with exit code 1
+2026-12-28 06:32:19.931 UTC [1] LOG:  background worker "TimescaleDB Background Worker Scheduler" (PID 98) exited with exit code 1
+2026-12-28 06:32:19.932 UTC [90] LOG:  shutting down
+2026-12-28 06:32:19.934 UTC [90] LOG:  checkpoint starting: shutdown immediate
+2026-12-28 06:32:19.944 UTC [90] LOG:  checkpoint complete: wrote 50 buffers (0.4%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.002 s, sync=0.004 s, total=0.012 s; sync files=7, longest=0.002 s, average=0.001 s; distance=176 kB, estimate=483770 kB; lsn=0/833D19F8, redo lsn=0/833D19F8
+2026-12-28 06:32:19.954 UTC [1] LOG:  database system is shut down
+
+PostgreSQL Database directory appears to contain a database; Skipping initialization
+
+2026-12-28 06:32:20.753 UTC [1] LOG:  starting PostgreSQL 16.16 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+2026-12-28 06:32:20.753 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+2026-12-28 06:32:20.753 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+2026-12-28 06:32:20.755 UTC [1] LOG:  listening on Unix socket "/run/postgresql/.s.PGSQL.5432"
+2026-12-28 06:32:20.760 UTC [29] LOG:  database system was shut down at 2026-12-28 06:32:19 UTC
+2026-12-28 06:32:20.765 UTC [1] LOG:  database system is ready to accept connections
+2026-12-28 06:32:20.766 UTC [32] LOG:  TimescaleDB background worker launcher connected to shared catalogs

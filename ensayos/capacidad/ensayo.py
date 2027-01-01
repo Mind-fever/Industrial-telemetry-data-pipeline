@@ -68,7 +68,7 @@ class Influx:
 
 
 class Timescale:
-    """Traída de la etapa 2; en esta etapa no se probó. Necesita docker-compose.v2.yml, que está en v2-recorrido-minimo."""
+    """La de la etapa 2, con docker-compose.v2.yml. La capacidad con TimescaleDB no se midió."""
     servicio, compose, entorno = "timescaledb", ["docker-compose.v2.yml"], {"TIMESCALE_PUERTO": "35432"}
 
     def _filas(self, sql: str, *args) -> list[tuple]:

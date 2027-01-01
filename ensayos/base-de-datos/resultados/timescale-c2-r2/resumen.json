@@ -1,0 +1,54 @@
+{
+  "base": "timescale",
+  "condicion": 2,
+  "corrida": 2,
+  "inicio": "2026-12-28T04:56:22",
+  "fin": "2026-12-28T05:13:01",
+  "generador": {
+    "entregadas": 57600,
+    "rechazadas": 0,
+    "reintentos": 0,
+    "atraso_max_ms": 2,
+    "duracion_s": 960.0
+  },
+  "esperados": 57600,
+  "guardados": 57600,
+  "faltan": 0,
+  "sobran": 0,
+  "valor_distinto": 0,
+  "corte_s": 600.0,
+  "cola_maxima": 36176,
+  "recuperacion_s": 5.8,
+  "recursos": {
+    "generador-1": {
+      "cpu_mediana": 5.83,
+      "memoria_max": "13.77MiB"
+    },
+    "nats-1": {
+      "cpu_mediana": 5.21,
+      "memoria_max": "53.71MiB"
+    },
+    "nucleo-1": {
+      "cpu_mediana": 6.24,
+      "memoria_max": "10.79MiB"
+    },
+    "persistencia-1": {
+      "cpu_mediana": 0.43,
+      "memoria_max": "12.46MiB"
+    },
+    "timescaledb-1": {
+      "cpu_mediana": 1.13,
+      "memoria_max": "46.51MiB"
+    }
+  },
+  "valida": true,
+  "cumple": true,
+  "sin_memoria": [],
+  "configuracion": {
+    "shared_buffers": "88MB",
+    "work_mem": "5632kB",
+    "max_wal_size": "1GB",
+    "synchronous_commit": "on",
+    "server_version": "16.16"
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "base": "timescale",
+  "condicion": 1,
+  "corrida": 3,
+  "inicio": "2026-12-28T05:14:26",
+  "fin": "2026-12-28T05:30:07",
+  "generador": {
+    "entregadas": 540000,
+    "rechazadas": 0,
+    "reintentos": 0,
+    "atraso_max_ms": 11,
+    "duracion_s": 900.0
+  },
+  "esperados": 540000,
+  "guardados": 540000,
+  "faltan": 0,
+  "sobran": 0,
+  "valor_distinto": 0,
+  "cola_mediana_primeros": 35.5,
+  "cola_mediana_ultimos": 34.0,
+  "cola_maxima": 73,
+  "cola_vacia_al_final": true,
+  "segundos_hasta_vaciar": 0.0,
+  "recursos": {
+    "generador-1": {
+      "cpu_mediana": 15.985,
+      "memoria_max": "14.61MiB"
+    },
+    "nats-1": {
+      "cpu_mediana": 16.225,
+      "memoria_max": "119.9MiB"
+    },
+    "nucleo-1": {
+      "cpu_mediana": 17.75,
+      "memoria_max": "11.69MiB"
+    },
+    "persistencia-1": {
+      "cpu_mediana": 7.675000000000001,
+      "memoria_max": "11.81MiB"
+    },
+    "timescaledb-1": {
+      "cpu_mediana": 1.6949999999999998,
+      "memoria_max": "134.2MiB"
+    }
+  },
+  "vectores": {
+    "extensiones": {
+      "timescaledb": "2.32.3",
+      "vector": "0.8.7"
+    },
+    "licencia_activa": "apache",
+    "mas_cercano_correcto": true,
+    "ms": 6.8
+  },
+  "cumple_4": true,
+  "valida": true,
+  "cumple": true,
+  "sin_memoria": [],
+  "configuracion": {
+    "shared_buffers": "88MB",
+    "work_mem": "5632kB",
+    "max_wal_size": "1GB",
+    "synchronous_commit": "on",
+    "server_version": "16.16"
+  }
+}

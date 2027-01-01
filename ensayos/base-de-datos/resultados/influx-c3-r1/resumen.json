@@ -1,0 +1,20 @@
+{
+  "base": "influx",
+  "condicion": 3,
+  "corrida": 1,
+  "inicio": "2026-12-28T04:05:21",
+  "fin": "2026-12-28T04:06:39",
+  "filas": 7776000,
+  "carga_s": 46,
+  "disco_mib": 61,
+  "tabla_mib": null,
+  "sin_memoria_en_la_carga": [],
+  "consultas": 100,
+  "p50_s": 0.065,
+  "p95_s": 0.095,
+  "max_s": 0.115,
+  "primera_s": 0.032,
+  "valida": true,
+  "cumple": true,
+  "sin_memoria": []
+}

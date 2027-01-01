@@ -1,0 +1,27 @@
+{
+  "base": "timescale",
+  "condicion": 3,
+  "corrida": 1,
+  "inicio": "2026-12-28T03:31:28",
+  "fin": "2026-12-28T03:32:49",
+  "filas": 7776000,
+  "carga_s": 43,
+  "disco_mib": 2603,
+  "tabla_mib": 1542,
+  "sin_memoria_en_la_carga": [],
+  "consultas": 100,
+  "p50_s": 0.22,
+  "p95_s": 0.35,
+  "max_s": 0.395,
+  "primera_s": 0.195,
+  "valida": true,
+  "cumple": true,
+  "sin_memoria": [],
+  "configuracion": {
+    "shared_buffers": "88MB",
+    "work_mem": "5632kB",
+    "max_wal_size": "1GB",
+    "synchronous_commit": "on",
+    "server_version": "16.16"
+  }
+}
