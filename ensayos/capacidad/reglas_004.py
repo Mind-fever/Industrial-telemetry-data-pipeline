@@ -194,13 +194,15 @@ def _dif(con: list[float], sin: list[float]) -> float:
 
 
 def concluir_perfil(con: dict[tuple[str, int], list[dict]], sin: dict[tuple[str, int], list[dict]]) -> dict:
-    """con y sin: las corridas de cada (cuota, carga). Cada una con perfil trae 'reparto', lo que devuelve perfil.resumir."""
+    """con y sin: las corridas de cada (cuota, carga). Cada una con perfil trae 'gasto', lo que devuelve perfil.resumir.
+
+    No se llama 'reparto' porque esa clave ya está en todas las corridas: dice cómo se reparten las peticiones entre copias."""
     nombre = lambda c: f"{c[0]} CPU, {c[1]} ev/s"
     todas = {c: con.get(c, []) + sin.get(c, []) for c in sorted({*con, *sin})}
     llena = {c: any(cuota(r) >= CUOTA_LLENA for r in rs) for c, rs in todas.items()}
 
     no_repiten = [nombre(c) for c in COMO_LA_003 if any(cuota_fuera_del_perfil(r) < CUOTA_LLENA for r in con[c])]
-    incompleto = lambda r: r["reparto"]["cpu_nucleos"] < PERFIL_COMPLETO * r["perfil"]["nucleo_durante"]
+    incompleto = lambda r: r["gasto"]["cpu_nucleos"] < PERFIL_COMPLETO * r["perfil"]["nucleo_durante"]
     incompletos = [r["nombre"] for rs in con.values() for r in rs if incompleto(r)]
 
     altera = {}
@@ -212,7 +214,7 @@ def concluir_perfil(con: dict[tuple[str, int], list[dict]], sin: dict[tuple[str,
 
     grupos = {}
     for c, rs in con.items():
-        partes = {g: [r["reparto"]["grupos"][g]["parte"] for r in rs] for g in rs[0]["reparto"]["grupos"]}
+        partes = {g: [r["gasto"]["grupos"][g]["parte"] for r in rs] for g in rs[0]["gasto"]["grupos"]}
         primeros = {max(partes, key=lambda g: partes[g][i]) for i in range(len(rs))}
         grupos[nombre(c)] = {"principal": primeros.pop() if len(primeros) == 1 else None, "partes": partes}
 
@@ -225,19 +227,19 @@ def concluir_perfil(con: dict[tuple[str, int], list[dict]], sin: dict[tuple[str,
     crece = None
     if not any(llena[c] or not sostenida[c] for c in (uno, dos)):
         a, b = (statistics.mean(_cpu(r) for r in sin[c]) for c in (uno, dos))
-        nucleos = lambda c, g: statistics.mean(r["reparto"]["grupos"][g]["nucleos"] for r in con[c])
+        nucleos = lambda c, g: statistics.mean(r["gasto"]["grupos"][g]["nucleos"] for r in con[c])
         crece = {"nucleos_a_600": round(a, 4), "nucleos_a_2400": round(b, 4), "veces": round(b / a, 2), "en_proporcion": b / a >= CRECE_EN_PROPORCION,
-                 "por_grupo": {g: [round(nucleos(uno, g), 4), round(nucleos(dos, g), 4)] for g in con[uno][0]["reparto"]["grupos"]}}
+                 "por_grupo": {g: [round(nucleos(uno, g), 4), round(nucleos(dos, g), 4)] for g in con[uno][0]["gasto"]["grupos"]}}
 
     decide = CARGA_DOS if not llena[dos] else CARGA_UNO if not llena[uno] else None
     candidatos = {}
     if decide and not any(map(incompleto, con["1.0", decide])):
-        rs = [r["reparto"] for r in con["1.0", decide]]
+        rs = [r["gasto"] for r in con["1.0", decide]]
         for clave, partes in [*((f"grupo {g}", [x["grupos"][g]["parte"] for x in rs]) for g in rs[0]["grupos"]),
                               *((f, [x["propias"].get(f, 0) for x in rs]) for f in rs[0]["propias"])]:
             if min(partes) >= CORREGIBLE:
                 candidatos[clave] = partes
-    return {"corridas": {nombre(c): [{"nombre": r["nombre"], "con_perfil": "reparto" in r, "estado": r["estado"], "motivos": r["motivos"]} for r in rs] for c, rs in todas.items()},
+    return {"corridas": {nombre(c): [{"nombre": r["nombre"], "con_perfil": "gasto" in r, "estado": r["estado"], "motivos": r["motivos"]} for r in rs] for c, rs in todas.items()},
             "cuota": {nombre(c): [round(cuota(r), 4) for r in rs] for c, rs in todas.items()}, "no_repiten_la_003": no_repiten,
             "explica_la_003": not no_repiten and not any(incompleto(r) for c in COMO_LA_003 for r in con[c]), "perfiles_incompletos": incompletos, "altera": altera, "grupos": grupos,
             "us_por_evento": costo, "sin_us_por_evento": sin_costo, "de_600_a_2400": crece, "carga_que_decide": decide, "candidatos": candidatos}

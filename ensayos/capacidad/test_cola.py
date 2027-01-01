@@ -51,7 +51,7 @@ class Falso:
         usa = min(self.demanda(carga) * self.imagenes.get(imagen, 1), 0.99 * limites["nucleo"][0])
         ms = 40 if falla else 5
         inicio = datetime(2027, 1, 1)
-        r = corrida(carga=carga, nombre=nombre, tipo=tipo, espera_ms=espera, perfil_s=perfil, segundos=segundos, cambios=cambios or {}, recuperacion_s=4.0, reentregas=0, corte_s=600.0, cola_al_volver=36000,
+        r = corrida(carga=carga, nombre=nombre, tipo=tipo, espera_ms=espera, reparto="dns", perfil_s=perfil, segundos=segundos, cambios=cambios or {}, recuperacion_s=4.0, reentregas=0, corte_s=600.0, cola_al_volver=36000,
                     comienzo=inicio.isoformat(), terminado=(inicio + timedelta(seconds=segundos + 60)).isoformat(),
                     latencia={"carga-01": {"total": {"p95": 110 + ms}, "lectura_a_cola": {"media": ms}, "cola_a_cierre": {"media": 50}, "cierre_a_204": {"media": 5}}},
                     cpu_por_fase={f: {"total": 0.1 + (0.04 if espera == 20 else 0)} for f in ("antes", "durante", "despues")})
@@ -301,6 +301,8 @@ def test_perfiles(tmp_path):
     x = r["de_600_a_2400"]
     assert (x["nucleos_a_600"], x["nucleos_a_2400"], x["veces"], x["en_proporcion"]) == (0.32, 0.62, 1.94, False)
     assert r["carga_que_decide"] == 2400 and set(r["candidatos"]) == {"grupo planificador", "grupo http", "grupo nats", "main.(*servidor).recibir"}
+    # Todas traen 'reparto', el de las copias del núcleo: no dice si hubo perfil.
+    assert all(x["con_perfil"] == ("-con-" in x["nombre"]) for xs in r["corridas"].values() for x in xs)
     assert "cpu" not in r["altera"]["0.5 CPU, 2400 ev/s"] and r["altera"]["1.0 CPU, 600 ev/s"]["cpu"] == 0
 
 

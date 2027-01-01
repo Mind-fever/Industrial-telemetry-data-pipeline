@@ -1,0 +1,563 @@
+{
+ "corridas": {
+  "0.25 CPU, 1600 ev/s": [
+   {
+    "nombre": "cpu-025-1600-con-r1-i1",
+    "con_perfil": true,
+    "estado": "sostiene",
+    "motivos": []
+   },
+   {
+    "nombre": "cpu-025-1600-con-r2-i1",
+    "con_perfil": true,
+    "estado": "sostiene",
+    "motivos": []
+   },
+   {
+    "nombre": "cpu-025-1600-con-r3-i1",
+    "con_perfil": true,
+    "estado": "sostiene",
+    "motivos": []
+   }
+  ],
+  "0.25 CPU, 2400 ev/s": [
+   {
+    "nombre": "cpu-025-2400-con-r1-i1",
+    "con_perfil": true,
+    "estado": "sostiene",
+    "motivos": []
+   },
+   {
+    "nombre": "cpu-025-2400-con-r2-i1",
+    "con_perfil": true,
+    "estado": "sostiene",
+    "motivos": []
+   },
+   {
+    "nombre": "cpu-025-2400-con-r3-i1",
+    "con_perfil": true,
+    "estado": "sostiene",
+    "motivos": []
+   }
+  ],
+  "0.5 CPU, 1600 ev/s": [
+   {
+    "nombre": "cpu-05-1600-con-r1-i1",
+    "con_perfil": true,
+    "estado": "sostiene",
+    "motivos": []
+   },
+   {
+    "nombre": "cpu-05-1600-con-r2-i1",
+    "con_perfil": true,
+    "estado": "sostiene",
+    "motivos": []
+   },
+   {
+    "nombre": "cpu-05-1600-con-r3-i1",
+    "con_perfil": true,
+    "estado": "sostiene",
+    "motivos": []
+   }
+  ],
+  "0.5 CPU, 2400 ev/s": [
+   {
+    "nombre": "cpu-05-2400-con-r1-i1",
+    "con_perfil": true,
+    "estado": "sostiene",
+    "motivos": []
+   },
+   {
+    "nombre": "cpu-05-2400-con-r2-i1",
+    "con_perfil": true,
+    "estado": "sostiene",
+    "motivos": []
+   },
+   {
+    "nombre": "cpu-05-2400-con-r3-i1",
+    "con_perfil": true,
+    "estado": "sostiene",
+    "motivos": []
+   },
+   {
+    "nombre": "cpu-05-2400-sin-r1-i1",
+    "con_perfil": false,
+    "estado": "sostiene",
+    "motivos": []
+   },
+   {
+    "nombre": "cpu-05-2400-sin-r2-i1",
+    "con_perfil": false,
+    "estado": "sostiene",
+    "motivos": []
+   },
+   {
+    "nombre": "cpu-05-2400-sin-r3-i1",
+    "con_perfil": false,
+    "estado": "sostiene",
+    "motivos": []
+   }
+  ],
+  "1.0 CPU, 600 ev/s": [
+   {
+    "nombre": "cpu-10-600-con-r1-i1",
+    "con_perfil": true,
+    "estado": "sostiene",
+    "motivos": []
+   },
+   {
+    "nombre": "cpu-10-600-con-r2-i1",
+    "con_perfil": true,
+    "estado": "sostiene",
+    "motivos": []
+   },
+   {
+    "nombre": "cpu-10-600-con-r3-i1",
+    "con_perfil": true,
+    "estado": "sostiene",
+    "motivos": []
+   },
+   {
+    "nombre": "cpu-10-600-sin-r1-i1",
+    "con_perfil": false,
+    "estado": "sostiene",
+    "motivos": []
+   },
+   {
+    "nombre": "cpu-10-600-sin-r2-i1",
+    "con_perfil": false,
+    "estado": "sostiene",
+    "motivos": []
+   },
+   {
+    "nombre": "cpu-10-600-sin-r3-i1",
+    "con_perfil": false,
+    "estado": "sostiene",
+    "motivos": []
+   }
+  ],
+  "1.0 CPU, 2400 ev/s": [
+   {
+    "nombre": "cpu-10-2400-con-r1-i1",
+    "con_perfil": true,
+    "estado": "sostiene",
+    "motivos": []
+   },
+   {
+    "nombre": "cpu-10-2400-con-r2-i1",
+    "con_perfil": true,
+    "estado": "sostiene",
+    "motivos": []
+   },
+   {
+    "nombre": "cpu-10-2400-con-r3-i1",
+    "con_perfil": true,
+    "estado": "sostiene",
+    "motivos": []
+   },
+   {
+    "nombre": "cpu-10-2400-sin-r1-i1",
+    "con_perfil": false,
+    "estado": "sostiene",
+    "motivos": []
+   },
+   {
+    "nombre": "cpu-10-2400-sin-r2-i1",
+    "con_perfil": false,
+    "estado": "sostiene",
+    "motivos": []
+   },
+   {
+    "nombre": "cpu-10-2400-sin-r3-i1",
+    "con_perfil": false,
+    "estado": "sostiene",
+    "motivos": []
+   }
+  ]
+ },
+ "cuota": {
+  "0.25 CPU, 1600 ev/s": [
+   0.9992,
+   0.9992,
+   0.9988
+  ],
+  "0.25 CPU, 2400 ev/s": [
+   0.9996,
+   0.998,
+   0.9996
+  ],
+  "0.5 CPU, 1600 ev/s": [
+   0.9968,
+   0.9952,
+   0.995
+  ],
+  "0.5 CPU, 2400 ev/s": [
+   0.9936,
+   0.993,
+   0.9938,
+   0.9938,
+   0.9952,
+   0.9936
+  ],
+  "1.0 CPU, 600 ev/s": [
+   0.2567,
+   0.2595,
+   0.2643,
+   0.2541,
+   0.254,
+   0.2553
+  ],
+  "1.0 CPU, 2400 ev/s": [
+   0.7214,
+   0.7184,
+   0.721,
+   0.7138,
+   0.7135,
+   0.7164
+  ]
+ },
+ "no_repiten_la_003": [],
+ "explica_la_003": false,
+ "perfiles_incompletos": [
+  "cpu-025-1600-con-r1-i1",
+  "cpu-025-1600-con-r2-i1",
+  "cpu-025-1600-con-r3-i1",
+  "cpu-025-2400-con-r1-i1",
+  "cpu-025-2400-con-r2-i1",
+  "cpu-025-2400-con-r3-i1",
+  "cpu-05-1600-con-r1-i1",
+  "cpu-05-1600-con-r2-i1",
+  "cpu-05-1600-con-r3-i1",
+  "cpu-05-2400-con-r1-i1",
+  "cpu-05-2400-con-r2-i1",
+  "cpu-05-2400-con-r3-i1",
+  "cpu-10-600-con-r1-i1",
+  "cpu-10-600-con-r2-i1",
+  "cpu-10-600-con-r3-i1",
+  "cpu-10-2400-con-r1-i1",
+  "cpu-10-2400-con-r2-i1",
+  "cpu-10-2400-con-r3-i1"
+ ],
+ "altera": {
+  "0.5 CPU, 2400 ev/s": {
+   "p95": 0.0265,
+   "mas_del_5": false
+  },
+  "1.0 CPU, 600 ev/s": {
+   "p95": 0.0,
+   "cpu": 0.0224,
+   "mas_del_5": false
+  },
+  "1.0 CPU, 2400 ev/s": {
+   "p95": 0.0146,
+   "cpu": 0.008,
+   "mas_del_5": false
+  }
+ },
+ "grupos": {
+  "0.25 CPU, 1600 ev/s": {
+   "principal": null,
+   "partes": {
+    "recolector": [
+     0.0179,
+     0.0112,
+     0.0113
+    ],
+    "planificador": [
+     0.1716,
+     0.1886,
+     0.1855
+    ],
+    "http": [
+     0.374,
+     0.3783,
+     0.403
+    ],
+    "json_y_transformacion": [
+     0.0526,
+     0.0456,
+     0.0669
+    ],
+    "nats": [
+     0.3819,
+     0.3763,
+     0.3324
+    ],
+    "metricas_y_log": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "otros": [
+     0.002,
+     0.0,
+     0.0009
+    ]
+   }
+  },
+  "0.25 CPU, 2400 ev/s": {
+   "principal": "http",
+   "partes": {
+    "recolector": [
+     0.0126,
+     0.0163,
+     0.0203
+    ],
+    "planificador": [
+     0.1757,
+     0.1651,
+     0.143
+    ],
+    "http": [
+     0.4709,
+     0.4357,
+     0.4746
+    ],
+    "json_y_transformacion": [
+     0.0592,
+     0.0729,
+     0.0609
+    ],
+    "nats": [
+     0.2806,
+     0.31,
+     0.2992
+    ],
+    "metricas_y_log": [
+     0.0,
+     0.0,
+     0.001
+    ],
+    "otros": [
+     0.001,
+     0.0,
+     0.001
+    ]
+   }
+  },
+  "0.5 CPU, 1600 ev/s": {
+   "principal": "http",
+   "partes": {
+    "recolector": [
+     0.0093,
+     0.0074,
+     0.0082
+    ],
+    "planificador": [
+     0.1893,
+     0.1734,
+     0.1827
+    ],
+    "http": [
+     0.3933,
+     0.4243,
+     0.3941
+    ],
+    "json_y_transformacion": [
+     0.0575,
+     0.0541,
+     0.0608
+    ],
+    "nats": [
+     0.3502,
+     0.3404,
+     0.3537
+    ],
+    "metricas_y_log": [
+     0.0004,
+     0.0,
+     0.0
+    ],
+    "otros": [
+     0.0,
+     0.0004,
+     0.0004
+    ]
+   }
+  },
+  "0.5 CPU, 2400 ev/s": {
+   "principal": "http",
+   "partes": {
+    "recolector": [
+     0.0152,
+     0.0137,
+     0.0102
+    ],
+    "planificador": [
+     0.1621,
+     0.1675,
+     0.1626
+    ],
+    "http": [
+     0.409,
+     0.4193,
+     0.4189
+    ],
+    "json_y_transformacion": [
+     0.0667,
+     0.0574,
+     0.0618
+    ],
+    "nats": [
+     0.3444,
+     0.3409,
+     0.346
+    ],
+    "metricas_y_log": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "otros": [
+     0.0025,
+     0.0013,
+     0.0004
+    ]
+   }
+  },
+  "1.0 CPU, 600 ev/s": {
+   "principal": "http",
+   "partes": {
+    "recolector": [
+     0.0046,
+     0.0078,
+     0.0069
+    ],
+    "planificador": [
+     0.1948,
+     0.2278,
+     0.2082
+    ],
+    "http": [
+     0.4125,
+     0.3687,
+     0.3806
+    ],
+    "json_y_transformacion": [
+     0.0672,
+     0.0463,
+     0.0709
+    ],
+    "nats": [
+     0.3201,
+     0.348,
+     0.3333
+    ],
+    "metricas_y_log": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "otros": [
+     0.0008,
+     0.0014,
+     0.0
+    ]
+   }
+  },
+  "1.0 CPU, 2400 ev/s": {
+   "principal": "http",
+   "partes": {
+    "recolector": [
+     0.0179,
+     0.0149,
+     0.0173
+    ],
+    "planificador": [
+     0.1731,
+     0.1662,
+     0.1578
+    ],
+    "http": [
+     0.4012,
+     0.4185,
+     0.4099
+    ],
+    "json_y_transformacion": [
+     0.0819,
+     0.0824,
+     0.0805
+    ],
+    "nats": [
+     0.3256,
+     0.3172,
+     0.3337
+    ],
+    "metricas_y_log": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "otros": [
+     0.0003,
+     0.0008,
+     0.0008
+    ]
+   }
+  }
+ },
+ "us_por_evento": {
+  "1.0 CPU, 600 ev/s": [
+   423.5,
+   423.3,
+   425.5
+  ],
+  "1.0 CPU, 2400 ev/s": [
+   297.4,
+   297.3,
+   298.5
+  ]
+ },
+ "sin_us_por_evento": {
+  "0.25 CPU, 1600 ev/s": [
+   "la cuota se llenó"
+  ],
+  "0.25 CPU, 2400 ev/s": [
+   "la cuota se llenó"
+  ],
+  "0.5 CPU, 1600 ev/s": [
+   "la cuota se llenó"
+  ],
+  "0.5 CPU, 2400 ev/s": [
+   "la cuota se llenó"
+  ]
+ },
+ "de_600_a_2400": {
+  "nucleos_a_600": 0.2545,
+  "nucleos_a_2400": 0.7146,
+  "veces": 2.81,
+  "en_proporcion": false,
+  "por_grupo": {
+   "recolector": [
+    0.001,
+    0.0069
+   ],
+   "planificador": [
+    0.0314,
+    0.0688
+   ],
+   "http": [
+    0.0577,
+    0.1702
+   ],
+   "json_y_transformacion": [
+    0.0091,
+    0.0339
+   ],
+   "nats": [
+    0.0498,
+    0.1351
+   ],
+   "metricas_y_log": [
+    0.0,
+    0.0
+   ],
+   "otros": [
+    0.0001,
+    0.0003
+   ]
+  }
+ },
+ "carga_que_decide": 2400,
+ "candidatos": {}
+}

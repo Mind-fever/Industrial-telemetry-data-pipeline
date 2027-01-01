@@ -17,19 +17,21 @@ Los commits y el push los hace Santiago. Las marcadas con (S) son suyas.
 - [x] T08 `perfil.py`: grupos y CPU por evento, con pruebas.
 - [x] T09 `cola.py`: orden, retomar y condiciones para empezar, con pruebas de cada corte.
 - [x] T10 `gofmt`, `go vet`, `go test ./...` y `pytest`.
-- [ ] T11 (S) Commit de la spec, el código y los scripts, antes de medir.
-- [ ] T12 (S) Confirmar que Docker está libre.
+- [x] T11 (S) Commit de la spec, el código y los scripts, antes de medir.
+- [x] T12 (S) Confirmar que Docker está libre.
 
 ## Medición, una sola cola
 
-- [ ] T13 Prueba corta de cada tipo. No cuenta.
-- [ ] T14 Generador y notebook.
-- [ ] T15 Pregunta 1.
-- [ ] T16 Pregunta 2, perfiles.
-- [ ] T17 Pregunta 3, corte.
+- [x] T13 Prueba corta de cada tipo. No cuenta.
+- [x] T14 Generador y notebook.
+- [x] T15 Pregunta 1.
+- [x] T16 Pregunta 2, perfiles.
+- [x] T17 Pregunta 3, corte.
 - [ ] T18 (S) Commit de los resultados.
 
 ## Corrección, solo si el perfil muestra algo corregible
+
+No se hace: los perfiles quedaron incompletos.
 
 - [ ] T19 Un cambio en el núcleo, con pruebas.
 - [ ] T20 (S) Commit del cambio.
@@ -38,7 +40,7 @@ Los commits y el push los hace Santiago. Las marcadas con (S) son suyas.
 
 ## Cierre
 
-- [ ] T23 `resultados.md`, tablas y figura, con las fallas y lo que no se midió.
+- [x] T23 `resultados.md`, tablas y figura, con las fallas y lo que no se midió.
 - [ ] T24 Un revisor aparte, contra los datos crudos, y correcciones.
 - [ ] T25 README en los dos idiomas y borrador del post, solo con lo confirmado.
 - [ ] T26 (S) Commit final.

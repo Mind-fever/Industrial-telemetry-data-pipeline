@@ -253,7 +253,7 @@ class Cola(Serie):
             faltan = r4.faltan_para_la_cpu(r, con_perfil)
             if con_perfil and not faltan:
                 try:
-                    r["reparto"] = self.analizar(self.raiz / r["nombre"] / "nucleo.pb.gz")
+                    r["gasto"] = self.analizar(self.raiz / r["nombre"] / "nucleo.pb.gz")
                 except Exception as e:
                     return [f"el perfil no se puede leer: {e}"]
             return faltan

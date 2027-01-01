@@ -1,20 +1,20 @@
 # 004. Resultados
 
-> **Estructura sin resultados.** Todavía no se midió. Cada PENDIENTE se completa desde
-> `ensayos/capacidad/resultados-004/tablas.md`, sin escribir una conclusión que la tabla no tenga.
-> Al terminar no tiene que quedar ninguno.
-
-Ensayos del PENDIENTE, con las reglas de la [spec](spec.md), fijadas antes de medir. Commit medido: PENDIENTE.
-Corridas: PENDIENTE. Válidas: PENDIENTE. No valen: PENDIENTE. Con error del script: PENDIENTE. Cortadas: PENDIENTE.
-La prueba corta no cuenta.
+Ensayos del 31/12/2026 y el 1/1/2027, con las reglas de la [spec](spec.md). Una se cambió antes de medir la pregunta 1 pero después de ver datos: la del atraso del
+generador, explicada abajo. Commit medido: `8ddc3dd`.
+Son 45 corridas, todas válidas: 6 del generador, 6 de la pregunta 1, 27 de la 2 y 6 de la 3. De las 39 con el sistema, 38 se sostuvieron y una falló. La prueba corta no cuenta.
+Todas las tablas están en [tablas.md](../../../ensayos/capacidad/resultados-004/tablas.md), y los datos crudos de cada corrida, al lado.
 
 **En corto:**
 
-1. Primer escalón que falla dos veces, y por qué: PENDIENTE.
-2. En qué gasta CPU el núcleo: PENDIENTE.
-3. Si la espera de 20 ms aguanta un corte de la base de 10 minutos: PENDIENTE.
+1. **No se encontró el límite.** Con 0,50 de CPU en el núcleo sostuvo **2.800 ev/s en 3 de 3 corridas**, la última de 15 minutos, pero a **2.400 falló 1 de 3**. No se probó más
+   arriba porque el generador no daba para más en esta notebook: ese tope es suyo, no del sistema.
+2. **No se sabe en qué gasta CPU el núcleo.** Los 18 perfiles quedaron incompletos. Sí se sabe cuánto gasta: con 4 veces la carga, 2,8 veces la CPU.
+3. **La espera de 20 ms aguantó el corte de 10 minutos** en 3 de 3 corridas, sin pérdidas ni duplicados. Cuesta 0,040 núcleos más que 100 ms.
 
-Figura: PENDIENTE (`ensayos/capacidad/resultados-004/figura.png`).
+En las 39 corridas no faltó, sobró ni cambió un evento, tampoco en la que falló.
+
+![Corridas a cada carga, CPU del núcleo a 600 y 2.400 ev/s, y tiempo hasta ponerse al día después del corte](../../../ensayos/capacidad/resultados-004/figura.png)
 
 ## Qué se midió
 
@@ -26,12 +26,17 @@ Figura: PENDIENTE (`ensayos/capacidad/resultados-004/figura.png`).
 
 | Carga | Demora del receptor | Atraso máx., primeros 20 s | Atraso máx., después | Reintentos | CPU de la notebook, mayor mediana de un minuto | Pasa |
 |---|---|---|---|---|---|---|
-| PENDIENTE | inmediata | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE |
-| PENDIENTE | 30 ms | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE |
+| 6.000 | inmediata | 11 ms | 52 ms | 0 | 37 % | sí |
+| 6.000 | 30 ms | 114 ms | **447 ms** | 0 | **64 %** | no |
+| 4.800 | inmediata | 12 ms | 74 ms | 0 | 29 % | sí |
+| 4.800 | 30 ms | 79 ms | **105 ms** | 0 | 23 % | no |
+| 3.600 | inmediata | 4 ms | 28 ms | 0 | 22 % | sí |
+| 3.600 | 30 ms | 62 ms | 34 ms | 0 | 22 % | sí |
 
-Carga máxima del ensayo: PENDIENTE.
+Carga máxima del ensayo: 2.880 ev/s, así que la pregunta 1 terminó en el escalón de 2.800. A 6.000, el atraso de más de 100 ms va del segundo 32 al 37, y la notebook
+marcó 99 y 98 % de CPU en los segundos 31 y 36. La comprobación no se repitió.
 
-La regla del atraso se cambió el 31/12/2026, después de ver una primera comprobación y antes de medir la pregunta 1. Con la anterior, la carga máxima daba 2.880 ev/s.
+La regla del atraso se cambió el 31/12/2026, después de ver una primera comprobación y antes de medir la pregunta 1. Con la anterior, la carga máxima daba 2.880 ev/s, igual que ahora.
 El motivo está en la [spec](spec.md#primero-el-generador-y-la-notebook), y esas corridas, en `ensayos/capacidad/resultados-004/generador-regla-anterior/`. No se cuentan acá.
 
 ## Pregunta 1. El primer límite
@@ -40,100 +45,140 @@ Núcleo con 0,50 de CPU; el resto, los límites de la tesis.
 
 | ev/s | Corridas | Resultado | p95 | CPU del núcleo, de su cuota | Memoria de NATS, máx. |
 |---|---|---|---|---|---|
-| 2.400 (control) | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE |
-| 2.800 | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE |
-| 3.200 | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE |
-| 4.000 | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE |
-| 4.800 | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE |
+| 2.400 (control) | 3 de 10 min | **falló 1 de 3** | 153 ms la que falló; 140 y 140 ms | 98 a 99 % | 87 a 94 % |
+| **2.800** | 2 de 10 min y 1 de 15 | **confirmado, 3 de 3** | 151 a 153 ms | 98 % | 88 a 94 % |
+| 3.200, 4.000 y 4.800 | ninguna | no se probó: tope del generador | | | |
 
-- **Escalón que falló dos veces:** PENDIENTE.
-- **Capacidad confirmada, 3 de 3:** PENDIENTE.
-- **Escalones inestables:** PENDIENTE.
-- **Límite de la notebook o tope de 5 h:** PENDIENTE.
+- **Escalón que falló dos veces:** ninguno. Por eso no se buscó la causa.
+- **Capacidad confirmada, 3 de 3:** 2.800 ev/s, casi 47 veces la carga nominal.
+- **Escalón inestable:** 2.400. Los dos resultados van juntos: que 2.800 esté confirmado no quita que una corrida con menos carga falló.
 
-### La causa
+### La falla de 2.400
 
-| Límite que se duplicó, solo | Corridas | Resultado |
-|---|---|---|
-| PENDIENTE | PENDIENTE | PENDIENTE |
+Fue la primera corrida, `limite-2400-r1`. Falló por un atraso de 7,7 s (se admite 1 s) y 1.018 reintentos (se admiten 144).
 
-Causa: PENDIENTE (probada, no identificada o sin probar).
+- **Qué pasó:** entre los segundos 303 y 314, NATS no confirmó a tiempo y el núcleo respondió 503. El generador reintentó y los 1.440.000 eventos quedaron guardados, sin repetidos.
+- **NATS, entre 303,7 y 308,7:** usó toda su cuota (0,50) y estuvo frenado en los 50 períodos de ese tramo, aunque casi no entraban eventos. Tenía 167,8 MiB de memoria sin caché.
+  Su `GOMEMLIMIT`, desde el que Go libera memoria con más insistencia, es de 172 MiB.
+- **La notebook no estaba exigida:** 44 % de CPU en el segundo 305 y 9 % en el 311.
+
+**Hipótesis, no probada:** el recolector de memoria de Go trabajó sin parar cerca de ese límite y dejó a NATS sin CPU. Go reduce ese riesgo [limitando el recolector](https://go.dev/doc/gc-guide#Memory_limit) a cerca del
+50 % de la CPU, pero lo calcula sobre los hilos que usa y no sobre la cuota. Con dos hilos sería 1 núcleo, el doble de lo que NATS tiene acá.
+
+**En contra:** `limite-2400-r2` y `limite-2800-r3` llegaron a 179,6 MiB y se sostuvieron, sin un solo tramo así. La cercanía al límite, sola, no alcanza para explicar la falla.
+No hay un perfil de NATS ni un registro de su recolector, y su log no dice nada en ese momento.
 
 ## Pregunta 2. La CPU del núcleo
 
 ### Si se repite lo de la 003
 
-Cuota llena en las cuatro combinaciones, con 256 lugares: PENDIENTE.
-Si el perfil se usa para explicar la 003: PENDIENTE.
+Cuota llena en las cuatro combinaciones, con 256 lugares: sí, en las 3 corridas de cada una.
+Si el perfil se usa para explicar la 003: no, porque está incompleto.
 
-### En qué gasta
+### En qué gasta: sin respuesta
 
-Parte de la CPU en cada grupo, en las 3 corridas.
+La regla pide que el perfil sume al menos el 90 % de la CPU que contó el cgroup. Ninguno llegó:
 
-| Cuota y carga | Recolector | Planificador | HTTP | JSON y transformación | NATS | Métricas y log | Otros | Perfil |
-|---|---|---|---|---|---|---|---|---|
-| 0,25 a 1.600 | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE |
-| 0,25 a 2.400 | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE |
-| 0,50 a 1.600 | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE |
-| 0,50 a 2.400 | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE |
-| 1,00 a 600 | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE |
-| 1,00 a 2.400 | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE |
+| Cuota y carga | CPU que registró el perfil |
+|---|---|
+| 0,25 a 1.600 | 44 a 47 % |
+| 0,25 a 2.400 | 44 a 46 % |
+| 0,50 a 1.600 | 51 a 53 % |
+| 0,50 a 2.400 | 52 a 53 % |
+| 1,00 a 600 | 55 a 62 % |
+| 1,00 a 2.400 | 57 a 58 % |
 
-Cuánto altera tener el perfil prendido: PENDIENTE.
+El reparto por grupos está en las tablas, marcado como incompleto, y no se usa para concluir. La prueba corta ya mostraba el problema y no se vio antes de lanzar la cola.
+
+Tener el perfil prendido alteró poco: hasta 2,6 % el p95 y 2,2 % la CPU, menos del 5 % de la regla.
+
+### Por qué falta casi la mitad
+
+**Explicación más probable, sin confirmar:** el reloj del kernel de WSL2 es muy lento para este programa.
+
+- Go pide una muestra cada 10 ms de CPU de cada hilo ([`setThreadCPUProfiler`](https://go.dev/src/runtime/os_linux.go)).
+- Linux revisa esos contadores solo en cada tic del reloj, sobre el hilo que está corriendo ([`update_process_times`](https://github.com/microsoft/WSL2-Linux-Kernel/blob/linux-msft-wsl-5.15.167.4/kernel/time/timer.c)). Si vencieron varios avisos,
+  manda uno solo y los demás los anota como excedidos ([`bump_cpu_timer`](https://github.com/microsoft/WSL2-Linux-Kernel/blob/linux-msft-wsl-5.15.167.4/kernel/time/posix-cpu-timers.c)). Go cuenta una muestra por aviso.
+- El kernel de WSL2 trae [100 tics por segundo](https://github.com/microsoft/WSL2-Linux-Kernel/blob/linux-msft-wsl-5.15.167.4/arch/x86/configs/config-wsl): uno cada 10 ms, lo mismo que pide Go.
+
+Un hilo que corre sin parar recibe todas sus muestras. Los del núcleo corren de a ratos cortos: algunos intervalos tienen varios tics y otros ninguno, y se pierden muestras. Si los
+tics caen al azar, la cuenta da 63 %. Se acerca al 55 a 62 % con la cuota sin llenar, pero no lo explica entero ni explica por qué con la cuota llena falta más.
+
+Los perfiles guardados no alcanzan para confirmarlo, porque no dicen de qué hilo es cada muestra.
+
+**Prueba propuesta, sin correr. Unos 20 minutos.** Un programa chico en Go, en un contenedor sin el middleware, gasta CPU de dos formas: sin parar y de a ratos de menos de 1 ms.
+Se perfila cada una a 100 y a 20 muestras por segundo, 3 veces de 60 s, y se compara con su cgroup. También se lee cuántos tics usa el kernel que está corriendo.
+
+| Resultado | Qué dice |
+|---|---|
+| Sin parar a 100, 90 % o más; de a ratos a 100, entre 55 y 75 %; de a ratos a 20, 90 % o más | Confirma la causa. El núcleo se podría perfilar a 20 por segundo |
+| De a ratos a 100, 90 % o más | La descarta |
+| De a ratos a 20, también menos de 90 % | El tic no alcanza como explicación |
+| Sin parar a 100, menos de 90 % | El problema es otro, del perfil o del cgroup |
 
 ### Cuánto cuesta un evento, y si crece con la carga
 
-Solo con la cuota sin llenar y las corridas sostenidas.
+Sale del cgroup, no del perfil. Solo con la cuota sin llenar, en las 3 corridas sin perfil.
 
-| Cuota y carga | µs de CPU por evento | Núcleos de CPU |
+| Cuota y carga | µs de CPU por evento | Núcleos de CPU, promedio |
 |---|---|---|
-| 1,00 a 600 | PENDIENTE | PENDIENTE |
-| 1,00 a 2.400 | PENDIENTE | PENDIENTE |
+| 1,00 a 600 | 423 a 426 | 0,255 |
+| 1,00 a 2.400 | 297 a 299 | 0,715 |
 
-De 600 a 2.400: PENDIENTE veces. En proporción serían 4.
+De 600 a 2.400 la CPU creció 2,81 veces. En proporción serían 4: habría usado 1,018 núcleos. Por evento, gasta un 30 % menos a 2.400. Son dos puntos: no muestran la forma de la curva, y
+sin el perfil no se sabe qué parte no creció. A 2.400, NATS usó toda su cuota (0,50) en esas corridas.
 
 ### La corrección
 
-- **Carga que decide:** PENDIENTE.
-- **Qué se cambió:** PENDIENTE, o nada.
+No se corrigió nada. La carga que decide es 2.400 con 1,00, y ahí el perfil está incompleto.
 
-| Corridas | µs de CPU por evento | p95 | Pérdidas |
-|---|---|---|---|
-| Antes | PENDIENTE | PENDIENTE | PENDIENTE |
-| Después | PENDIENTE | PENDIENTE | PENDIENTE |
+### Las corridas de 0,25 al lado de las de la 003
 
-Se queda o se revierte: PENDIENTE.
+| ev/s | 003 | 004 |
+|---|---|---|
+| 1.600 | 2 de 5 min: falló 1 (p95 de 293 ms) y se sostuvo 1 (156 ms) | 3 de 3 min, sostenidas: 147 a 149 ms |
+| 2.400 | 1 de 5 min, sostenida: 371 ms | 3 de 3 min, sostenidas: 167 a 171 ms |
+
+**No son una medida de capacidad y no cambian lo confirmado en la 003 con 0,25, que sigue en 1.200 ev/s.** Duran 3 minutos, y la memoria de NATS recién llegaba a 45 o 66 % de su límite; en
+la 003, a 73 u 84 %. Tampoco se puede decir que el sistema mejoró: cambiaron la duración, los lugares del generador y desde cuándo se mide la latencia (segundo 60 en vez de 20), y estas
+tenían el perfil prendido. En las dos etapas el núcleo usó toda su cuota.
 
 ## Pregunta 3. El corte de 10 minutos
 
-A 60 ev/s y con los límites de la tesis.
+A 60 ev/s y con los límites de la tesis. 50.400 eventos por corrida.
 
 | Espera | Corridas | Pérdidas | Duplicados | Entregas repetidas | Al día en | CPU antes | CPU durante | CPU después |
 |---|---|---|---|---|---|---|---|---|
-| 100 ms | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE |
-| 20 ms | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE | PENDIENTE |
+| 100 ms | 3 de 3 bien | 0 | 0 | 46.012 a 46.018 | 4,3 a 5,4 s | 0,173 a 0,175 | 0,109 a 0,110 | 0,158 a 0,173 |
+| 20 ms | 3 de 3 bien | 0 | 0 | 47.011 a 47.015 | 3,8 a 4,0 s | 0,212 a 0,216 | 0,107 a 0,111 | 0,209 a 0,211 |
 
-- **Si 20 ms aguanta el corte, según la regla:** PENDIENTE.
-- **Si corresponde proponer 20 ms como valor por defecto:** PENDIENTE. El valor sigue en 100 ms hasta que Santiago decida.
+CPU en núcleos, de los cuatro servicios. Las entregas repetidas caen sobre el mismo punto de la base: no son duplicados.
+
+- **Si 20 ms aguanta el corte, según la regla:** sí.
+- **Cuánto cuesta:** 0,040 núcleos más antes del corte, un 23 %. El tope de la regla es 0,05. A 600 ev/s, en la 003, sumó 0,134 en una corrida: ahí lo supera.
+- **Propuesta:** 20 ms como valor por defecto, para la carga nominal. **No está aplicada:** sigue en 100 ms hasta que Santiago decida.
 
 ## Las corridas que no cuentan
 
-| Corrida | Qué pasó | Motivo |
-|---|---|---|
-| PENDIENTE | PENDIENTE | PENDIENTE |
+Ninguna: no hubo corridas sin validez, con error ni cortadas.
 
 ## Qué no se puede concluir
 
-PENDIENTE. Revisar por lo menos:
+- **Que 2.800 sea el límite, o que 3.200 falle.** No se probó más arriba.
+- **Que a 2.400 el sistema sea confiable.** Falló 1 de 3, sin perder eventos y sin causa probada.
+- **Que la memoria de NATS sea el próximo límite.** Es la sospechosa, y hay dos corridas en contra.
+- **Que la CPU del núcleo sea el límite.** Tener la cuota llena no lo prueba: así sostuvo 2.800.
+- **En qué gasta CPU el núcleo,** ni qué convendría corregir.
+- **Que 20 ms aguante un corte con más carga,** ni con los adaptadores.
 
-- que un contenedor frenado o con la cuota llena no prueba que ese sea el límite;
-- que dos cargas (600 y 2.400) no muestran la forma de la curva;
-- que una corrección de CPU no muestra que suba la capacidad: no se mide;
-- que todo es de una sola notebook, con InfluxDB y sin los adaptadores.
+Todo es de una sola notebook, con InfluxDB y sin los adaptadores.
 
 ## Lo que no se hizo
 
-PENDIENTE. Partir de "Fuera de alcance" de la [spec](spec.md) y sumar lo que haya quedado sin medir.
+- Más de 2.800 ev/s. Hace falta un generador en otra máquina.
+- La prueba de por qué los perfiles están incompletos, y la corrección del núcleo.
+- Probar la causa de la falla de 2.400: con un registro del recolector de NATS, o con más memoria en NATS.
+- Lo que la [spec](spec.md#fuera-de-alcance) dejó afuera.
 
 ## Cómo rehacer las tablas
 

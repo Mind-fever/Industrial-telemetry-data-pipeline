@@ -80,6 +80,25 @@ def test_corridas_que_no_valen_errores_y_cortadas(tmp_path):
         assert x in t
 
 
+def test_todos_los_perfiles_incompletos(tmp_path):
+    c, f = armar(tmp_path)
+    c.analizar = lambda a: f.analizar(a) | {"cpu_nucleos": 0.01}
+    c.cpu()
+    rs, partes = inf.leer(tmp_path)
+    t = inf.tablas(rs, partes)
+    assert "No se corrige nada: la carga que decide es 2.400 ev/s, y ahí el perfil está incompleto." in t and "No hay candidatos" not in t and "| completo |" not in t
+    assert "| 1,00 de CPU, 600 ev/s | 533,3, 533,3, 533,3 |" in t and "1,94 veces" in t  # salen del cgroup, no del perfil
+    inf.figura(rs, partes, tmp_path / "f.png")
+    assert (tmp_path / "f.png").stat().st_size > 10_000
+
+
+def test_el_tope_lo_puso_el_generador(tmp_path):
+    t = informe(tmp_path, sin=["cpu", "corte"], generador=3600, resultados={"limite-2400-r1-i1": "falla"})
+    assert "el tope de 2.880 ev/s es suyo, no del sistema" in t and "Capacidad confirmada, 3 de 3: 2.800" in t and "dos sostenidas: 2.400 ev/s" in t
+    (tmp_path / "b").mkdir()
+    assert "es suyo" not in informe(tmp_path / "b", sin=["cpu", "corte"])
+
+
 def test_el_corte_que_no_cumple(tmp_path):
     t = informe(tmp_path, sin=["limite", "cpu"], corte={"corte-20ms-r2-i1": {"recuperacion_s": None, "faltan": 7}})
     assert "La espera de 20 ms no cumplió" in t and "corte-20ms-r2-i1: 7 faltan" in t and "No se cumple la regla" in t
