@@ -225,13 +225,14 @@ def concluir_perfil(con: dict[tuple[str, int], list[dict]], sin: dict[tuple[str,
 
     uno, dos = ("1.0", CARGA_UNO), ("1.0", CARGA_DOS)
     crece = None
-    if not any(llena[c] or not sostenida[c] for c in (uno, dos)):
+    if uno in con and dos in con and not any(llena[c] or not sostenida[c] for c in (uno, dos)):
         a, b = (statistics.mean(_cpu(r) for r in sin[c]) for c in (uno, dos))
         nucleos = lambda c, g: statistics.mean(r["gasto"]["grupos"][g]["nucleos"] for r in con[c])
         crece = {"nucleos_a_600": round(a, 4), "nucleos_a_2400": round(b, 4), "veces": round(b / a, 2), "en_proporcion": b / a >= CRECE_EN_PROPORCION,
                  "por_grupo": {g: [round(nucleos(uno, g), 4), round(nucleos(dos, g), 4)] for g in con[uno][0]["gasto"]["grupos"]}}
 
-    decide = CARGA_DOS if not llena[dos] else CARGA_UNO if not llena[uno] else None
+    # Una combinación que no está no decide: le faltan sus perfiles, no es que haya llenado la cuota.
+    decide = None if dos not in con else CARGA_DOS if not llena[dos] else CARGA_UNO if uno in con and not llena[uno] else None
     candidatos = {}
     if decide and not any(map(incompleto, con["1.0", decide])):
         rs = [r["gasto"] for r in con["1.0", decide]]

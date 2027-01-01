@@ -20,7 +20,7 @@ def test_todo_bien(tmp_path):
     assert "Causa probada: la memoria de NATS." in t and "NATS_MEMORIA=384m" in t
     assert "Carga máxima del ensayo: 4.800 ev/s" in t
     assert "| 1,00 de CPU, 600 ev/s | 533,3, 533,3, 533,3 |" in t and "| 0,25 de CPU, 1.600 ev/s | no se calcula: la cuota se llenó |" in t
-    assert "1,94 veces. Creció menos que la carga" in t and "La espera de 20 ms aguantó el corte" in t
+    assert "No se concluye si creció en proporción" in t and "La espera de 20 ms aguantó el corte" in t
     assert "Sin terminar" not in t and "None" not in t and "| inf |" not in t and "nan" not in t
 
 
@@ -87,7 +87,7 @@ def test_todos_los_perfiles_incompletos(tmp_path):
     rs, partes = inf.leer(tmp_path)
     t = inf.tablas(rs, partes)
     assert "No se corrige nada: la carga que decide es 2.400 ev/s, y ahí el perfil está incompleto." in t and "No hay candidatos" not in t and "| completo |" not in t
-    assert "| 1,00 de CPU, 600 ev/s | 533,3, 533,3, 533,3 |" in t and "1,94 veces" in t  # salen del cgroup, no del perfil
+    assert "| 1,00 de CPU, 600 ev/s | 533,3, 533,3, 533,3 |" in t and "No se concluye si creció" in t  # salen del cgroup, no del perfil
     inf.figura(rs, partes, tmp_path / "f.png")
     assert (tmp_path / "f.png").stat().st_size > 10_000
 

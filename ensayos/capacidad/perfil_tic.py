@@ -290,39 +290,65 @@ class Nucleo(cola.Cola):
     def corta(self, cuotas: tuple = CUOTAS) -> None:
         if (self.raiz / "corta.json").exists():
             return
-        mal, dio = [], {}
+        mal, dio, sin_conclusion = [], {}, {}
         # Con la hora en el nombre: si no pasa y se corrige algo, la próxima se mide de nuevo.
         hora = f"{datetime.now():%Y%m%d-%H%M%S}"
         # En la 004 faltó más con la cuota llena: se prueba la más chica de las que se van a medir, y la que no se llena.
         for cuota, por_seg in (("0.25", 100), *([(str(min(cuotas)), LENTA)] if cuotas else []), ("1.0", LENTA)):
             self.analizar = analizar_a(por_seg)
             n = f"corta-{hora}-{cuota.replace('.', '')}-{r4.CARGA_DOS}-a{por_seg}"
-            dio[n] = c = cobertura(self.corrida_de_cpu(n, cuota, r4.CARGA_DOS, True, **NUCLEO_CORTA, perfil_por_seg=por_seg))
+            try:
+                dio[n] = c = cobertura(self.corrida_de_cpu(n, cuota, r4.CARGA_DOS, True, **NUCLEO_CORTA, perfil_por_seg=por_seg))
+            except Detener as e:  # dos corridas que no valen
+                if por_seg == 100:  # sin el control no se sabe si la regla distingue
+                    raise
+                sin_conclusion[f"{cuota} CPU, {r4.CARGA_DOS} ev/s"] = f"en la prueba corta, {e}"
+                continue
             self.anotar(f"{n}: registró {c} %")
             if por_seg == 100 and c >= MINIMO:
                 mal.append(f"control que tiene que dar que no: a 100 registró {c} %, y en la 004 fue de 44 a 46")
             if por_seg == LENTA and not MINIMO <= c <= MAXIMO:
-                mal.append(f"con {cuota} de CPU, a {LENTA} registró {c} %")
+                sin_conclusion[f"{cuota} CPU, {r4.CARGA_DOS} ev/s"] = f"en la prueba corta, {n} registró {c} %"
         if mal:
             raise Detener("el núcleo no se mide: " + "; ".join(mal))
         self.fijar()
-        self.guardar("corta", dio)
+        self.guardar("corta", {"cobertura_pct": dio, "sin_conclusion": sin_conclusion})
 
     def medir(self, cuotas: tuple = CUOTAS) -> dict:
-        """Con 1,00 siempre. Con 0,25 y 0,50, solo si el programa chico mostró que con esa cuota el perfil sirve."""
+        """Con 1,00 siempre. Con 0,25 y 0,50, solo si el programa chico mostró que con esa cuota el perfil sirve.
+
+        Cada combinación es una pregunta aparte: un perfil que no sirve deja sin conclusión la suya, y se siguen midiendo las demás."""
         self.analizar = analizar_a(LENTA)
         con, sin = {}, {}
+        nombre = lambda c: f"{c[0]} CPU, {c[1]} ev/s"
+        corta = self.raiz / "corta.json"
+        sin_conclusion = json.loads(corta.read_text(encoding="utf-8"))["sin_conclusion"] if corta.exists() else {}
         for n in (1, 2, 3):
             for cuota, carga in [c for c in [*r4.COMO_LA_003[:3], *r4.CON_Y_SIN] if c[0] == "1.0" or float(c[0]) in cuotas]:
+                if nombre((cuota, carga)) in sin_conclusion:
+                    continue
                 pares = [(con, True), (sin, False)] if (cuota, carga) in r4.CON_Y_SIN else [(con, True)]
                 for donde, con_perfil in pares if n % 2 else pares[::-1]:
-                    r = self.corrida_de_cpu(f"nucleo-{cuota.replace('.', '')}-{carga}-{'con' if con_perfil else 'sin'}-r{n}", cuota, carga, con_perfil, **NUCLEO)
+                    try:
+                        r = self.corrida_de_cpu(f"nucleo-{cuota.replace('.', '')}-{carga}-{'con' if con_perfil else 'sin'}-r{n}", cuota, carga, con_perfil, **NUCLEO)
+                    except Detener as e:  # dos corridas que no valen
+                        sin_conclusion[nombre((cuota, carga))] = str(e)
+                        self.anotar(f"{e}: esa combinación queda sin conclusión y se sigue con las demás")
+                        break
                     donde.setdefault((cuota, carga), []).append(r)
-                    # La conclusión pide las 3 corridas de cada una: con una incompleta, seguir no la salva.
+                    # La conclusión pide las 3 corridas de cada una: con una incompleta, medir las que le faltan no la salva.
                     if con_perfil and not MINIMO <= (c := cobertura(r)) <= MAXIMO:
-                        raise Detener(f"{r['nombre']} registró {c} %: el reparto no se puede usar")
+                        sin_conclusion[nombre((cuota, carga))] = f"{r['nombre']} registró {c} %"
+                        self.anotar(f"{r['nombre']} registró {c} %: esa combinación queda sin conclusión y se sigue con las demás")
+                        break
+        con, sin = ({c: rs for c, rs in x.items() if nombre(c) not in sin_conclusion} for x in (con, sin))
+        if not con:
+            # Con corridas que no valieron no se guarda: puede haber fallado la PC, y el mismo comando vuelve a intentar.
+            if any("no valió" in x for x in sin_conclusion.values()):
+                raise Detener("ninguna combinación del núcleo quedó completa: " + "; ".join(sin_conclusion.values()))
+            return self.guardar("nucleo", {"sin_conclusion": sin_conclusion, "reparto": {}, "cobertura_pct": {}, "altera": {}})
         x = r4.concluir_perfil(con, sin)
-        x["reparto"] = {f"{q} CPU, {carga} ev/s": repartir(rs) for (q, carga), rs in con.items()}
+        x |= {"sin_conclusion": sin_conclusion, "reparto": {nombre(c): repartir(rs) for c, rs in con.items()}}
         return self.guardar("nucleo", x | {"cobertura_pct": {r["nombre"]: cobertura(r) for rs in con.values() for r in rs}})
 
 
@@ -359,15 +385,18 @@ def resumen(raiz: Path, del_nucleo: Path) -> str:
         mal = por_que_no_el_nucleo(datos, None)
         return "\n".join([*out, "**El núcleo:** sin medir o sin terminar." + (f" A {LENTA} el perfil no sirve: {'; '.join(mal)}." if mal else "")])
     x = json.loads((del_nucleo / "nucleo.json").read_text(encoding="utf-8"))
+    if not x["reparto"]:
+        return "\n".join([*out, "**No se sabe en qué gasta CPU el núcleo, y hace falta otra herramienta.** Ninguna combinación quedó completa:", "", *(f"- Con {num(c)}: {num(m)}." for c, m in x["sin_conclusion"].items())])
     out += ["**En qué gasta CPU el núcleo,** en % de su CPU:", "", "| Cuota y carga | Muestras | " + " | ".join(g.replace("_", " ") for g in perfil.GRUPOS) + " | Gasta más | De todo eso, en el sistema operativo |", "|---|---|" + "---|" * (len(perfil.GRUPOS) + 2)]
     for c, r in x["reparto"].items():
         mas = lambda v, e: f"{num(round(100 * v, 1))} ± {num(round(100 * e, 1))}"
         out.append(f"| {num(c)} | {r['muestras']} | " + " | ".join(mas(*v) for v in r["grupos"].values()) + f" | {(r['gasta_mas'] or 'no se distingue').replace('_', ' ')} | {mas(*r['en_el_sistema'])} |")
+    out += [f"\nCon {num(c)}, sin conclusión: {num(por_que)}." for c, por_que in x["sin_conclusion"].items()]
     for q in CUOTAS:
-        if f"{q} CPU, {r4.CARGA_DOS} ev/s" not in x["reparto"]:
+        if not any(c.startswith(f"{q} CPU") for c in (*x["reparto"], *x["sin_conclusion"])):
             out += ["", f"Con {num(q)} no se midió: el programa chico mostró que con esa cuota el perfil no sirve."]
     return "\n".join([*out, "", f"Parte que registró cada perfil: {num(min(x['cobertura_pct'].values()))} a {num(max(x['cobertura_pct'].values()))} %.",
-                      "Prender el perfil cambió más del 5 %: " + (", ".join(c for c, v in x["altera"].items() if v["mas_del_5"]) or "en ninguna") + "."])
+                      "Prender el perfil cambió más del 5 %: " + (", ".join(c for c, v in x["altera"].items() if v["mas_del_5"]) or "en ninguna") + ". La parte de la CPU vale solo donde velocidad.py deja comparar."])
 
 
 def todo(raiz: Path, del_nucleo: Path) -> None:

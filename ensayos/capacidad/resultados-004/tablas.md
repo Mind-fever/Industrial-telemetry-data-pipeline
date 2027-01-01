@@ -42,7 +42,7 @@ Resultado: `pico` y `notebook` no cuentan como falla del sistema.
 - La cuota llena de la 003 se repitió con 256 lugares en las cuatro combinaciones.
 - El perfil no se usa para explicar la 003, porque está incompleto en alguna de ellas.
 - Perfil incompleto, con menos del 90 % de la CPU del cgroup: cpu-025-1600-con-r1-i1, cpu-025-1600-con-r2-i1, cpu-025-1600-con-r3-i1, cpu-025-2400-con-r1-i1, cpu-025-2400-con-r2-i1, cpu-025-2400-con-r3-i1, cpu-05-1600-con-r1-i1, cpu-05-1600-con-r2-i1, cpu-05-1600-con-r3-i1, cpu-05-2400-con-r1-i1, cpu-05-2400-con-r2-i1, cpu-05-2400-con-r3-i1, cpu-10-600-con-r1-i1, cpu-10-600-con-r2-i1, cpu-10-600-con-r3-i1, cpu-10-2400-con-r1-i1, cpu-10-2400-con-r2-i1, cpu-10-2400-con-r3-i1.
-- De 600 a 2.400 ev/s con 1,00 de CPU, el núcleo pasó de 0,255 a 0,715 núcleos: 2,81 veces. Creció menos que la carga: en proporción habría usado 1,018.
+- De 600 a 2.400 ev/s con 1,00 de CPU, el núcleo pasó de 0,255 a 0,715 núcleos. No se concluye si creció en proporción: con cargas distintas no se puede separar el efecto de la carga del de la velocidad de la máquina.
 - No se corrige nada: la carga que decide es 2.400 ev/s, y ahí el perfil está incompleto.
 
 | Corrida | Resultado | CPU del núcleo (núcleos) | % de su cuota | p95 (ms) | Motivos |
@@ -126,7 +126,7 @@ Núcleos de CPU, en las corridas con perfil. Están incompletos: la suma no lleg
 ## Pregunta 3. El corte de 10 minutos
 
 - La espera de 20 ms aguantó el corte de 10 minutos en las 3 corridas.
-- CPU de más que con 100 ms, antes del corte: 0,040 núcleos (tope: 0,05).
+- CPU de más que con 100 ms, antes del corte: 0,040 núcleos (tope: 0,05). Si la máquina anduvo igual en las dos lo dice velocidad.py.
 - Se cumple la regla para proponer 20 ms como valor por defecto. El valor sigue en 100 ms: lo decide Santiago.
 
 | Corrida | Espera (ms) | Resultado | Esperados | Faltan | Con otro valor | Sobran | Reentregas | Corte (s) | Cola al volver | Al día en (s) | CPU antes | CPU durante | CPU después | Motivos |

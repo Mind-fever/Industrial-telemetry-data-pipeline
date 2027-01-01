@@ -248,24 +248,64 @@ def test_el_nucleo_entero(tmp_path, monkeypatch, sin_go):
     assert len(n.pedidas) == 30  # no se repite nada
 
 
-@pytest.mark.parametrize("registra,texto", [
-    (lambda n: 0.97, "a 100 registró"),                                 # el control que no: acepta lo que se sabe que está mal
-    (lambda n: 0.45 if "-a100" in n else 0.8, "a 20 registró 80"),
-    (lambda n: 0.45 if "-a100" in n else 1.3, "a 20 registró 130")])
-def test_la_corta_del_nucleo_detiene(tmp_path, monkeypatch, sin_go, registra, texto):
-    n = nucleo(tmp_path, registra)
+def test_la_corta_del_nucleo_detiene_si_acepta_lo_que_esta_mal(tmp_path, monkeypatch, sin_go):
+    n = nucleo(tmp_path)
     monkeypatch.setattr(t.perfil, "analizar", n._analizar)
-    with pytest.raises(Detener, match=texto):
+    with pytest.raises(Detener, match="a 100 registró"):
         n.corta()
     assert not (tmp_path / "corta.json").exists()
 
 
-def test_se_detiene_con_el_primer_perfil_incompleto(tmp_path, monkeypatch, sin_go):
-    n = nucleo(tmp_path, lambda nombre: 0.58 if nombre.startswith("nucleo-05-1600") else 0.97)
+@pytest.mark.parametrize("registra", [0.8, 1.3])
+def test_si_la_corta_falla_con_una_cuota_se_miden_las_demas(tmp_path, monkeypatch, sin_go, registra):
+    n = nucleo(tmp_path, lambda nombre: 0.45 if "-a100" in nombre else registra if nombre.startswith("corta-") and "-025-" in nombre else 0.97)
     monkeypatch.setattr(t.perfil, "analizar", n._analizar)
-    with pytest.raises(Detener, match="nucleo-05-1600-con-r1-i1 registró 58"):
+    n.corta()
+    x = n.medir()
+    assert list(x["sin_conclusion"]) == ["0.25 CPU, 2400 ev/s"] and len(x["reparto"]) == 5
+    assert len(n.pedidas) == 3 + 24 and not any(p[0].startswith("nucleo-025-2400") for p in n.pedidas)
+
+
+@pytest.mark.parametrize("mala,corridas", [("nucleo-05-1600-con-r1", 25), ("nucleo-05-1600-con-r3", 27), ("nucleo-10-600-con-r1", 22), ("nucleo-10-2400-con-r2", 25)])
+def test_un_perfil_que_no_sirve_deja_afuera_solo_su_combinacion(tmp_path, monkeypatch, sin_go, mala, corridas):
+    n = nucleo(tmp_path, lambda nombre: 0.58 if nombre.startswith(mala) else 0.97)
+    monkeypatch.setattr(t.perfil, "analizar", n._analizar)
+    x = n.medir()
+    (c, por_que), = x["sin_conclusion"].items()
+    assert por_que == f"{mala}-i1 registró 58.0 %" and c not in x["reparto"] and len(x["reparto"]) == 5 and not x["perfiles_incompletos"]
+    assert len(n.pedidas) == corridas                     # lo que le faltaba a esa no se mide
+    assert "sin conclusión: " + mala in t.resumen(tmp_path / "nada", tmp_path)
+    n.medir()
+    assert len(n.pedidas) == corridas                     # al retomar tampoco
+
+
+def test_dos_corridas_que_no_valen_dejan_afuera_solo_su_combinacion(tmp_path, monkeypatch, sin_go):
+    n = nucleo(tmp_path)
+    def analizar(a):
+        if a.parent.name.startswith(("nucleo-025-1600-con-r1", "corta-")) and "-a100" not in a.parent.name and "-10-" not in a.parent.name:
+            raise ValueError("perfil roto")
+        return n._analizar(a) | ({"cpu_nucleos": 0.01} if "-a100" in a.parent.name else {})
+    monkeypatch.setattr(t.perfil, "analizar", analizar)
+    n.corta()
+    x = n.medir()
+    assert set(x["sin_conclusion"]) == {"0.25 CPU, 2400 ev/s", "0.25 CPU, 1600 ev/s"} and len(x["reparto"]) == 4
+    assert all("no valió: el perfil no se puede leer" in m for m in x["sin_conclusion"].values())
+
+
+def test_si_ninguna_vale_no_se_guarda_y_se_puede_repetir(tmp_path, monkeypatch, sin_go):
+    n = nucleo(tmp_path)
+    monkeypatch.setattr(t.perfil, "analizar", lambda a: 1 / 0)
+    with pytest.raises(Detener, match="ninguna combinación"):
         n.medir()
-    assert len(n.pedidas) == 3 and not (tmp_path / "nucleo.json").exists()
+    assert not (tmp_path / "nucleo.json").exists()
+
+
+def test_si_no_sirve_ninguno_lo_dice(tmp_path, monkeypatch, sin_go):
+    n = nucleo(tmp_path, lambda nombre: 0.58)
+    monkeypatch.setattr(t.perfil, "analizar", n._analizar)
+    n.medir()
+    texto = t.resumen(tmp_path / "nada", tmp_path)
+    assert len(n.pedidas) == 6 and "hace falta otra herramienta" in texto and texto.count("registró 58,0 %") == 6
 
 
 def rs(http, nats, cpu=0.25):

@@ -74,14 +74,14 @@ Después del trabajo final medí lo que había quedado abierto: cuánta carga ag
 | Latencia media a 60 eventos por segundo, espera del lote de 100 ms (por defecto) | 67 a 69 ms, 3 corridas, con los adaptadores. De ahí, 52 a 53 ms son la espera en la cola y del lote |
 | La misma carga, espera del lote de 20 ms (`ESPERA_LOTE`, en `docker-compose.ensayo.yml`) | 25 a 28 ms, 3 corridas, con los adaptadores |
 
-![Corridas a cada carga, CPU del núcleo a 600 y 2.400 eventos por segundo, y tiempo hasta ponerse al día después del corte](ensayos/capacidad/resultados-004/figura.png)
+![Corridas a cada carga, y tiempo hasta ponerse al día después del corte](ensayos/capacidad/resultados-004/figura.png)
 
 Lo que estos números no dicen:
 
 - **2.800 no es el límite del sistema.** No se probó más arriba porque el generador de carga, en la misma notebook, no pasó mi comprobación para cargas mayores. El límite no se encontró.
 - **Una de las 3 corridas a 2.400 falló.** NATS dejó de confirmar a tiempo por unos segundos y el generador se atrasó 7,7 segundos; el máximo que había fijado era 1. No se perdió ningún evento. La causa no está probada: la memoria de NATS es la sospechosa, pero otras dos corridas llegaron a 179,6 MiB, contra 167,8 de la que falló, y se sostuvieron.
 - **Con los límites originales, más de 1.200 no está confirmado.** 1.600 falló una vez y se sostuvo otra, y 2.000 y 2.400 se sostuvieron en una sola corrida de 5 minutos cada uno. Después hubo 3 corridas de 3 minutos a 1.600 y 3 a 2.400, sostenidas, pero son muy cortas para medir capacidad.
-- **La espera de 20 ms está propuesta, no aplicada.** Aguantó el corte, pero cuesta CPU: a 60 eventos por segundo suma en promedio 0,040 núcleos en el ensayo del corte y 0,048 en el de latencia, debajo del máximo de 0,05 que había fijado. A 600 suma 0,134 (una corrida) y lo supera. El valor por defecto sigue en 100 ms.
+- **La espera de 20 ms está probada, no aplicada.** Aguantó el corte, pero cuesta CPU: a 60 eventos por segundo sumó en promedio 0,040 núcleos en el ensayo del corte y 0,048 en el de latencia. Queda muy cerca del máximo de 0,05 que había fijado, y puede cambiar en otra máquina. A 600 sumó 0,134, en una corrida. El valor por defecto sigue en 100 ms.
 - **No se sabe en qué gasta CPU el núcleo.** Los perfiles quedaron incompletos y no los uso para concluir: [qué pasó](docs/v2/004-limite-cpu-y-corte/resultados.md#en-qué-gasta-sin-respuesta).
 - **Una sola notebook, con InfluxDB.**
 

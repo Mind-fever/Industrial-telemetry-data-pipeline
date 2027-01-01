@@ -9,12 +9,15 @@ Todas las tablas están en [tablas.md](../../../ensayos/capacidad/resultados-004
 
 1. **No se encontró el límite.** Con 0,50 de CPU en el núcleo sostuvo **2.800 ev/s en 3 de 3 corridas**, la última de 15 minutos, pero a **2.400 falló 1 de 3**. No se probó más
    arriba porque el generador no daba para más en esta notebook: ese tope es suyo, no del sistema.
-2. **No se sabe en qué gasta CPU el núcleo.** Los 18 perfiles quedaron incompletos. Sí se sabe cuánto gasta: con 4 veces la carga, 2,8 veces la CPU.
-3. **La espera de 20 ms aguantó el corte de 10 minutos** en 3 de 3 corridas, sin pérdidas ni duplicados. Cuesta 0,040 núcleos más que 100 ms.
+2. **No se sabe en qué gasta CPU el núcleo.** Los 18 perfiles quedaron incompletos. Tampoco se sabe si un evento cuesta menos con más carga: a 600, lo que cuesta cambió casi 3 veces mientras se medía.
+3. **La espera de 20 ms aguantó el corte de 10 minutos** en 3 de 3 corridas, sin pérdidas ni duplicados. En esta notebook usó 0,040 núcleos más que 100 ms,
+   pero ese número no dice cuánto trabajo de más hace.
+
+**Corregido el 1/1/2027:** acá decía que con 4 veces la carga usaba 2,8 veces la CPU. La cuenta está bien, pero no se puede atribuir a la carga. Está explicado en la pregunta 2.
 
 En las 39 corridas no faltó, sobró ni cambió un evento, tampoco en la que falló.
 
-![Corridas a cada carga, CPU del núcleo a 600 y 2.400 ev/s, y tiempo hasta ponerse al día después del corte](../../../ensayos/capacidad/resultados-004/figura.png)
+![Corridas a cada carga, y tiempo hasta ponerse al día después del corte](../../../ensayos/capacidad/resultados-004/figura.png)
 
 ## Qué se midió
 
@@ -91,7 +94,8 @@ La regla pide que el perfil sume al menos el 90 % de la CPU que contó el cgroup
 
 El reparto por grupos está en las tablas, marcado como incompleto, y no se usa para concluir. La prueba corta ya mostraba el problema y no se vio antes de lanzar la cola.
 
-Tener el perfil prendido alteró poco: hasta 2,6 % el p95 y 2,2 % la CPU, menos del 5 % de la regla.
+Tener el perfil prendido alteró poco: hasta 2,6 % el p95, y 0,8 % la CPU a 2.400 con 1,00. Es menos del 5 % de la regla. A 600 la CPU dio 2,2 % más, pero lo que cuesta un evento cambió
+mucho adentro de las 6 corridas y esa diferencia no se puede usar.
 
 ### Por qué falta casi la mitad
 
@@ -162,7 +166,8 @@ para distinguir 10 puntos entre dos grupos en una corrida. Con 210, sí.
 
 | Resultado | Qué se concluye |
 |---|---|
-| Un perfil registra menos del 90 % o más del 110 % | Se detiene en esa corrida. No se sabe en qué gasta, y hace falta otra herramienta |
+| Un perfil registra menos del 90 % o más del 110 %, o una corrida no vale dos veces seguidas | Esa combinación de cuota y carga queda sin conclusión, y lo que le falta no se mide. Las demás siguen |
+| Ninguna combinación queda completa | No se sabe en qué gasta el núcleo, y hace falta otra herramienta |
 | Un grupo es el mayor en las 3, y le saca al segundo más que los dos errores sumados | Es en lo que más gasta, para esa cuota y carga |
 | Cualquier otra cosa | No se distingue cuál gasta más. Se informa cada grupo con su error |
 
@@ -171,11 +176,15 @@ NATS y el planificador: decir solo "HTTP" lo taparía.
 
 Con 0,25 a 1.600 lo más probable es que no se distinga: en la 004, HTTP y NATS salieron casi iguales.
 
-Las demás reglas son las de la 004: si prender el perfil cambia más del 5 % el p95 o la CPU, se informa al lado.
+**Cambiado el 1/1/2027, antes de medir:** la regla decía que el primer perfil fuera de rango detenía toda esta parte. Cada combinación es una pregunta aparte, y la principal es la de 1,00: ahí la cuota no
+frena al núcleo. Una falla con 0,25 no tiene por qué dejarla sin medir.
+
+Las demás reglas son las de la 004: si prender el perfil cambia más del 5 % el p95 o la CPU, se informa al lado. La CPU se compara solo si la [velocidad de la máquina](../metodo.md#comparar-la-cpu-de-dos-corridas)
+fue parecida. El reparto de un perfil no depende de eso: compara grupos dentro de la misma corrida.
 
 #### Antes de cada parte, su prueba corta
 
-Con contenedores reales y las mismas reglas. Si algo no pasa, se detiene.
+Con contenedores reales y las mismas reglas. Si algo no pasa, se detiene. La excepción es el núcleo a 20: si con una cuota no da entre 90 y 110 %, queda sin conclusión esa cuota a 2.400, y se sigue con las demás.
 
 | | Programa | Núcleo |
 |---|---|---|
@@ -210,8 +219,23 @@ Sale del cgroup, no del perfil. Solo con la cuota sin llenar, en las 3 corridas 
 | 1,00 a 600 | 423 a 426 | 0,255 |
 | 1,00 a 2.400 | 297 a 299 | 0,715 |
 
-De 600 a 2.400 la CPU creció 2,81 veces. En proporción serían 4: habría usado 1,018 núcleos. Por evento, gasta un 30 % menos a 2.400. Son dos puntos: no muestran la forma de la curva, y
-sin el perfil no se sabe qué parte no creció. A 2.400, NATS usó toda su cuota (0,50) en esas corridas.
+**No se sabe si un evento cuesta menos con más carga.** La diferencia entre esas dos filas no se puede usar, porque en las corridas de 600 el costo cambió casi 3 veces sin que cambiara la carga:
+
+| Las 6 corridas de cada carga, desde el segundo 20 | 600 ev/s | 2.400 ev/s |
+|---|---|---|
+| µs por evento del núcleo, del tramo más rápido al más lento de 5 s | 297 a 833 | 280 a 351 |
+| Los 5 tramos más rápidos de cada corrida, promedio | 307 a 314 | 283 a 285 |
+| Si el costo del núcleo, el de NATS y el de la persistencia suben y bajan juntos (1 es siempre) | 1,00 | No |
+
+En los tramos rápidos de 600, un evento cuesta un 10 % más que en los de 2.400, no un 42 %.
+
+**De dónde viene no está probado.** Que los tres servicios se encarezcan a la vez, y en la misma proporción, apunta a la máquina y no a un servicio. El procesador es un i5-1345U, con 2 núcleos rápidos y 8 lentos, y con poca
+carga el sistema puede pasar el trabajo a los lentos. No quedó registrado en cuáles corrió. En los tramos caros la frecuencia baja, pero no tanto como para explicar el salto.
+
+**Hay algo que los núcleos lentos solos no explican:** uno de cada tres tramos es caro, cada unos 15 segundos, y cae en los mismos segundos en las 6 corridas (28, 43, 58, 73...). Algo se repite desde que arranca cada
+corrida, del ensayo o de la PC. No se encontró qué.
+
+**Corregido el 1/1/2027:** acá decía que por evento gastaba un 30 % menos a 2.400. Además, a 2.400 NATS usó toda su cuota (0,50).
 
 ### La corrección
 
@@ -240,8 +264,18 @@ A 60 ev/s y con los límites de la tesis. 50.400 eventos por corrida.
 CPU en núcleos, de los cuatro servicios. Las entregas repetidas caen sobre el mismo punto de la base: no son duplicados.
 
 - **Si 20 ms aguanta el corte, según la regla:** sí.
-- **Cuánto cuesta:** 0,040 núcleos más antes del corte, un 23 %. El tope de la regla es 0,05. A 600 ev/s, en la 003, sumó 0,134 en una corrida: ahí lo supera.
-- **Propuesta:** 20 ms como valor por defecto, para la carga nominal. **No está aplicada:** sigue en 100 ms hasta que Santiago decida.
+- **Cuánto cuesta:** en esta notebook, los cuatro servicios usaron 0,040 núcleos más antes del corte, en las 3 corridas. El tope de la regla es 0,05.
+- **Lo que ese número no dice es cuánto trabajo de más hace.** El núcleo hace lo mismo con las dos esperas, y con 20 ms cada evento le costó un 21 % menos:
+
+  | µs por evento del núcleo | Antes del corte | Durante | Después |
+  |---|---|---|---|
+  | 100 ms | 934 a 954 | 940 a 955 | 864 a 910 |
+  | 20 ms | 738 a 743 | 933 a 977 | 722 a 734 |
+
+  Con la base apagada no se escribe y cuestan igual. Cuando vuelve, se separan otra vez. No es azar: con 20 ms todo lo demás sale más barato. Puede ser que escribir más seguido mantenga despierto al procesador, y no está
+  probado. En otra máquina, el costo puede ser mayor.
+- **En la 003,** con los adaptadores y a la misma carga, sumó 0,048 en promedio. Según qué corrida se compare con cuál, va de 0,043 a 0,056: no alcanza para asegurar que queda debajo del tope. A 600 ev/s sumó 0,134, en una corrida.
+- **Propuesta:** la regla escrita antes de medir se cumplió. **No lo recomiendo todavía:** queda muy cerca del tope y depende de la máquina. Sigue en 100 ms, y decide Santiago.
 
 ## Las corridas que no cuentan
 
@@ -253,7 +287,8 @@ Ninguna: no hubo corridas sin validez, con error ni cortadas.
 - **Que a 2.400 el sistema sea confiable.** Falló 1 de 3, sin perder eventos y sin causa probada.
 - **Que la memoria de NATS sea el próximo límite.** Es la sospechosa, y hay dos corridas en contra.
 - **Que la CPU del núcleo sea el límite.** Tener la cuota llena no lo prueba: así sostuvo 2.800.
-- **En qué gasta CPU el núcleo,** ni qué convendría corregir.
+- **En qué gasta CPU el núcleo,** qué convendría corregir, ni si un evento cuesta menos con más carga.
+- **Cuánta CPU sumaría la espera de 20 ms en otra máquina,** ni que quede siempre debajo del tope.
 - **Que 20 ms aguante un corte con más carga,** ni con los adaptadores.
 
 Todo es de una sola notebook, con InfluxDB y sin los adaptadores.

@@ -74,14 +74,14 @@ After the degree project I measured what it had left open: how much load the pip
 | Average latency at 60 events per second, batch wait of 100 ms (default) | 67 to 69 ms, 3 runs, with the adapters. Of that, 52 to 53 ms is waiting in the queue and for the batch |
 | Same load, batch wait of 20 ms (`ESPERA_LOTE`, in `docker-compose.ensayo.yml`) | 25 to 28 ms, 3 runs, with the adapters |
 
-![Runs at each load, CPU of the core at 600 and 2,400 events per second, and time to catch up after the outage](ensayos/capacidad/resultados-004/figura-en.png)
+![Runs at each load, and time to catch up after the outage](ensayos/capacidad/resultados-004/figura-en.png)
 
 What these numbers do not say:
 
 - **2,800 is not the limit of the system.** Nothing higher was tested, because the load generator, on the same laptop, did not pass my check for higher loads. The limit was not found.
 - **One of the 3 runs at 2,400 failed.** NATS stopped confirming in time for a few seconds and the load generator fell 7.7 seconds behind; the maximum I had set was 1. No event was lost. The cause is not proven: NATS memory is the suspect, but two other runs reached 179.6 MiB, against 167.8 in the failed one, and held.
 - **With the original limits, nothing above 1,200 is confirmed.** 1,600 failed once and held once, and 2,000 and 2,400 held in a single 5-minute run each. Later there were 3 runs of 3 minutes at 1,600 and 3 at 2,400, which held, but they are too short to measure capacity.
-- **The 20 ms wait is proposed, not applied.** It survived the outage, but it costs CPU: at 60 events per second it adds on average 0.040 cores in the outage test and 0.048 in the latency test, under the 0.05 I had set as the maximum. At 600 it adds 0.134 (one run), which is over it. The default is still 100 ms.
+- **The 20 ms wait is tested, not applied.** It survived the outage, but it costs CPU: at 60 events per second it added on average 0.040 cores in the outage test and 0.048 in the latency test. That is very close to the 0.05 I had set as the maximum, and it may change on another machine. At 600 it added 0.134, in one run. The default is still 100 ms.
 - **Where the core spends its CPU is not known.** The profiles came out incomplete and I do not draw conclusions from them: [what happened](docs/v2/004-limite-cpu-y-corte/resultados.md#en-qué-gasta-sin-respuesta) (in Spanish).
 - **One laptop, with InfluxDB.**
 

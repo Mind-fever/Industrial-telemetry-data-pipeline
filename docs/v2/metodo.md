@@ -14,17 +14,51 @@ Antes de cualquier medición larga:
 
 Los criterios se escriben antes de medir y no se cambian al ver los resultados.
 
+## Comparar la CPU de dos corridas
+
+**La CPU de dos corridas se compara solo si la velocidad de la máquina fue parecida.** En la 004, el mismo trabajo llegó a costar casi 3 veces más tiempo de CPU dentro de una corrida. La notebook tiene núcleos rápidos y lentos,
+y no quedó registrado dónde corrió cada cosa.
+
+Se comprueba con un servicio que haga **el mismo trabajo por evento en las dos corridas**. Por ejemplo, el núcleo cuando solo cambia la espera de la persistencia. Lo que cuesta un evento en ese servicio dice cómo anduvo la máquina:
+
+1. **Que no haya llenado su cuota.** Con la cuota llena, la CPU por evento es la cuota dividida por la carga: parece estable siempre.
+2. **Adentro de cada corrida,** los tramos lentos cuestan hasta 1,25 veces lo que los rápidos, sin contar el 10 % de cada punta (con menos de 10 tramos cuentan todos). Si no, esa corrida queda afuera.
+3. **Entre corridas,** con al menos 2 de cada lado, la más cara cuesta hasta un 5 % más que la más barata.
+
+**Con cargas distintas no se puede.** Ningún servicio hace el mismo trabajo por evento, porque con más carga van más eventos juntos. Haría falta un programa aparte que haga siempre lo mismo mientras se mide. No está hecho.
+
+El 1,25 y el 5 % se eligieron mirando las corridas guardadas: sirven para revisarlas, y falta probarlos con una medición nueva. Si no se puede comparar, la diferencia que se vio se puede informar, pero no atribuir a lo que se cambió. Lo calcula [`velocidad.py`](../../ensayos/capacidad/velocidad.py):
+
+```powershell
+python ensayos/capacidad/velocidad.py --servicio nucleo --unas corte-100ms --otras corte-20ms
+```
+
+Todo lo que comparaba CPU entre corridas, con esta regla:
+
+| Comparación | Servicio de referencia | Resultado | Se sostiene |
+|---|---|---|---|
+| Costo por evento a 600 y a 2.400 (004) | Ninguno | Cargas distintas. A 600, los tramos lentos costaron 1,8 a 2,1 veces lo que los rápidos | **No** |
+| CPU de más con 20 ms, en el corte: 0,040 (004) | Núcleo | Costó 934 y 947 µs con 100 ms, y 738 a 743 con 20. La diferencia sigue a la espera: desaparece con la base apagada | **Como lo que usó en esta notebook.** No como el trabajo de más que hace |
+| CPU de más con 20 ms, a 60 ev/s: 0,048 (003) | Núcleo | Quedan 2 corridas de cada lado, de 376 a 405 µs: 7,8 % | **Como promedio.** Entre corridas va de 0,043 a 0,056: no asegura que quede debajo de 0,05 |
+| CPU de más con 50, 20 y 10 ms, a 600 ev/s: 0,101, 0,134 y 0,179 (003) | Núcleo | Llenó la cuota con las tres esperas, y es una corrida de cada una | **No se puede comprobar.** Se informa como una sola corrida |
+| CPU con el perfil y sin él, a 2.400 (004) | Persistencia | De 92 a 94 µs: 2,7 % | **Sí:** 0,8 % |
+| CPU del núcleo a 600 en dos etapas: 0,22 a 0,25 contra 0,18 a 0,19 (003, "sin explicar") | Ninguno | El costo a 600 cambia mucho adentro de una corrida | **No.** Puede ser lo mismo que en la 004 |
+| CPU con el perfil y sin él, a 600 (004) | Persistencia | Las 6 corridas cambiaron adentro | **No** |
+
+Los números originales de la 003 quedan como están en sus resultados. Lo que usó cada servicio de su cuota, en una corrida, es una medida directa y no cambia. Tampoco cambian las capacidades ni la latencia.
+
 ## La 003 y la 004, revisadas con esta regla
 
-Ningún número cambia. Lo que cambia es cuánto respalda cada conclusión.
+Ningún número medido cambia. Lo que cambia es qué se puede concluir con cada uno.
 
 | Conclusión | De qué depende, y no se comprobó | Qué se hace |
 |---|---|---|
 | **No se perdió ningún evento** (003 y 004) | La comparación dio cero en las 72 corridas que la tienen. Con una base real nunca tuvo que encontrar algo mal: eso solo se probó con datos inventados | La próxima prueba corta compara contra un evento de más, que nunca se envió: tiene que dar uno que falta |
 | **Cero duplicados** (004, corte) | InfluxDB guarda un solo punto por identidad. Una entrega repetida cae encima, así que contar puntos no puede mostrar duplicados | Es cierto de la base, por cómo funciona. No muestra que no haya repetidos antes, y los hubo: se informan como entregas repetidas |
 | **El tope de 2.800 es del generador** (004) | Las comprobaciones que no pasaron son una sola de cada una. La de 4.800 con demora se pasó por 5 ms (105 contra 100). Las dos tuvieron picos de CPU de la notebook | La regla se aplicó bien y el tope queda. No se sabe si es el máximo del generador: se dice "no pasó la comprobación" |
-| **Cada evento cuesta un 30 % menos a 2.400 que a 600** (004) | En las 6 corridas de 2.400 con 1,00 en el núcleo, NATS tuvo la cuota llena todo el tiempo. Son dos puntos medidos en situaciones distintas | La cuenta vale para esas condiciones. No se puede usar para decir cuánto gastaría con NATS holgado |
-| **Prender el perfil casi no altera** (004) | Se midió con 100 muestras por segundo, de las que llegaba la mitad | Vale para esos perfiles. A 20 se vuelve a medir |
+| **Cada evento cuesta un 30 % menos a 2.400 que a 600,** y 4 veces la carga usa 2,8 veces la CPU (004) | A 600, el costo de un evento cambió casi 3 veces adentro de las corridas, a la vez en tres servicios. Además, a 2.400 NATS tuvo la cuota llena todo el tiempo | Se sacó. No se puede separar el efecto de la carga del de la máquina |
+| **20 ms cuesta 0,040 núcleos más en el corte** (004) | Con 20 ms, el mismo trabajo del núcleo costó un 21 % menos | El número queda como lo que se vio en esta notebook, con esa aclaración |
+| **Prender el perfil casi no altera** (004) | Se midió con 100 muestras por segundo, de las que llegaba la mitad | Vale para esos perfiles y, en la CPU, solo a 2.400. A 20 se vuelve a medir |
 | **NATS frenado causó la falla de 2.400** (004) | La regla "NATS frenado" se miró en 15 corridas y no en todas. En las demás aparece en las 6 de 1,00 a 2.400, que se sostienen | Estar frenado, solo, no alcanza. Se corrigió en la [005](005-freno-de-nats/spec.md) |
 | **El tope del recolector de Go sería de 1 núcleo en NATS** (004, hipótesis) | Supone 2 hilos de Go. El único dato guardado dice 12, y en esas corridas no se registró | Corregido en la 004. La 005 lo lee en cada corrida |
 | **La notebook no estaba exigida** durante la falla (004) | La CPU se lee cada 5 s: un pico más corto puede no verse | Queda como "no se vio", no como "no hubo" |
