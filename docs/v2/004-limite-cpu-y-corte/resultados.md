@@ -106,7 +106,7 @@ tics caen al azar, la cuenta da 63 %. Se acerca al 55 a 62 % con la cuota sin ll
 
 Los perfiles guardados no alcanzan para confirmarlo, porque no dicen de qué hilo es cada muestra.
 
-**Prueba propuesta, sin correr. Unos 20 minutos.** Un programa chico en Go, en un contenedor sin el middleware, gasta CPU de dos formas: sin parar y de a ratos de menos de 1 ms.
+**Prueba preparada, sin correr. Unos 15 minutos.** Un programa chico en Go, en un contenedor sin el middleware, gasta CPU de dos formas: sin parar y de a ratos de menos de 1 ms.
 Se perfila cada una a 100 y a 20 muestras por segundo, 3 veces de 60 s, y se compara con su cgroup. También se lee cuántos tics usa el kernel que está corriendo.
 
 | Resultado | Qué dice |
@@ -115,6 +115,12 @@ Se perfila cada una a 100 y a 20 muestras por segundo, 3 veces de 60 s, y se com
 | De a ratos a 100, 90 % o más | La descarta |
 | De a ratos a 20, también menos de 90 % | El tic no alcanza como explicación |
 | Sin parar a 100, menos de 90 % | El problema es otro, del perfil o del cgroup |
+
+Cada fila se exige en las 3 corridas. Si los resultados no entran en ninguna, por ejemplo de a ratos entre 75 y 90 %, no se concluye.
+
+```powershell
+python ensayos/capacidad/perfil_tic.py
+```
 
 ### Cuánto cuesta un evento, y si crece con la carga
 
